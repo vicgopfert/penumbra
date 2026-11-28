@@ -1,17 +1,19 @@
 # Páginas públicas servidas de cache (B-102)
 
-A API roda numa instância gratuita do Render, que dorme depois de 15 minutos sem uso e leva até um minuto para acordar. Antes deste item, a ficha, o catálogo, as coleções e a página inicial eram montados a cada pedido e esperavam a API: com ela dormindo, o primeiro visitante e o robô do buscador esperavam cerca de um minuto. Este documento descreve o cache que tira essa espera, a revalidação depois da ingestão, o aviso de servidor acordando e a medição antes e depois.
+A API roda numa instância gratuita do Render, que dorme depois de 15 minutos sem uso e leva até um minuto para acordar. Antes deste item, a ficha, o catálogo, as coleções e a página inicial eram montados a cada pedido e esperavam a API: com ela dormindo, o primeiro visitante e o robô do buscador esperavam cerca de um minuto. Este documento descreve o cache que tira essa espera, a expiração por tempo, o aviso de servidor acordando, a medição antes e depois e a reprodução que tirou a revalidação depois da ingestão.
 
 ## O que é guardado
 
-O Next guarda as respostas da API no seu cache de dados (`fetch` com `next: { revalidate, tags }`, `apps/web/src/config/public-cache.ts`). As páginas continuam renderizadas a cada pedido na Vercel, mas sem ir à API quando o dado está no cache.
+O Next guarda as respostas da API no seu cache de dados (`fetch` com `next: { revalidate }`, `apps/web/src/config/public-cache.ts`). As páginas continuam renderizadas a cada pedido na Vercel, mas sem ir à API quando o dado está no cache.
 
-| Dado | Prazo | Tag |
-| --- | --- | --- |
-| Ficha (`/games/:slug`) e jogos semelhantes | 1 dia | `games` |
-| Coleções (lista e cada coleção) | 1 hora | `collections` |
-| Busca do catálogo | 1 hora | `catalog` |
-| Opções dos filtros (gêneros, temas, etiquetas, países, plataformas) | 1 dia | `catalog` |
+| Dado | Prazo |
+| --- | --- |
+| Ficha (`/games/:slug`) e jogos semelhantes | 1 dia |
+| Coleções (lista e cada coleção) | 1 hora |
+| Busca do catálogo | 1 hora |
+| Opções dos filtros (gêneros, temas, etiquetas, países, plataformas) | 1 dia |
+
+As tags saíram em 28/11/2026, com a revalidação sob demanda ("Sem revalidação depois da ingestão", abaixo).
 
 Como o cache se comporta (conferido na documentação e no código do Next 16.4.6, que vêm no pacote):
 - **Só respostas 200 entram.** Um 404 ou 5xx da API nunca é guardado, então o 404 da ficha continua 404.
@@ -30,14 +32,16 @@ O backlog previa o ISR, que guarda o HTML pronto. Decisão do autor (25/11/2026)
 
 O custo da escolha: cada página ainda roda uma função na Vercel. O ISR de página inteira fica como alternativa, se a medição "depois" não atingir o critério.
 
-## Revalidação depois da ingestão
+## Sem revalidação depois da ingestão
 
-A rota `POST /internal/revalidate` do Next (fora de `/api`, que a Vercel repassa ao Render) chama `revalidateTag` com o perfil `'max'` para `games`, `collections` e `catalog`. Com `'max'`, o próximo visitante ainda recebe o dado anterior enquanto o novo é buscado: ninguém espera a API por causa da revalidação.
+**Alterado em 28/11/2026 (decisão do autor):** a ingestão não revalida mais o cache. A reprodução em produção (abaixo, "Reprodução depois da revalidação") mostrou que, na Vercel, depois do `revalidateTag` com o perfil `'max'`, a página não entrega a cópia anterior: espera a API e, com ela dormindo, mostra o aviso com `noindex`. Localmente, com `next start`, a mesma sequência entrega a cópia anterior em 47 ms: a diferença está no cache da Vercel. Ficam só os prazos da tabela acima: vencido o prazo, o Next entrega a cópia anterior e busca a nova em segundo plano, e o dado da ingestão diária aparece em até 1 dia na ficha e em até 1 hora nas coleções e no catálogo. Saíram a rota `POST /internal/revalidate`, o passo do workflow, as tags e o segredo `REVALIDATE_SECRET`. Se a medição da expiração por tempo mostrar que falta, o aquecimento das páginas no fim da ingestão, enquanto a API está acordada, fica como complemento possível (decisão do autor).
+
+Como era, até 28/11/2026: a rota `POST /internal/revalidate` do Next (fora de `/api`, que a Vercel repassa ao Render) chama `revalidateTag` com o perfil `'max'` para `games`, `collections` e `catalog`. Com `'max'`, o próximo visitante ainda recebe o dado anterior enquanto o novo é buscado: ninguém espera a API por causa da revalidação.
 
 - **Proteção:** `Authorization: Bearer <REVALIDATE_SECRET>`, com comparação em tempo constante. O segredo é próprio, e não o `INTERNAL_RELOAD_SECRET` da API, para a Vercel não ter um segredo que também recarrega o índice no Render (decisão do autor).
 - **Respostas:** 200 com as tags revalidadas; 401 sem o segredo ou com outro; 503 se o segredo não estiver configurado ou tiver menos de 32 caracteres.
 - **Ingestão:** o passo "Revalidação das páginas públicas" do workflow chama a rota depois da recarga do índice e registra a resposta no resumo (`docs/ingestao.md`). Sem o segredo, a execução falha; uma falha da chamada só gera aviso, porque o cache volta sozinho em até um dia.
-- **Preços (B-87):** a rodada diária de preços e demos ainda não existe; quando existir, chama a mesma rota no fim, com a mesma linha no resumo (subitem do B-87, decisão do autor).
+- **Preços (B-87):** a rodada diária de preços e demos ainda não existe. Sem a revalidação, o preço vai aparecer na ficha com até 1 dia de atraso, pela expiração por tempo, com a data da coleta visível (subitem do B-87, decisão do autor, 28/11/2026).
 
 ## Servidor acordando
 
@@ -54,7 +58,7 @@ Com `next start` e a API local (`~/indie-discovery-b102/navegador/check-b102.mjs
 - com a API desligada, as mesmas páginas respondem 200 com o conteúdo, sem o aviso;
 - com a API "acordando" (uma porta que aceita a conexão e não responde), a ficha nunca visitada mostra o aviso em cerca de 8 s, com o `noindex`, e a visitada continua saindo do cache;
 - no navegador, a 390 e a 1280 px, o aviso da ficha aparece sem rolagem horizontal, e a página da conta explica a espera depois de 5 s;
-- depois de mudar o nome de um jogo no banco, a ficha segue com o nome guardado até a revalidação; com o segredo errado, 401; com o certo, 200, e a ficha passa a mostrar o nome novo.
+- depois de mudar o nome de um jogo no banco, a ficha segue com o nome guardado até a revalidação; com o segredo errado, 401; com o certo, 200, e a ficha passa a mostrar o nome novo (rota retirada em 28/11/2026).
 
 ## Medição da primeira resposta com a API fria
 
@@ -87,3 +91,49 @@ Fora da conta:
 - **2 inconclusivas, com o índice ainda carregando:** `celeste` às 20:50 (56,1 s) e `hollow-knight` às 22:34 (36,8 s). A API tinha acabado de acordar, mas não há prova de que foi pelo pedido medido.
 
 Os dados brutos estão em `~/indie-discovery-b102/medicao/antes.jsonl`, fora do repositório.
+
+### Depois (produção com o B-102)
+
+Medido entre 26/11/2026, às 20:56 UTC, e 27/11/2026, às 02:48 UTC, com cada ficha visitada antes da espera de 20 minutos: 18 tentativas, todas com status 200, o `<h1>` do jogo no HTML e o primeiro byte entre 0,38 e 1,69 s, abaixo do critério de 3 s.
+
+| Ficha | Início da rodada (UTC) | Primeiro byte | Índice carregado em (UTC) | Condição |
+| --- | --- | --- | --- | --- |
+| `celeste` | 23:20:25 | 1,29 s | 23:21:05 | `api-fria` |
+| `hollow-knight` | 00:42:43 | 1,17 s | 00:43:18 | `api-fria` |
+| `stardew-valley` | 01:04:00 | 1,24 s | — (carregando) | `sem-pedido-no-log` |
+
+As 3 rodadas ficaram abaixo de 3 s: o critério foi atingido. Nas duas validadas pelo `loadedAt`, a API acordou com a leitura da rota de saúde feita logo depois do pedido medido, e não com a página. Com a ficha no cache, o primeiro visitante espera cerca de 1,2 s, contra 42 a 44 s no "antes".
+
+**Conferência do log, `stardew-valley`:** em 27/11/2026, o autor buscou `stardew-valley` no log do Render entre 22:00 e 23:50 de Brasília de 26/11, que cobre as 6 janelas da ficha, e não apareceu nenhuma linha. Como controle, a busca por `/api/health` no mesmo período mostrou as leituras da rota de saúde: o log cobre o período, e a busca funciona. Pela segunda condição, as 6 rodadas da ficha valem; a primeira, às 01:04:00, entra na tabela.
+
+Fora da conta, sem prova pela regra do `loadedAt`, com o primeiro byte entre 0,38 e 1,69 s:
+- **9 com o índice ainda carregando ou com falha logo depois do pedido:** `celeste` às 20:56, 21:17, 21:38, 21:58, 22:39 e 22:59 (falha); `hollow-knight` às 23:41, 00:01 (falha) e 00:22. A falha é a nova tentativa de carga do índice que já existia na API, que depois ficou pronto.
+- **1 com a API acordada:** `celeste` às 22:19.
+- **5 de `stardew-valley` além da primeira** (01:24, 01:44, 02:04, 02:25 e 02:46), válidas pelo log, mas fora da tabela, que tem uma rodada por ficha.
+
+As de `celeste` e `hollow-knight` não tiveram o log conferido, porque cada uma dessas fichas já tem uma rodada válida. Os dados brutos estão em `~/indie-discovery-b102/medicao/depois.jsonl`, fora do repositório.
+
+### Reprodução depois da revalidação (27 e 28/11/2026)
+
+Logo depois da primeira revalidação em produção (execução agendada 46037034073, 27/11), a conferência por script deu 18 de 20: com a API dormindo, a primeira visita a `celeste` levou 8,5 s e não passou. Com o autor, uma reprodução com critérios fixados antes de medir (`~/indie-discovery-b102/medicao/criterios.md`, 27/11/2026, 22:40 UTC):
+- **Preparação:** as 3 fichas visitadas a cada 4 h até a execução começar, para estarem no cache com menos de 1 dia.
+- **Rodada:** depois da execução com sucesso e da revalidação no log, 20 min sem pedidos meus; as 3 fichas em sequência e a rota de saúde até o índice ficar pronto. Vale com o `loadedAt` posterior ao início da rodada.
+- **Confirma:** com a API fria, alguma ficha com o aviso ou sem o `<h1>`.
+
+Mudanças de protocolo, todas antes de qualquer rodada e registradas com o horário real no arquivo de critérios, por decisão do autor:
+- **28/11, 15:32 UTC:** uma preparação extra das fichas (15:33), porque o merge do PR #110 publicou um deploy às 15:14, depois da última preparação. Pela documentação da Vercel, o cache de dados sobrevive ao deploy, e o esquema da ficha não mudou; a visita extra tirou a dúvida.
+- **28/11, 16:03 UTC:** execução manual da ingestão no lugar da agendada, porque a agendada 46161251850 falhou ao abrir a transação da gravação (corrigido no PR #112, B-54) e pulou a revalidação. A 46161251850 foi ignorada.
+
+Execução manual 46163315540: gravação concluída em 24 s, revalidação às 16:18:53 UTC com as três tags. Rodada às 16:39:46 UTC, com o índice carregado às 16:40:23 (API fria):
+
+| Ficha | Primeiro byte | Conteúdo | Aviso "acordando" | `noindex` |
+| --- | --- | --- | --- | --- |
+| `celeste` | 9,0 s | não | sim | sim |
+| `hollow-knight` | 8,2 s | não | sim | sim |
+| `stardew-valley` | 7,3 s | sim | não | não |
+
+**Confirmado:** as três fichas foram até a API em vez de sair da cópia anterior. As duas primeiras bateram no limite de 8 s; a terceira chegou com a API já respondendo, mas esperou 7,3 s, contra cerca de 0,2 s do cache. Os dados brutos estão em `~/indie-discovery-b102/medicao/repro-prod.jsonl`, fora do repositório.
+
+### Medição da expiração por tempo
+
+Pendente, depois do merge: com o mesmo protocolo, uma ficha com a cópia vencida (mais de 1 dia) e a API fria, com os critérios fixados antes de medir. O envio do sitemap ao Search Console (B-114) espera essa medição confirmar (decisão do autor).

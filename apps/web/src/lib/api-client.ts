@@ -38,7 +38,7 @@ export function errorMessage(error: unknown) {
 
 // Dado público lido no servidor e guardado no cache de dados do Next (B-102): só respostas 200
 // entram, e uma revalidação que falha mantém o dado anterior.
-export type PublicCache = { revalidate: number; tags: string[] };
+export type PublicCache = { revalidate: number };
 
 type RequestOptions = {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
@@ -85,7 +85,7 @@ async function send(
   const init: RequestInit = { method, credentials: 'same-origin' };
   if (signal) init.signal = signal;
   if (cache === 'no-store') init.cache = 'no-store';
-  else if (cache) init.next = { revalidate: cache.revalidate, tags: cache.tags };
+  else if (cache) init.next = { revalidate: cache.revalidate };
   if (body !== undefined) {
     init.headers = { 'Content-Type': 'application/json' };
     init.body = JSON.stringify(body);
