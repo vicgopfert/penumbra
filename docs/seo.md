@@ -48,12 +48,12 @@ O buscador é o canal de chegada mais provável da Penumbra, e antes deste item 
 User-Agent: *
 Allow: /
 Disallow: /api/
-Disallow: /internal/
 Disallow: /catalogo?
 
 Sitemap: https://penumbraindie.com.br/sitemap.xml
 ```
 
+- **`/internal/`** saiu em 28/11/2026, com a rota de revalidação do B-102.
 - **`/api/`** leva ao Render pelo *rewrite* da Vercel. Bloqueado, o robô não acorda a API por ali e, ao renderizar a página, não grava eventos de visita do B-100, que não filtram robôs.
 - **`/catalogo?`**: os filtros do catálogo geram combinações sem fim, e a ficha leva a várias delas. O bloqueio segue a orientação do Google para navegação facetada. O custo: as páginas filtradas, como "roguelike", não entram no índice; páginas de entrada por filtro ficam para depois, como a "Feito no Brasil" do B-129. As fichas chegam ao buscador pelo sitemap.
 - **As páginas da conta não entram no bloqueio:** já têm `noindex`, e bloqueadas o robô não veria a tag (decisão do autor).
@@ -64,7 +64,7 @@ Sitemap: https://penumbraindie.com.br/sitemap.xml
 - **Fonte:** a rota pública `GET /api/sitemap` da API devolve só os slugs: os jogos do catálogo e as coleções com algum jogo nele, ordenados por código de caractere (a ordem do banco depende da *collation*, que muda entre ambientes). Pela busca do catálogo, com até 48 jogos por página, seriam cerca de 500 chamadas.
 - **Conteúdo:** `/`, `/catalogo`, `/colecoes`, as coleções, as fichas, `/privacidade` e `/termos`. Fora: as páginas da conta, de entrada e os filtros.
 - **Sem `lastmod`, `changefreq` e `priority`.** O `syncedAt` de todo jogo muda a cada ingestão, e um `lastmod` feito com ele diria "mudou hoje" para todos, todos os dias; o Google ignora um `lastmod` em que não dá para confiar, e ignora `changefreq` e `priority`.
-- **Cache e ingestão:** a lista entra no cache de dados do Next por 1 dia, com a tag `catalog` (`PUBLIC_CACHE.sitemap`). A revalidação que a ingestão já chama no fim (B-102) refaz o sitemap, sem mudança no workflow.
+- **Cache e ingestão:** a lista entra no cache de dados do Next por 1 dia (`PUBLIC_CACHE.sitemap`). Sem a revalidação depois da ingestão (retirada em 28/11/2026, B-102), um jogo novo entra no sitemap em até 1 dia.
 - **API acordando:** o sitemap é um *Route Handler* (`app/sitemap.xml/route.ts`), e não a convenção `sitemap.ts` do Next, para responder **503 com `Retry-After: 120`** quando a API não responde em 8 s e a lista não está no cache. A convenção responderia 500. É o único lugar em que o 503 que o autor pediu no B-102 é possível. Como só respostas 200 entram no cache, nunca sai um sitemap vazio. Na ordem dos deploys, a Vercel publica antes do Render: até a API nova subir, o sitemap responde 503, e nada é guardado.
 - **Tamanho:** o cache de dados do Next não guarda itens acima de 2 MB (`incremental-cache/index.js`, Next 16.4.6). Regra fixada antes de medir (decisão 5): acima de 1,5 MB, o sitemap seria dividido em índice e partes. Medido no banco local em 27/11/2026: 23.641 jogos e 10 coleções, **439.758 bytes (0,42 MB)**, cerca de 18,6 bytes por jogo; a rota responde em 0,32 s localmente. Arquivo único. O XML do sitemap local tem 23.656 URLs e 1,74 MB; o limite do protocolo é 50.000 URLs e 50 MB. A conferência em produção falha acima de 45.000 URLs, para dividir o sitemap antes do limite.
 
@@ -72,10 +72,10 @@ Sitemap: https://penumbraindie.com.br/sitemap.xml
 
 Uma ficha fora do cache, com a API dormindo, mostra depois de 8 s o aviso de servidor acordando, com `noindex` (B-102). Uma ficha que o Google recebe assim sai do índice até ele voltar a ela, e o sitemap convida o robô a visitar cerca de 24 mil fichas, quase todas fora do cache. Dois cenários:
 - **Ficha nunca visitada com a API dormindo.** Independe do B-102: o robô deve rastrear aos poucos, com a API dormindo entre um lote e outro.
-- **Logo depois de cada ingestão, se a reprodução do B-102 confirmar o problema** (a Vercel não entregar a cópia antiga depois da revalidação).
+- **Logo depois de cada ingestão, se a reprodução do B-102 confirmar o problema** (a Vercel não entregar a cópia antiga depois da revalidação). **Confirmado em 28/11/2026** e corrigido neste mesmo PR, num commit do B-102: a ingestão não revalida mais, e o cache vence por tempo (`docs/cache.md`).
 
 Decisões do autor (27/11/2026):
-- **O merge espera o resultado da reprodução do B-102.** Se ela confirmar o problema, a correção entra antes, no B-102, em branch e PR próprios; depois vêm o merge deste item e o envio do sitemap. Se refutar, o merge segue.
+- **O merge espera o resultado da reprodução do B-102.** Se ela confirmar o problema, a correção entra antes, no B-102, em branch e PR próprios; depois vêm o merge deste item e o envio do sitemap. Se refutar, o merge segue. **Alterado em 28/11/2026 (decisão do autor):** confirmado; a correção entrou como commit separado neste PR, e o envio do sitemap espera a medição da expiração por tempo na Vercel confirmar.
 - **Regra fixada antes de medir**, para a medição de 7 dias depois do envio do sitemap: abre-se um item novo com as opções (aquecer o cache visitando o sitemap aos poucos; esperar mais que 8 s quando o pedido vem de um robô, com o mesmo conteúdo, o que não é *cloaking*; manter a API acordada, ligado ao B-103) se:
   - "Excluída pela tag noindex" chegar a **5% ou mais** das URLs descobertas pelo sitemap; ou
   - o uso da Vercel passar de **70% de alguma cota** do plano Hobby (acréscimo do autor).
