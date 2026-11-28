@@ -68,7 +68,10 @@ const GAMES_PER_LINK_STATEMENT = 2000;
 
 // A transação cobre só a gravação, que leva cerca de um minuto para o catálogo inteiro; a busca e
 // o cálculo acontecem antes dela. O padrão do Prisma (5 s) não comporta essa gravação.
-const WRITE_TIMEOUT_MS = 5 * 60_000;
+export const WRITE_TIMEOUT_MS = 5 * 60_000;
+// Antes da gravação, o banco fica minutos parado durante a busca das etiquetas, e o Neon suspende
+// depois de 5 min; acordar e reconectar passa do padrão do Prisma (2 s) para abrir a transação.
+export const WRITE_MAX_WAIT_MS = 30_000;
 
 const day = (date: Date | null | undefined) => date?.toISOString().slice(0, 10) ?? null;
 
@@ -173,7 +176,7 @@ export class IngestionRepository {
         ...this.syncCollections(write.collections),
         ...this.insertFlags(runId, write.flags),
       ],
-      { timeout: WRITE_TIMEOUT_MS },
+      { maxWait: WRITE_MAX_WAIT_MS, timeout: WRITE_TIMEOUT_MS },
     );
   }
 
