@@ -61,7 +61,8 @@ const MODE_QUERY = {
   name: 'mode',
   required: false,
   enum: Object.keys(MODE_PARAMS),
-  description: 'Modo de descoberta; sem ele, vale o salvo no usuário (a consulta não o grava)',
+  description:
+    'Modo de descoberta, com os nomes da interface: popular é Mais conhecidos, balanced é Só pelo seu gosto e discovery é Fora do óbvio. Sem ele, vale o salvo no usuário (a consulta não o grava)',
 };
 
 const INDEX_UNAVAILABLE_RESPONSE = {
@@ -78,7 +79,7 @@ export class RecommendationController {
   @ApiQuery(MODE_QUERY)
   @ApiOkResponse({
     description:
-      'Visão geral: a lista principal "Para você", que intercala as prateleiras de interesse na proporção do peso dos jogos de cada uma, e as prateleiras "Porque você gostou de <jogo>" (kind liked-game, até 2, de jogos com nota 4 ou mais ou em favoritos), "Porque você curte <título>" (kind interest, até 6; o atributo é uma etiqueta da comunidade Steam, um gênero ou um tema, com o título do vocabulário) e "Em breve no seu gosto" (kind upcoming), nessa ordem. Um jogo aparece uma vez só: cada prateleira vem sem os jogos mostrados antes, e a que fica abaixo do mínimo não vem. hasMore diz se a lista completa tem mais jogos que os mostrados. Nenhum jogo já avaliado ou em lista; cada um com o motivo: as etiquetas, gêneros ou temas que mais contribuíram. basis é profile (pelo perfil), popular (perfil sem atributo a favor: os mais populares, sem prateleiras) ou empty (sem avaliações, listas nem preferências: levar à partida a frio). lowKnown só é true no modo Descobertas',
+      'Visão geral: a lista principal "Para você", que intercala as prateleiras de interesse na proporção do peso dos jogos de cada uma, e as prateleiras "Porque você gostou de <jogo>" (kind liked-game, até 2, de jogos com nota 4 ou mais ou em favoritos), "Porque você curte <título>" (kind interest, até 6; o atributo é uma etiqueta da comunidade Steam, um gênero ou um tema, com o título do vocabulário) e "Em breve no seu gosto" (kind upcoming), nessa ordem. Um jogo aparece uma vez só: cada prateleira vem sem os jogos mostrados antes, e a que fica abaixo do mínimo não vem. hasMore diz se a lista completa tem mais jogos que os mostrados. Nenhum jogo já avaliado ou em lista; cada um com o motivo: as etiquetas, gêneros ou temas que mais contribuíram. basis é profile (pelo perfil), popular (perfil sem atributo a favor: os mais populares, sem prateleiras) ou empty (sem avaliações, listas nem preferências: levar à partida a frio). lowKnown só é true no modo discovery (Fora do óbvio na interface)',
     schema: {
       example: {
         mode: 'DISCOVERY',
