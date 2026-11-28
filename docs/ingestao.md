@@ -71,6 +71,16 @@ PostgreSQL, toda atualização deixa uma linha morta, e regravar o catálogo int
 cerca de 48 MB por execução. O `syncedAt` do jogo é a data da última mudança da linha; a
 data da avaliação fica em `IngestionRun.evaluatedAt`.
 
+**Abertura da transação da gravação (28/11/2026).** A execução agendada 46161251850 falhou no
+início da gravação, com "Transaction API error: Unable to start a transaction in the given time":
+nada foi gravado, a recarga do índice e a revalidação das páginas foram puladas, e a issue de
+alerta (#111) foi aberta. Causa provável, não confirmada no log do Neon: antes da gravação, o banco
+fica cerca de 8 minutos parado durante a busca das etiquetas da Steam, o Neon suspende depois de 5
+minutos, e acordar e reconectar passou dos 2 s que o Prisma espera, por padrão, para abrir a
+transação. As execuções de 26/11 e 27/11 tiveram a mesma pausa e passaram, então a falha é
+intermitente. A gravação passou a esperar até 30 s para abrir a transação (`WRITE_MAX_WAIT_MS`),
+com o tempo-limite de 5 minutos mantido.
+
 ## Restrições de execução
 
 - **Nunca rodar a ingestão dentro do processo da API.** O pico de memória medido fica entre

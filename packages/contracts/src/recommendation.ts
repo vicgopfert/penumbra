@@ -46,8 +46,8 @@ export type RecommendationReason = z.infer<typeof RecommendationReasonSchema>;
 export const RecommendationSchema = z.object({
   game: GameSummarySchema,
   reason: RecommendationReasonSchema.nullable(),
-  // Só no modo Descobertas: o jogo ficaria fora da lista se ela fosse montada só pela
-  // similaridade.
+  // Só no modo DISCOVERY (Fora do óbvio na interface): o jogo ficaria fora da lista se ela fosse
+  // montada só pela similaridade.
   lowKnown: z.boolean(),
 });
 

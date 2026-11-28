@@ -206,7 +206,7 @@ describe('Listas de recomendação de ponta a ponta (B-36)', () => {
     }
   });
 
-  it('cada modo gera uma lista principal diferente, e só o Descobertas marca "pouco conhecido"', async () => {
+  it('cada modo gera uma lista principal diferente, e só o DISCOVERY marca "pouco conhecido"', async () => {
     const mains = new Map<Mode, string[]>();
     for (const mode of MODES) {
       const shown = await client.overview(jogadora.cookie, mode);
