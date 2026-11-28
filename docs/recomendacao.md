@@ -30,6 +30,12 @@ lê o estado no banco, chama o núcleo e monta a resposta de `GET /api/recommend
 6. **"Pouco conhecido":** só no modo Descobertas. Marca o jogo que está na lista mas ficaria
    fora dela se a ordem fosse só pelo cosseno (o mesmo corte, com λ = 0).
 7. **Motivo:** ver a seção abaixo.
+
+**Nomes dos modos na interface (B-113, 28/11/2026, D5, decisão do autor):** Populares passou a se
+chamar "Mais conhecidos", Equilibrado, "Só pelo seu gosto", e Descobertas, "Fora do óbvio". Os
+valores da API (`popular`, `balanced`, `discovery`; `POPULAR`, `BALANCED`, `DISCOVERY` no banco)
+não mudaram. Este documento, `docs/avaliacao-offline.md` e o relatório do script de avaliação
+mantêm os nomes antigos, que são os do momento de cada medição.
 8. **Perfil sem nenhuma componente positiva** (só notas negativas ou neutras, que anulam
    também as preferências): os mais populares dos gêneros e temas preferidos, se algum
    candidato tiver um deles, ou do catálogo inteiro. O modo não muda essa lista, e o motivo
@@ -258,7 +264,10 @@ origem"). Sobre o que vem do núcleo:
   com 0,3, o "pouco conhecido" passou de 50% do top-20 nos perfis coerentes, e o λ do
   Descobertas foi calibrado em 0,2 (`docs/avaliacao-offline.md`). Na conferência em produção
   do B-37 (16/11/2026), uma conta nova com o mesmo perfil teve 6 de 20 itens marcados (30%) e
-  14 jogos em comum com o Equilibrado.
+  14 jogos em comum com o Equilibrado. **Alterado em 28/11/2026 (B-113):** a frase virou a
+  linha do efeito do modo, só no "ver mais" do Fora do óbvio, com a contagem da página: "6 destes
+  20 jogos entraram por serem pouco conhecidos: só pelo seu gosto, ficariam de fora." (decisão do
+  autor). Na visão geral, com 5 capas e sem selo, não há contagem.
 - **Listas `empty` e `popular`:** sem o seletor de modo, porque o modo não as muda.
 
 ## Limitação identificada (03/11/2026)
