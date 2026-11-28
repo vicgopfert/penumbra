@@ -64,7 +64,7 @@ function RecommendedGames({
 
   return (
     <div aria-busy={updating} className="space-y-10">
-      <BasisNote basis={basis} mode={mode} withBadges={false} />
+      <BasisNote basis={basis} mode={mode} />
       <ListSection listKey="main" title={listTitle('main')} hasMore={main.hasMore}>
         {main.items.length > 0 ? (
           <TrackedList list="MAIN" mode={mode} games={slugsOf(main.items)}>

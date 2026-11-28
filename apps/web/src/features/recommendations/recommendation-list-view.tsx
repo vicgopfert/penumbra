@@ -99,7 +99,7 @@ function ListGames({ list, updating }: { list: RecommendationPage; updating: boo
 
   return (
     <section aria-label="Jogos recomendados" aria-busy={updating} className="space-y-6">
-      <BasisNote basis={basis} mode={mode} withBadges />
+      <BasisNote basis={basis} mode={mode} cards={items} />
       {items.length > 0 ? (
         <TrackedList
           list={listKind(key)}

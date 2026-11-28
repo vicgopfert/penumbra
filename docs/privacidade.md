@@ -53,6 +53,8 @@ Todo campo do `User` e dos modelos ligados a ele no `schema.prisma`, com a seç�
 | `UserPreference` (userId, featureId, createdAt) | Sua biblioteca e seus gostos | Recomendações | Contrato | Até a exclusão da conta ou da escolha |
 | `ProductEvent` (id, kind, occurredAt, userId, page, visitStart, origin, gameId, gameIds, list, mode, position, listPage, exit, store) | Métricas de uso (`#metricas-de-uso`) | Medir o uso do site e das recomendações (B-100, `docs/metricas-de-uso.md`) | Sem conta: anônimos (art. 12). Com conta: consentimento (art. 7º, I) | 12 meses, pela limpeza diária; os ligados à conta saem na hora quando o consentimento é retirado e com a exclusão da conta |
 
+**Conferido no B-113 (28/11/2026):** a seção "Sua conta" passou a citar os modos de `User.discoveryMode` com os nomes novos ("Mais conhecidos", "Só pelo seu gosto" e "Fora do óbvio"). O dado guardado e o uso dele não mudam, então não há linha nova no histórico nem nova data de vigência (decisão do autor).
+
 Dados pessoais fora do banco:
 
 | Dado | Onde | Seção da política | Base legal | Retenção |
