@@ -6,7 +6,7 @@ import { absoluteUrl } from '@/lib/site-url';
 // páginas da conta não entram: já têm noindex, e bloqueadas o robô não o veria (docs/seo.md).
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: '*', allow: '/', disallow: ['/api/', '/internal/', '/catalogo?'] },
+    rules: { userAgent: '*', allow: '/', disallow: ['/api/', '/catalogo?'] },
     sitemap: absoluteUrl('/sitemap.xml'),
   };
 }

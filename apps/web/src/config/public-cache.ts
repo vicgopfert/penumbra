@@ -3,16 +3,16 @@ import type { PublicCache } from '@/lib/api-client';
 const HOUR = 60 * 60;
 const DAY = 24 * HOUR;
 
-// As tags que a ingestão revalida no fim de cada execução (POST /internal/revalidate, B-102).
-export const PUBLIC_CACHE_TAGS = ['games', 'collections', 'catalog'] as const;
-
-// O catálogo muda na ingestão diária, que revalida tudo; os prazos só valem quando ela não roda.
+// Só expiração por tempo, sem revalidação sob demanda: na Vercel, depois de um revalidateTag, a
+// página esperava a API em vez de entregar a cópia anterior (docs/cache.md). Vencido o prazo, o
+// Next entrega a cópia anterior e busca a nova em segundo plano, então o dado da ingestão diária
+// aparece em até um prazo.
 export const PUBLIC_CACHE = {
-  game: { revalidate: DAY, tags: ['games'] },
-  collections: { revalidate: HOUR, tags: ['collections'] },
-  catalogSearch: { revalidate: HOUR, tags: ['catalog'] },
-  catalogOptions: { revalidate: DAY, tags: ['catalog'] },
-  sitemap: { revalidate: DAY, tags: ['catalog'] },
+  game: { revalidate: DAY },
+  collections: { revalidate: HOUR },
+  catalogSearch: { revalidate: HOUR },
+  catalogOptions: { revalidate: DAY },
+  sitemap: { revalidate: DAY },
 } satisfies Record<string, PublicCache>;
 
 // Sem o dado no cache, a página espera a API até este limite e depois avisa que o servidor está

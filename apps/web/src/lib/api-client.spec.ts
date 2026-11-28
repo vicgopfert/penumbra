@@ -91,17 +91,15 @@ describe('apiFetch', () => {
     expect(error.messages).toEqual([UNEXPECTED_ERROR_MESSAGE]);
   });
 
-  it('com cache, pede ao Next que guarde o dado com o prazo e as tags', async () => {
+  it('com cache, pede ao Next que guarde o dado só com o prazo, sem tags', async () => {
     const fetchMock = stubFetch(() => Response.json(sampleUser));
 
     await apiFetch('/games/celeste', {
       schema: UserSchema,
-      cache: { revalidate: 86400, tags: ['games'] },
+      cache: { revalidate: 86400 },
     });
 
-    expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({
-      next: { revalidate: 86400, tags: ['games'] },
-    });
+    expect(fetchMock.mock.calls[0]?.[1]?.next).toEqual({ revalidate: 86400 });
   });
 
   it('sem cache, não passa opção de cache nenhuma', async () => {
@@ -119,7 +117,7 @@ describe('apiFetch', () => {
 
     const user = await apiFetch('/games/celeste', {
       schema: UserSchema,
-      cache: { revalidate: 86400, tags: ['games'] },
+      cache: { revalidate: 86400 },
     });
 
     expect(user).toEqual(sampleUser);
@@ -132,7 +130,7 @@ describe('apiFetch', () => {
     const error = await failure(
       apiFetch('/games/celeste', {
         schema: UserSchema,
-        cache: { revalidate: 86400, tags: ['games'] },
+        cache: { revalidate: 86400 },
       }),
     );
 
