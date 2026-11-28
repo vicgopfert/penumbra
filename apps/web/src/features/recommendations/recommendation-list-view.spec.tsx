@@ -144,7 +144,9 @@ describe('RecommendationListView', () => {
 
     expect(await screen.findByRole('link', { name: 'Lavaloop' })).toBeInTheDocument();
     expect(
-      screen.getByText('Pouco conhecido: o jogo entrou na lista por ser menos popular.'),
+      screen.getByText(
+        'Este jogo entrou por ser pouco conhecido: só pelo seu gosto, ficaria de fora.',
+      ),
     ).toBeInTheDocument();
     expect(router.replace).toHaveBeenCalledWith('/recomendacoes/tema-horror');
 
@@ -152,6 +154,38 @@ describe('RecommendationListView', () => {
     expect(calls.indexOf(`GET ${HORROR}?mode=discovery&page=3`)).toBeGreaterThan(
       calls.indexOf('PATCH /api/me'),
     );
+  });
+
+  it('no Fora do óbvio, conta os jogos da página que entraram por serem pouco conhecidos', async () => {
+    const game = (slug: string, lowKnown: boolean) =>
+      sampleRecommendation({ game: sampleGame({ slug, name: slug }), lowKnown });
+    const page = sampleRecommendationPage({
+      mode: 'DISCOVERY',
+      page: 2,
+      items: [game('lavaloop', true), game('celeste', false), game('foundlings', true)],
+    });
+    stubFetch((path) =>
+      Response.json(path === '/api/auth/me' ? { ...sampleUser, discoveryMode: 'DISCOVERY' } : page),
+    );
+    renderList(2);
+
+    expect(
+      await screen.findByText(
+        '2 destes 3 jogos entraram por serem pouco conhecidos: só pelo seu gosto, ficariam de fora.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText('Pouco conhecido')).toHaveLength(2);
+  });
+
+  it('nos outros modos, não há linha do efeito', async () => {
+    stubPage(sampleRecommendationPage());
+    renderList();
+
+    expect(await screen.findByRole('button', { name: 'Só pelo seu gosto' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.queryByText(/pouco conhecid/i)).toBeNull();
   });
 
   it('na lista de populares, explica por quê, sem o seletor', async () => {

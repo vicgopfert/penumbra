@@ -1,6 +1,6 @@
 'use client';
 
-import type { DiscoveryMode, RecommendationOverview } from '@indie/contracts';
+import type { DiscoveryMode, Recommendation, RecommendationOverview } from '@indie/contracts';
 import Link from 'next/link';
 import { LoadingMessage } from '@/components/loading-message';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -10,6 +10,7 @@ import { PROFILE_PATH } from '@/features/profile/paths';
 import { errorMessage } from '@/lib/api-client';
 import { useSaveDiscoveryMode } from './hooks';
 import { ModeSelector } from './mode-selector';
+import { lowKnownEffect } from './modes';
 
 type Basis = RecommendationOverview['basis'];
 
@@ -97,15 +98,16 @@ export function ChangeTastesLink() {
   );
 }
 
-// A frase do "Pouco conhecido" explica o selo dos cartões, então só vai onde há cartões.
+// O efeito do Fora do óbvio explica o selo dos cartões, então só vai onde há cartões: no "ver
+// mais", que passa os itens da página.
 export function BasisNote({
   basis,
   mode,
-  withBadges,
+  cards,
 }: {
   basis: Basis;
   mode: DiscoveryMode;
-  withBadges: boolean;
+  cards?: readonly Recommendation[];
 }) {
   if (basis === 'popular') {
     return (
@@ -115,10 +117,9 @@ export function BasisNote({
       </p>
     );
   }
-  if (withBadges && basis === 'profile' && mode === 'DISCOVERY') {
-    return (
-      <p className="text-sm">Pouco conhecido: o jogo entrou na lista por ser menos popular.</p>
-    );
+  if (cards?.length && basis === 'profile' && mode === 'DISCOVERY') {
+    const marked = cards.filter(({ lowKnown }) => lowKnown).length;
+    return <p className="text-sm">{lowKnownEffect(marked, cards.length)}</p>;
   }
   return null;
 }
