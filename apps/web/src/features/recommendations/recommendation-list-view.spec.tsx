@@ -15,7 +15,7 @@ beforeEach(() => router.replace.mockReset());
 
 const HORROR = '/api/recommendations/lists/theme%3Ahorror';
 
-// Uma API com a sessão no modo Equilibrado; `reply` responde o resto.
+// Uma API com a sessão no modo Só pelo seu gosto; `reply` responde o resto.
 function stubList(reply: (path: string, method: string) => Response) {
   return stubFetch((path, method) =>
     path === '/api/auth/me' ? Response.json(sampleUser) : reply(path, method),
@@ -58,7 +58,7 @@ describe('RecommendationListView', () => {
       'href',
       '/recomendacoes/tema-horror?page=2',
     );
-    expect(await screen.findByRole('button', { name: 'Equilibrado' })).toHaveAttribute(
+    expect(await screen.findByRole('button', { name: 'Só pelo seu gosto' })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
@@ -140,7 +140,7 @@ describe('RecommendationListView', () => {
     });
     renderList(3);
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Descobertas' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Fora do óbvio' }));
 
     expect(await screen.findByRole('link', { name: 'Lavaloop' })).toBeInTheDocument();
     expect(

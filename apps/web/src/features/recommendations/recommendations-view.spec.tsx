@@ -21,7 +21,7 @@ const discoveryList = sampleRecommendationOverview({
   ],
 });
 
-// Uma API com a sessão no modo Equilibrado; `reply` responde o resto.
+// Uma API com a sessão no modo Só pelo seu gosto; `reply` responde o resto.
 function stubRecommendations(reply: (path: string, method: string) => Response) {
   return stubFetch((path, method) =>
     path === '/api/auth/me' ? Response.json(sampleUser) : reply(path, method),
@@ -50,9 +50,24 @@ describe('RecommendationsView', () => {
 
     expect(await screen.findByRole('link', { name: 'Celeste' })).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith(BALANCED, expect.anything());
-    expect(await modeButton('Equilibrado')).toHaveAttribute('aria-pressed', 'true');
-    expect(await modeButton('Descobertas')).toHaveAttribute('aria-pressed', 'false');
-    expect(screen.queryByText(/o jogo entrou na lista por ser menos popular/)).toBeNull();
+    expect(await modeButton('Só pelo seu gosto')).toHaveAttribute('aria-pressed', 'true');
+    expect(await modeButton('Fora do óbvio')).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.queryByText(/pouco conhecid/i)).toBeNull();
+  });
+
+  it('cada modo tem o nome e a frase da D5, lida junto com o botão', async () => {
+    stubList(sampleRecommendationOverview());
+    renderWithQuery(<RecommendationsView />);
+
+    expect(await modeButton('Mais conhecidos')).toHaveAccessibleDescription(
+      'Seu gosto, puxando para os jogos que mais gente conhece.',
+    );
+    expect(await modeButton('Só pelo seu gosto')).toHaveAccessibleDescription(
+      'Só a afinidade com o seu gosto; a popularidade não conta.',
+    );
+    expect(await modeButton('Fora do óbvio')).toHaveAccessibleDescription(
+      'Seu gosto, puxando para os jogos que pouca gente conhece.',
+    );
   });
 
   it('mostra a principal no topo e as prateleiras abaixo, na ordem da API', async () => {
@@ -178,13 +193,13 @@ describe('RecommendationsView', () => {
     });
     renderWithQuery(<RecommendationsView />);
 
-    await userEvent.click(await modeButton('Descobertas'));
+    await userEvent.click(await modeButton('Fora do óbvio'));
 
     expect(await screen.findByRole('link', { name: 'Lavaloop' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Celeste' })).not.toBeInTheDocument();
-    expect(await modeButton('Descobertas')).toHaveAttribute('aria-pressed', 'true');
-    // Sem cartões na visão geral, não há selo a explicar: a frase fica no "ver mais".
-    expect(screen.queryByText(/o jogo entrou na lista por ser menos popular/)).toBeNull();
+    expect(await modeButton('Fora do óbvio')).toHaveAttribute('aria-pressed', 'true');
+    // Sem cartões na visão geral, não há selo a explicar: o efeito do modo fica no "ver mais".
+    expect(screen.queryByText(/pouco conhecid/i)).toBeNull();
 
     const calls = fetchMock.mock.calls.map(([path, init]) => `${init?.method ?? 'GET'} ${path}`);
     const patch = calls.indexOf('PATCH /api/me');
@@ -202,10 +217,10 @@ describe('RecommendationsView', () => {
     );
     renderWithQuery(<RecommendationsView />);
 
-    await userEvent.click(await modeButton('Descobertas'));
+    await userEvent.click(await modeButton('Fora do óbvio'));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Erro interno no servidor.');
-    expect(await modeButton('Equilibrado')).toHaveAttribute('aria-pressed', 'true');
+    expect(await modeButton('Só pelo seu gosto')).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('link', { name: 'Celeste' })).toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalledWith(DISCOVERY, expect.anything());
   });
