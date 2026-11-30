@@ -212,6 +212,39 @@ describe('GamePage', () => {
     expect(whereToPlay.compareDocumentPosition(summary)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
+  it('mostra a arte antes da ficha e os vídeos e as imagens logo depois do resumo', async () => {
+    stubGame(
+      sampleGameDetail({
+        media: {
+          screenshots: ['sc1'],
+          artwork: 'ar1',
+          videos: [{ youtubeId: 'aaaaaaaaaaa', name: 'Trailer' }],
+        },
+      }),
+    );
+
+    const { container } = await renderPage();
+
+    const article = screen.getByRole('article');
+    const artwork = container.querySelector('img[src*="/ar1.jpg"]')!;
+    expect(artwork.compareDocumentPosition(article)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    const summary = screen.getByRole('heading', { name: 'Resumo' });
+    const videos = screen.getByRole('region', { name: 'Vídeo' });
+    const gallery = screen.getByRole('region', { name: 'Imagens' });
+    expect(summary.compareDocumentPosition(videos)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(videos.compareDocumentPosition(gallery)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(container.querySelector('iframe')).toBeNull();
+  });
+
+  it('sem mídia, a ficha fica como antes: só a capa, sem vídeos nem imagens', async () => {
+    stubGame(sampleGameDetail());
+
+    const { container } = await renderPage();
+
+    expect(container.querySelectorAll('img')).toHaveLength(1);
+    expect(screen.queryByRole('region', { name: /^(Vídeos?|Imagens)$/ })).toBeNull();
+  });
+
   it('mostra os jogos semelhantes no fim da ficha, pelo slug do jogo', async () => {
     stubGame(sampleGameDetail());
 
