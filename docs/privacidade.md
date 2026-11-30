@@ -53,7 +53,7 @@ Todo campo do `User` e dos modelos ligados a ele no `schema.prisma`, com a seç�
 | `Rating` (userId, gameId, score, updatedAt) | Sua biblioteca e seus gostos (`#biblioteca`) | Biblioteca e recomendações | Contrato | Até a exclusão da conta ou do item |
 | `ListEntry` (userId, gameId, listType, createdAt) | Sua biblioteca e seus gostos | Biblioteca e recomendações | Contrato | Até a exclusão da conta ou do item |
 | `UserPreference` (userId, featureId, createdAt) | Sua biblioteca e seus gostos | Recomendações | Contrato | Até a exclusão da conta ou da escolha |
-| `ProductEvent` (id, kind, occurredAt, userId, page, visitStart, origin, gameId, gameIds, list, mode, position, listPage, exit, store) | Métricas de uso (`#metricas-de-uso`) | Medir o uso do site e das recomendações (B-100, `docs/metricas-de-uso.md`) | Sem conta: anônimos (art. 12). Com conta: consentimento (art. 7º, I) | 12 meses, pela limpeza diária; os ligados à conta saem na hora quando o consentimento é retirado e com a exclusão da conta |
+| `ProductEvent` (id, kind, occurredAt, userId, page, visitStart, origin, gameId, gameIds, list, mode, position, listPage, exit, store, homeTarget) | Métricas de uso (`#metricas-de-uso`) | Medir o uso do site e das recomendações (B-100, `docs/metricas-de-uso.md`) | Sem conta: anônimos (art. 12). Com conta: consentimento (art. 7º, I) | 12 meses, pela limpeza diária; os ligados à conta saem na hora quando o consentimento é retirado e com a exclusão da conta |
 
 **Conferido no B-113 (28/11/2026):** a seção "Sua conta" passou a citar os modos de `User.discoveryMode` com os nomes novos ("Mais conhecidos", "Só pelo seu gosto" e "Fora do óbvio"). O dado guardado e o uso dele não mudam, então não há linha nova no histórico nem nova data de vigência (decisão do autor).
 
@@ -173,6 +173,10 @@ Uma conta criada sem senha, como a do login com Google (B-68), vai precisar de o
 
 As capturas e a arte vêm de `images.igdb.com`, como as capas, e o banco guarda só os ids. Os vídeos são do YouTube, e nada dele carrega ao abrir a ficha: o pôster é uma captura da IGDB, e o iframe de `youtube-nocookie.com` só entra no lugar dele depois do clique, sem miniatura de `i.ytimg.com`. O iframe leva `referrerPolicy="strict-origin-when-cross-origin"`, porque o player recusa tocar sem o `Referer`; o Google recebe só a origem do site, sem a página. Nenhum campo novo de dado pessoal: a tabela `GameMedia` só tem dados do catálogo. A seção "O que o seu navegador busca em outros sites" (`#terceiros`) e a de cookies foram atualizadas, com uma nova data de vigência.
 
+## Página inicial (B-104)
+
+As métricas de uso ganharam dois dados, sem dado pessoal novo: o tipo `HOME_CLICK`, com só o destino do clique nas chamadas e nas prévias da página inicial (coluna `homeTarget`: criar conta, recomendações, partida a frio, catálogo, um jogo do exemplo, a ficha do exemplo, uma coleção ou todas as coleções), sem o jogo nem a coleção; e a página do site em que uma lista de recomendações apareceu, na exibição e no clique, na coluna `page` que já existia. As regras de antes valem: sem conta, os registros são anônimos; com conta, só com o consentimento. A página inicial passou a conferir no servidor se o cookie `sid` existe, sem ler o valor nem guardar nada, para não perguntar a conta a quem não tem uma. A seção "Que dados guardamos" e o histórico da política foram atualizados, com uma nova data de vigência.
+
 ## Regra de revisão
 
 Todo item que gravar dado pessoal novo, ou usar um dado de outro jeito, atualiza no mesmo PR:
@@ -188,6 +192,7 @@ O teste falha sozinho quando um campo novo aparece no schema. Um dado fora do ba
 
 | Data | Mudança |
 | --- | --- |
+| 30/11/2026 | Página inicial (B-104): o clique nas chamadas e nas prévias da página inicial, só com o destino, e a página em que cada lista de recomendações apareceu, nas métricas de uso |
 | 30/11/2026 | Mídia na ficha (B-134): capturas e artes de `images.igdb.com` e o player do YouTube, que só carrega no clique; seções de terceiros e de cookies atualizadas |
 | 26/11/2026 | Exclusão da conta no perfil (B-52): aviso por e-mail, contagem das exclusões só pela data e termos atualizados |
 | 25/11/2026 | Métricas de uso (B-100): eventos anônimos sem conta, ligados à conta só com consentimento, marca de visita no `sessionStorage` e limite de envio por IP, por legítimo interesse; inventário, bases legais, balanceamento, transferência e riscos atualizados |
