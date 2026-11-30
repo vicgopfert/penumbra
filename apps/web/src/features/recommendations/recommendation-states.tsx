@@ -16,6 +16,8 @@ type Basis = RecommendationOverview['basis'];
 
 export const RECOMMENDATIONS_INVITE = 'para ver suas recomendações.';
 
+export const NO_MAIN_ITEMS = 'Não há jogos novos para recomendar com o seu perfil.';
+
 export function RecommendationsLoading() {
   return <LoadingMessage>Carregando suas recomendações…</LoadingMessage>;
 }

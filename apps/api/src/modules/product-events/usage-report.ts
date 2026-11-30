@@ -81,19 +81,26 @@ export async function usageReport(
         > (u."createdAt" AT TIME ZONE 'UTC' AT TIME ZONE 'America/Sao_Paulo')::date
       AND e."occurredAt" <= u."createdAt" + ${Prisma.raw(`interval '${RETURN_DAYS} days'`)}
     )`);
+  const signUpClicks = await count(Prisma.sql`
+    SELECT count(*) AS count FROM "ProductEvent"
+    WHERE "kind" = 'HOME_CLICK' AND "homeTarget" = 'SIGN_UP' AND ${inPeriod}`);
   out('## Funil');
   out();
   out('| Etapa | Número | Sobre a etapa anterior |');
   out('| --- | ---: | ---: |');
   out(`| Visitas | ${visits} | |`);
+  out(
+    `| Clique em criar conta na página inicial | ${signUpClicks} | ${percent(signUpClicks, visits)} |`,
+  );
   out('| Experimentar | — (B-105) | |');
-  out(`| Cadastros | ${signups} | ${percent(signups, visits)} |`);
+  out(`| Cadastros | ${signups} | ${percent(signups, visits)} das visitas |`);
   out(`| Partida a frio concluída | ${onboarded} | ${percent(onboarded, signups)} |`);
   out(`| Volta em ${RETURN_DAYS} dias | ${returned} de ${cohort} | ${percent(returned, cohort)} |`);
   out();
   out(
     `A volta conta só as contas com consentimento desde o cadastro e com os ${RETURN_DAYS} dias já ` +
-      'passados: um evento num dia seguinte ao do cadastro, até 7 dias depois dele.',
+      'passados: um evento num dia seguinte ao do cadastro, até 7 dias depois dele. Os cadastros ' +
+      'contam sobre as visitas, porque o cadastro também começa fora da página inicial.',
   );
   out();
   // As datas de AccountDeletion já estão no dia de Brasília (B-52).
@@ -132,6 +139,47 @@ export async function usageReport(
     WHERE "kind" = 'WANT_TO_PLAY' AND "list" IS NULL AND ${inPeriod}`);
   out();
   out(`"Quero jogar" sem recomendação antes, na mesma aba: ${unattributed}.`);
+  out();
+
+  // A principal aparece na prévia da página inicial e na visão geral, com os mesmos primeiros jogos.
+  const mainByPage = await prisma.$queryRaw<
+    { page: string | null; shown: bigint | null; clicks: bigint }[]
+  >`
+    SELECT "page",
+      sum(cardinality("gameIds")) FILTER (WHERE "kind" = 'LIST_IMPRESSION') AS shown,
+      count(*) FILTER (WHERE "kind" = 'RECOMMENDATION_CLICK') AS clicks
+    FROM "ProductEvent"
+    WHERE "list" = 'MAIN' AND "kind" IN ('LIST_IMPRESSION', 'RECOMMENDATION_CLICK') AND ${inPeriod}
+    GROUP BY "page" ORDER BY "page" NULLS LAST`;
+  out('## Lista principal por página');
+  out();
+  out('| Página | Jogos exibidos | Cliques | Por mil |');
+  out('| --- | ---: | ---: | ---: |');
+  for (const { page, shown, clicks } of mainByPage) {
+    const exhibitions = Number(shown ?? 0);
+    out(
+      `| ${page ?? '(sem página, antes do B-104)'} | ${exhibitions} | ${clicks} | ` +
+        `${perThousand(Number(clicks), exhibitions)} |`,
+    );
+  }
+  out();
+
+  const homeViews = await count(Prisma.sql`
+    SELECT count(*) AS count FROM "ProductEvent"
+    WHERE "kind" = 'PAGE_VIEW' AND "page" = 'HOME' AND ${inPeriod}`);
+  const homeClicks = await prisma.$queryRaw<{ target: string; count: bigint }[]>`
+    SELECT "homeTarget" AS target, count(*) AS count FROM "ProductEvent"
+    WHERE "kind" = 'HOME_CLICK' AND ${inPeriod}
+    GROUP BY "homeTarget" ORDER BY count DESC`;
+  out('## Cliques na página inicial');
+  out();
+  out(`Por destino, por mil vistas da página inicial (${homeViews} no período).`);
+  out();
+  out('| Destino | Cliques | Por mil |');
+  out('| --- | ---: | ---: |');
+  for (const { target, count } of homeClicks) {
+    out(`| ${target} | ${count} | ${perThousand(Number(count), homeViews)} |`);
+  }
   out();
 
   const positions = await prisma.$queryRaw<{ list: string; bucket: string; count: bigint }[]>`

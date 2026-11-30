@@ -42,7 +42,8 @@ export class ProductEventsService {
 
 function slugsOf(event: ProductEvent): string[] {
   if (event.kind === 'LIST_IMPRESSION') return event.games;
-  return event.game === undefined ? [] : [event.game];
+  if (event.kind === 'HOME_CLICK' || event.game === undefined) return [];
+  return [event.game];
 }
 
 type RowFields = Omit<ProductEventRow, 'userId' | 'occurredAt'>;
@@ -61,7 +62,13 @@ function toRow(event: ProductEvent, idOf: (slug: string) => string | undefined):
       const gameIds = event.games.flatMap((slug) => idOf(slug) ?? []);
       return gameIds.length === 0
         ? null
-        : { kind: event.kind, list: event.list, mode: event.mode, gameIds };
+        : {
+            kind: event.kind,
+            list: event.list,
+            mode: event.mode,
+            gameIds,
+            page: event.page ?? null,
+          };
     }
     case 'RECOMMENDATION_CLICK':
       return withGame(idOf(event.game), {
@@ -70,6 +77,7 @@ function toRow(event: ProductEvent, idOf: (slug: string) => string | undefined):
         mode: event.mode,
         position: event.position,
         listPage: event.listPage ?? null,
+        page: event.page ?? null,
       });
     case 'WANT_TO_PLAY':
       return withGame(idOf(event.game), {
@@ -83,6 +91,8 @@ function toRow(event: ProductEvent, idOf: (slug: string) => string | undefined):
         exit: event.exit,
         store: event.store ?? null,
       });
+    case 'HOME_CLICK':
+      return { kind: event.kind, homeTarget: event.target };
   }
 }
 

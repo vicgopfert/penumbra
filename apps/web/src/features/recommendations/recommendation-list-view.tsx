@@ -106,6 +106,7 @@ function ListGames({ list, updating }: { list: RecommendationPage; updating: boo
           mode={mode}
           games={items.map(({ game }) => game.slug)}
           listPage={page}
+          page="RECOMMENDATION_LIST"
         >
           <RecommendationGrid items={items} />
         </TrackedList>

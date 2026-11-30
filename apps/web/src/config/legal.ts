@@ -10,6 +10,11 @@ export const legalConfig = {
     {
       date: '2026-11-30',
       change:
+        'Métricas de uso: os cliques nas chamadas e nas prévias da página inicial e a página em que cada lista de recomendações apareceu.',
+    },
+    {
+      date: '2026-11-30',
+      change:
         'Capturas de tela e artes da IGDB nas fichas e os vídeos do YouTube, que só carregam no clique.',
     },
     {

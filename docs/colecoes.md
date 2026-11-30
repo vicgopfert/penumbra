@@ -116,11 +116,14 @@ O vínculo do jogo que sai do catálogo continua gravado, e as consultas filtram
 Tudo funciona sem login. O visual é provisório, com os componentes e as classes que já existiam,
 até o trabalho com a designer.
 
-- **Vitrine "Explore por cultura"** em `/colecoes` e na página inicial: um cartão por coleção, na
+- **Vitrine "Explore por cultura"** em `/colecoes` (até o B-104, também na página inicial): um cartão por coleção, na
   ordem do arquivo, com o nome em link para a coleção, a descrição, a contagem ("29 jogos") e até
   4 capas. Na página inicial, a vitrine fica num `Suspense`, com "Carregando coleções…": com a
   instância gratuita do Render acordando, o resto da página não espera por ela. As duas páginas
   são geradas a cada requisição: geradas no build, guardariam a resposta da API daquele momento.
+- **Prévia na página inicial (B-104):** as 4 primeiras coleções na ordem do arquivo, cada uma com o
+  nome, a contagem e 3 capas, sem a descrição, e o link "Ver todas as coleções". Usa os mesmos dados
+  do cache público da vitrine (`PUBLIC_CACHE.collections`), no mesmo `Suspense`.
 - **Catálogo:** uma linha "Explore por cultura" com o nome das coleções em links. Ela é pedida em
   paralelo e fora da chamada do catálogo: se a API das coleções falhar, o catálogo continua e a
   linha não aparece.

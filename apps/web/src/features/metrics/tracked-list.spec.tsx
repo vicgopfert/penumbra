@@ -1,3 +1,4 @@
+import type { ProductPage } from '@indie/contracts';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -30,9 +31,17 @@ const appear = (...slugs: string[]) =>
     ),
   );
 
-function List({ games, listPage }: { games: string[]; listPage?: number }) {
+function List({
+  games,
+  listPage,
+  page = 'RECOMMENDATION_LIST',
+}: {
+  games: string[];
+  listPage?: number;
+  page?: ProductPage;
+}) {
   return (
-    <TrackedList list="MAIN" mode="BALANCED" games={games} listPage={listPage}>
+    <TrackedList list="MAIN" mode="BALANCED" games={games} listPage={listPage} page={page}>
       <ul>
         {games.map((slug) => (
           <li key={slug} {...{ [GAME_SLUG_ATTRIBUTE]: slug }}>
@@ -54,6 +63,13 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('TrackedList', () => {
+  const impression = {
+    kind: 'LIST_IMPRESSION',
+    list: 'MAIN',
+    mode: 'BALANCED',
+    page: 'RECOMMENDATION_LIST',
+  };
+
   it('conta cada jogo uma vez, quando ele aparece na tela', () => {
     render(<List games={['celeste', 'hades', 'tunic']} />);
 
@@ -61,13 +77,13 @@ describe('TrackedList', () => {
     appear('hades', 'tunic');
 
     expect(tracked.mock.calls.map(([event]) => event)).toEqual([
-      { kind: 'LIST_IMPRESSION', list: 'MAIN', mode: 'BALANCED', games: ['celeste', 'hades'] },
-      { kind: 'LIST_IMPRESSION', list: 'MAIN', mode: 'BALANCED', games: ['tunic'] },
+      { ...impression, games: ['celeste', 'hades'] },
+      { ...impression, games: ['tunic'] },
     ]);
   });
 
-  it('o clique num jogo leva a posição dele na lista', async () => {
-    render(<List games={['celeste', 'hades', 'tunic']} />);
+  it('o clique num jogo leva a posição dele na lista e a página do site', async () => {
+    render(<List games={['celeste', 'hades', 'tunic']} page="HOME" />);
 
     await userEvent.setup().click(screen.getByRole('link', { name: 'tunic' }));
 
@@ -77,6 +93,7 @@ describe('TrackedList', () => {
       list: 'MAIN',
       mode: 'BALANCED',
       position: 3,
+      page: 'HOME',
     });
   });
 
@@ -91,6 +108,7 @@ describe('TrackedList', () => {
       list: 'MAIN',
       mode: 'BALANCED',
       position: 2,
+      page: 'RECOMMENDATION_LIST',
       listPage: 3,
     });
   });

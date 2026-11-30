@@ -110,7 +110,14 @@ describe('ProductEventsService', () => {
     const base = { userId: null, occurredAt: NOW };
     expect(events.rows).toEqual([
       { ...base, kind: 'PAGE_VIEW', page: 'GAME', visitStart: false, origin: null, gameId: null },
-      { ...base, kind: 'LIST_IMPRESSION', list: 'MAIN', mode: 'BALANCED', gameIds: ['id-hades'] },
+      {
+        ...base,
+        kind: 'LIST_IMPRESSION',
+        list: 'MAIN',
+        mode: 'BALANCED',
+        gameIds: ['id-hades'],
+        page: null,
+      },
       {
         ...base,
         kind: 'RECOMMENDATION_CLICK',
@@ -118,11 +125,44 @@ describe('ProductEventsService', () => {
         mode: 'POPULAR',
         position: 4,
         listPage: 3,
+        page: null,
         gameId: 'id-hades',
       },
       { ...base, kind: 'EXIT_CLICK', exit: 'STORE', store: 'STEAM', gameId: 'id-celeste' },
       { ...base, kind: 'WANT_TO_PLAY', list: 'UPCOMING', mode: 'DISCOVERY', gameId: 'id-hades' },
     ]);
+  });
+
+  it('grava a página da lista e o destino do clique na página inicial, sem jogo', async () => {
+    await service().record(
+      [
+        {
+          kind: 'LIST_IMPRESSION',
+          list: 'MAIN',
+          mode: 'BALANCED',
+          games: ['hades'],
+          page: 'HOME',
+        },
+        {
+          kind: 'RECOMMENDATION_CLICK',
+          game: 'hades',
+          list: 'MAIN',
+          mode: 'BALANCED',
+          position: 1,
+          page: 'HOME',
+        },
+        { kind: 'HOME_CLICK', target: 'SIGN_UP' },
+      ],
+      undefined,
+      NOW,
+    );
+
+    expect(events.rows.map(({ kind, page, homeTarget }) => ({ kind, page, homeTarget }))).toEqual([
+      { kind: 'LIST_IMPRESSION', page: 'HOME', homeTarget: undefined },
+      { kind: 'RECOMMENDATION_CLICK', page: 'HOME', homeTarget: undefined },
+      { kind: 'HOME_CLICK', page: undefined, homeTarget: 'SIGN_UP' },
+    ]);
+    expect(events.rows[2]).not.toHaveProperty('gameId');
   });
 
   it('guarda os eventos por 12 meses', () => {

@@ -1,5 +1,6 @@
 import {
   EXIT_KINDS,
+  HOME_TARGETS,
   PRODUCT_EVENT_KINDS,
   PRODUCT_EVENTS_MAX,
   PRODUCT_PAGES,
@@ -10,6 +11,7 @@ import {
 } from '@indie/contracts';
 import {
   ExitKind,
+  HomeTarget,
   ProductEventKind,
   ProductPage,
   RecommendationListKind,
@@ -26,6 +28,7 @@ describe('contrato dos eventos de uso', () => {
     ['listas', RECOMMENDATION_LIST_KINDS, RecommendationListKind],
     ['origens', VISIT_ORIGINS, VisitOrigin],
     ['saídas', EXIT_KINDS, ExitKind],
+    ['destinos da página inicial', HOME_TARGETS, HomeTarget],
   ])('tem as mesmas %s do banco', (_, contract, database) => {
     expect([...contract].sort()).toEqual(Object.values(database).sort());
   });
@@ -48,6 +51,17 @@ describe('contrato dos eventos de uso', () => {
     { kind: 'WANT_TO_PLAY', game: 'hades', list: 'UPCOMING', mode: 'BALANCED' },
     { kind: 'EXIT_CLICK', game: 'hades', exit: 'STORE', store: 'STEAM' },
     { kind: 'EXIT_CLICK', game: 'hades', exit: 'OFFICIAL_SITE' },
+    { kind: 'LIST_IMPRESSION', list: 'MAIN', mode: 'BALANCED', games: ['hades'], page: 'HOME' },
+    {
+      kind: 'RECOMMENDATION_CLICK',
+      game: 'hades',
+      list: 'MAIN',
+      mode: 'BALANCED',
+      position: 1,
+      page: 'RECOMMENDATIONS',
+    },
+    { kind: 'HOME_CLICK', target: 'SIGN_UP' },
+    { kind: 'HOME_CLICK', target: 'COLLECTION' },
   ])('aceita $kind', (event) => {
     expect(ProductEventSchema.parse(event)).toEqual(event);
   });
@@ -96,6 +110,24 @@ describe('contrato dos eventos de uso', () => {
     }
     expect(
       ProductEventSchema.safeParse({ kind: 'WANT_TO_PLAY', game: 'hades', listPage: 2 }).success,
+    ).toBe(false);
+  });
+
+  it('recusa destino desconhecido e jogo no clique da página inicial', () => {
+    for (const event of [
+      { kind: 'HOME_CLICK', target: 'BANNER' },
+      { kind: 'HOME_CLICK' },
+      { kind: 'HOME_CLICK', target: 'EXAMPLE_GAME', game: 'hades' },
+    ]) {
+      expect(ProductEventSchema.safeParse(event).success).toBe(false);
+    }
+  });
+
+  it('recusa página desconhecida na lista e a página nos tipos que não a levam', () => {
+    const impression = { kind: 'LIST_IMPRESSION', list: 'MAIN', mode: null, games: ['hades'] };
+    expect(ProductEventSchema.safeParse({ ...impression, page: 'BANNER' }).success).toBe(false);
+    expect(
+      ProductEventSchema.safeParse({ kind: 'WANT_TO_PLAY', game: 'hades', page: 'HOME' }).success,
     ).toBe(false);
   });
 

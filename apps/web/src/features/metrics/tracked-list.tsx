@@ -1,6 +1,6 @@
 'use client';
 
-import type { DiscoveryMode, RecommendationListKind } from '@indie/contracts';
+import type { DiscoveryMode, ProductPage, RecommendationListKind } from '@indie/contracts';
 import { type MouseEvent, type ReactNode, useEffect, useRef } from 'react';
 import { GAME_SLUG_ATTRIBUTE } from './game-slug-attribute';
 import { track } from './tracker';
@@ -9,18 +9,21 @@ const VISIBLE_SHARE = 0.5;
 
 // Uma exibição é um jogo com metade da capa ou do cartão na tela, contado uma vez por lista e por
 // carga; os jogos que aparecem juntos viram um evento só. O clique num jogo guarda a posição dele
-// na lista mostrada e, no "ver mais", a página.
+// na lista mostrada e, no "ver mais", a página. Os dois levam a página do site em que a lista
+// apareceu: a principal está na página inicial e na visão geral (B-104).
 export function TrackedList({
   list,
   mode,
   games,
   listPage,
+  page,
   children,
 }: {
   list: RecommendationListKind;
   mode: DiscoveryMode | null;
   games: readonly string[];
   listPage?: number | undefined;
+  page: ProductPage;
   children: ReactNode;
 }) {
   const container = useRef<HTMLDivElement>(null);
@@ -36,7 +39,9 @@ export function TrackedList({
           .map((entry) => slugOf(entry.target))
           .filter((slug) => slug && !seen.has(slug));
         visible.forEach((slug) => seen.add(slug));
-        if (visible.length > 0) track({ kind: 'LIST_IMPRESSION', list, mode, games: visible });
+        if (visible.length > 0) {
+          track({ kind: 'LIST_IMPRESSION', list, mode, games: visible, page });
+        }
       },
       { threshold: VISIBLE_SHARE },
     );
@@ -44,7 +49,7 @@ export function TrackedList({
       observer.observe(item);
     }
     return () => observer.disconnect();
-  }, [list, mode, shown]);
+  }, [list, mode, shown, page]);
 
   // Só lê o clique, de passagem: quem age é o link do jogo.
   const onClick = (event: MouseEvent) => {
@@ -58,6 +63,7 @@ export function TrackedList({
       list,
       mode,
       position,
+      page,
       ...(listPage !== undefined && { listPage }),
     });
   };

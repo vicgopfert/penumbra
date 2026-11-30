@@ -9,10 +9,11 @@ Tudo fica na tabela `ProductEvent`. Os tipos vêm de uma lista fechada no contra
 | Tipo | Quando | Campos |
 | --- | --- | --- |
 | `PAGE_VIEW` | Cada página, inclusive nas navegações dentro do site | Tipo da página (`page`); na ficha, o jogo; `visitStart` na primeira página da aba; nela, a origem (`origin`) |
-| `LIST_IMPRESSION` | Jogos de uma lista de recomendações, ou dos semelhantes da ficha, que aparecem na tela | Tipo da lista (`list`), modo (`mode`, vazio nos semelhantes), ids dos jogos (`gameIds`), numa linha só |
-| `RECOMMENDATION_CLICK` | Clique num jogo dessas listas | Jogo, tipo da lista, modo, posição na lista mostrada e, no "ver mais", a página (`listPage`) |
+| `LIST_IMPRESSION` | Jogos de uma lista de recomendações, ou dos semelhantes da ficha, que aparecem na tela | Tipo da lista (`list`), modo (`mode`, vazio nos semelhantes), ids dos jogos (`gameIds`), numa linha só; a página do site em que a lista apareceu (`page`, desde o B-104) |
+| `RECOMMENDATION_CLICK` | Clique num jogo dessas listas | Jogo, tipo da lista, modo, posição na lista mostrada e, no "ver mais", a página (`listPage`); a página do site (`page`, desde o B-104) |
 | `WANT_TO_PLAY` | "Quero jogar" marcado na ficha | Jogo; tipo da lista e modo, quando a pessoa abriu o jogo por uma recomendação na mesma aba, sem recarregar a página |
 | `EXIT_CLICK` | Botão de loja em "Onde jogar" ou "Página oficial" | Jogo, `STORE` com a loja ou `OFFICIAL_SITE` |
+| `HOME_CLICK` | Clique nas chamadas e nas prévias da página inicial (B-104) | Só o destino (`homeTarget`): `SIGN_UP`, `RECOMMENDATIONS`, `ONBOARDING`, `CATALOG`, `EXAMPLE_GAME`, `EXAMPLE_SOURCE`, `COLLECTION` ou `COLLECTIONS`, sem o jogo nem a coleção |
 
 Todo evento leva a hora do servidor (`occurredAt`), nunca a do navegador.
 
@@ -88,10 +89,12 @@ O script só lê o banco. As datas seguem o horário de Brasília, e o fim do pe
 | --- | --- |
 | Visitas por origem | `PAGE_VIEW` com `visitStart`, por origem |
 | Páginas vistas | `PAGE_VIEW` por tipo de página |
-| Funil | Visitas → experimentar (vazio até o B-105) → cadastros (`User.createdAt` no período) → partida a frio concluída (`onboardingCompletedAt` dessas contas) → volta em 7 dias. Cada etapa traz também a proporção sobre a anterior |
+| Funil | Visitas → clique em criar conta na página inicial (`HOME_CLICK` com `SIGN_UP`) → experimentar (vazio até o B-105) → cadastros (`User.createdAt` no período) → partida a frio concluída (`onboardingCompletedAt` dessas contas) → volta em 7 dias. Cada etapa traz também a proporção sobre a anterior, salvo os cadastros, contados sobre as visitas, porque o cadastro também começa fora da página inicial |
 | Volta em 7 dias | Entre as contas criadas no período com consentimento desde o cadastro e com os 7 dias já passados: as que têm algum evento num dia seguinte ao do cadastro, até 7 dias depois dele |
 | Recomendações por lista e modo | Jogos exibidos (soma dos jogos de cada `LIST_IMPRESSION`), cliques e "quero jogar" com a lista de origem, os dois por mil jogos exibidos; à parte, o "quero jogar" sem recomendação antes |
 | Cliques por posição na lista | Cliques em recomendação por tipo de lista e por faixa da posição na lista inteira (1 a 5, 6 a 10, 11 a 20, 21 a 50, 51 ou mais) |
+| Lista principal por página | Jogos exibidos, cliques e a taxa por mil da lista principal, separados pela página do site: a prévia da página inicial e a visão geral mostram os mesmos primeiros jogos. Os eventos de antes do B-104 aparecem sem página |
+| Cliques na página inicial | `HOME_CLICK` por destino, por mil vistas da página inicial |
 | Cliques de saída | Por tipo e por loja |
 | Volume | Linhas por dia, total, quantas ligadas a uma conta, tamanho da tabela com os índices e contas com consentimento |
 
