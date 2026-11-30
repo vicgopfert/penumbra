@@ -13,6 +13,7 @@ import {
   ChangeTastesLink,
   EmptyProfile,
   ModeControls,
+  NO_MAIN_ITEMS,
   RECOMMENDATIONS_INVITE,
   RecommendationsError,
   RecommendationsLoading,
@@ -67,11 +68,11 @@ function RecommendedGames({
       <BasisNote basis={basis} mode={mode} />
       <ListSection listKey="main" title={listTitle('main')} hasMore={main.hasMore}>
         {main.items.length > 0 ? (
-          <TrackedList list="MAIN" mode={mode} games={slugsOf(main.items)}>
+          <TrackedList list="MAIN" mode={mode} page="RECOMMENDATIONS" games={slugsOf(main.items)}>
             <CoverRow items={main.items} />
           </TrackedList>
         ) : (
-          <p>Não há jogos novos para recomendar com o seu perfil.</p>
+          <p>{NO_MAIN_ITEMS}</p>
         )}
       </ListSection>
       {shelves.map((shelf) => (
@@ -81,7 +82,12 @@ function RecommendedGames({
           title={listTitle(shelf.key, shelf)}
           hasMore={shelf.hasMore}
         >
-          <TrackedList list={listKind(shelf.key)} mode={mode} games={slugsOf(shelf.items)}>
+          <TrackedList
+            list={listKind(shelf.key)}
+            mode={mode}
+            page="RECOMMENDATIONS"
+            games={slugsOf(shelf.items)}
+          >
             <CoverRow items={shelf.items} />
           </TrackedList>
         </ListSection>
