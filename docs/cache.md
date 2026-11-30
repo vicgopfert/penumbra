@@ -136,4 +136,28 @@ Execução manual 46163315540: gravação concluída em 24 s, revalidação às 
 
 ### Medição da expiração por tempo
 
-Pendente, depois do merge: com o mesmo protocolo, uma ficha com a cópia vencida (mais de 1 dia) e a API fria, com os critérios fixados antes de medir. O envio do sitemap ao Search Console (B-114) espera essa medição confirmar (decisão do autor).
+O envio do sitemap ao Search Console (B-114) espera esta medição confirmar (decisão do autor).
+
+**Com a API fria (29/11/2026): inconclusiva.** Os critérios foram fixados às 17:08 UTC de 28/11:
+- **Fichas:** `03-dot-04`, `10-hours-before-sunrise` e `100-cats-lost-in-italy`, preparadas às 17:09:23 UTC (T0).
+- **Rodada:** a partir de T0 + 25 h e 20 min depois da recarga do índice da ingestão de 29/11. Até 6 tentativas, de 20 em 20 min.
+- **Validade:** a rodada valia com a API fria (`loadedAt` posterior ao início).
+
+A ingestão 46280012151 terminou com sucesso, e as 6 tentativas foram de 18:09 a 19:49 UTC. Em todas, o índice estava pronto com `loadedAt` 17:26:53 UTC, anterior ao início. Pedidos de fora mantiveram a API acordada, e a condição de API fria nunca aconteceu. As fichas vieram com 200, o `<h1>`, sem o aviso e sem `noindex`, com primeiro byte de 0,17 a 0,68 s. Isso não vale como veredito, porque a API estava acordada.
+
+**Com a API suspensa (protocolo do autor, que substitui o da API fria):** os critérios foram fixados às 22:33:14 UTC de 29/11, antes de medir.
+- **Página:** `/colecoes/egito-antigo`, que usa o mesmo `PUBLIC_CACHE` e o mesmo `fetch` com prazo das fichas, com prazo de 1 hora. Nenhum script visita essa coleção.
+- **T0:** uma visita, com a API acordada, guarda a cópia. Foi às 22:33:32 UTC: 200 com o conteúdo, em 1,4 s.
+- **Condição:** depois de T0 + 1 h + 5 min, o autor suspende o serviço da API no Render. Eu confiro que a rota de saúde não responde e faço 3 pedidos à coleção, com 1 min entre eles. Depois, o autor retoma o serviço.
+- **Confirma:** os 3 pedidos com 200, o `<h1>` da coleção e links para fichas, sem o aviso "acordando", sem `noindex` e com primeiro byte abaixo de 3 s.
+- **Refuta:** algum dos 3 com o aviso ou sem o conteúdo.
+
+O autor confirmou a suspensão, e a rota de saúde respondeu 503 do Render às 23:47:14 UTC, sem o JSON da saúde:
+
+| Pedido | Início (UTC) | Status | Primeiro byte | Conteúdo | Aviso "acordando" | `noindex` |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 23:47:15 | 200 | 1,41 s | sim | não | não |
+| 2 | 23:48:16 | 200 | 1,28 s | sim | não | não |
+| 3 | 23:49:17 | 200 | 0,45 s | sim | não | não |
+
+**Confirmado:** com a cópia vencida e a API fora do ar, a página saiu da cópia anterior, sem esperar a API. Os dados brutos estão em `~/indie-discovery-b102/medicao/suspended.jsonl`, fora do repositório.
