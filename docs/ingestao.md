@@ -694,3 +694,17 @@ consulta de mídia levou 50 s e a gravação, 29 s.
   cerca de 170 MB a mais. Esse método não se compara às medições antigas desta página (540 a
   615 MB). A ingestão roda no GitHub Actions, longe do limite de memória do Render.
 
+### Produção (30/11/2026)
+
+Primeira ingestão com a mídia, disparada à mão pelo autor depois do merge do PR #114 (workflow
+"Ingestão", execução 46349276260, 03:47 a 04:01 UTC, sem ressalvas): 24.032 jogos no catálogo. A
+consulta de mídia levou 15 s e a gravação, 42 s.
+
+| Grupo | Jogos | 1+ captura | 1+ arte | 1+ vídeo |
+| --- | --- | --- | --- | --- |
+| Lançados | 17.969 | 99,7% | 85,8% | 72,0% |
+| "Em breve" | 6.063 | 97,9% | 91,8% | 58,2% |
+
+`GameMedia` ficou com 190.502 linhas e 22 MB. A conferência no navegador contra produção
+(`check-b134.mjs`, a 390 e 1280 px, com "10 Dead Doves" com mídia e "99 Nights in the Apocalypse"
+sem) passou 20 de 20, e a política no ar mostra "Em vigor desde 30 de novembro de 2026".
