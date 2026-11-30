@@ -91,6 +91,7 @@ enum ProductEventKind {
   RECOMMENDATION_CLICK
   WANT_TO_PLAY
   EXIT_CLICK
+  HOME_CLICK
 }
 
 enum ProductPage {
@@ -106,6 +107,17 @@ enum ProductPage {
   ACCOUNT
   LEGAL
   OTHER
+}
+
+enum HomeTarget {
+  SIGN_UP
+  RECOMMENDATIONS
+  ONBOARDING
+  CATALOG
+  EXAMPLE_GAME
+  EXAMPLE_SOURCE
+  COLLECTION
+  COLLECTIONS
 }
 
 enum RecommendationListKind {
@@ -459,6 +471,8 @@ model ProductEvent {
   listPage   Int?
   exit       ExitKind?
   store      Store?
+  // Destino do clique na página inicial (B-104).
+  homeTarget HomeTarget?
 
   @@index([occurredAt])
   @@index([userId])

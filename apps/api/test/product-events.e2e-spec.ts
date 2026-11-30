@@ -80,6 +80,18 @@ describe('Eventos de uso (POST /api/events)', () => {
     ]);
   });
 
+  it('grava o clique na página inicial com o destino e a página da lista mostrada', async () => {
+    await send([
+      { kind: 'HOME_CLICK', target: 'COLLECTIONS' },
+      { kind: 'LIST_IMPRESSION', list: 'MAIN', mode: 'BALANCED', games: ['hades'], page: 'HOME' },
+    ]);
+
+    expect(await rows()).toMatchObject([
+      { kind: 'HOME_CLICK', homeTarget: 'COLLECTIONS', gameId: null, page: null },
+      { kind: 'LIST_IMPRESSION', page: 'HOME', homeTarget: null },
+    ]);
+  });
+
   it('recusa tipo desconhecido, campo a mais e lote vazio com 400, sem gravar nada', async () => {
     const unknown = await send([{ kind: 'DISMISS', game: 'hades' }]);
     const extra = await send([{ ...pageView, ip: '203.0.113.7' }]);
@@ -173,6 +185,7 @@ describe('Eventos de uso (POST /api/events)', () => {
         'listPage',
         'exit',
         'store',
+        'homeTarget',
       ].sort(),
     );
     for (const name of names) expect(name).not.toMatch(/ip|mail|agent|address|visitId|session/i);
@@ -227,6 +240,20 @@ describe('Eventos de uso (POST /api/events)', () => {
           occurredAt: at('2026-11-02T14:00:00Z'),
           userId: voltou.id,
         },
+        {
+          kind: 'LIST_IMPRESSION',
+          list: 'MAIN',
+          mode: 'BALANCED',
+          page: 'HOME',
+          gameIds: [celeste, hades],
+          occurredAt: at('2026-11-02T14:00:30Z'),
+          userId: voltou.id,
+        },
+        ...(['SIGN_UP', 'SIGN_UP', 'COLLECTIONS'] as const).map((homeTarget) => ({
+          kind: 'HOME_CLICK' as const,
+          homeTarget,
+          occurredAt: at('2026-11-02T12:01:00Z'),
+        })),
         {
           kind: 'RECOMMENDATION_CLICK',
           list: 'MAIN',
@@ -283,10 +310,15 @@ describe('Eventos de uso (POST /api/events)', () => {
     );
 
     expect(report).toContain('| **Total** | **4** |');
-    expect(report).toContain('| Cadastros | 3 | 75.0% |');
+    expect(report).toContain('| Clique em criar conta na página inicial | 2 | 50.0% |');
+    expect(report).toContain('| Cadastros | 3 | 75.0% das visitas |');
     expect(report).toContain('| Partida a frio concluída | 2 | 66.7% |');
     expect(report).toContain('| Volta em 7 dias | 1 de 2 | 50.0% |');
-    expect(report).toContain('| MAIN | BALANCED | 2 | 1 | 500.0 | 0 | 0.0 |');
+    expect(report).toContain('| MAIN | BALANCED | 4 | 1 | 250.0 | 0 | 0.0 |');
+    expect(report).toContain('| HOME | 2 | 0 | 0.0 |');
+    expect(report).toContain('| (sem página, antes do B-104) | 2 | 1 | 500.0 |');
+    expect(report).toContain('Por destino, por mil vistas da página inicial (6 no período).');
+    expect(report).toContain('| SIGN_UP | 2 | 333.3 |');
     expect(report).toContain('| STORE | STEAM | 1 |');
     expect(report).toContain('| MAIN | 1 a 5 | 1 |');
     expect(report).toContain('| INTEREST | 21 a 50 | 1 |');

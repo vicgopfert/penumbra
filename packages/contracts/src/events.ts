@@ -12,6 +12,7 @@ export const PRODUCT_EVENT_KINDS = [
   'RECOMMENDATION_CLICK',
   'WANT_TO_PLAY',
   'EXIT_CLICK',
+  'HOME_CLICK',
 ] as const;
 
 export const PRODUCT_PAGES = [
@@ -49,6 +50,21 @@ export type VisitOrigin = (typeof VISIT_ORIGINS)[number];
 
 export const EXIT_KINDS = ['STORE', 'OFFICIAL_SITE'] as const;
 
+// Destino de um clique nas chamadas e nas prévias da página inicial (B-104), sem o jogo nem a
+// coleção: os cliques nas recomendações da prévia vão como RECOMMENDATION_CLICK.
+export const HOME_TARGETS = [
+  'SIGN_UP',
+  'RECOMMENDATIONS',
+  'ONBOARDING',
+  'CATALOG',
+  'EXAMPLE_GAME',
+  'EXAMPLE_SOURCE',
+  'COLLECTION',
+  'COLLECTIONS',
+] as const;
+
+export type HomeTarget = (typeof HOME_TARGETS)[number];
+
 export const PRODUCT_EVENTS_MAX = 20;
 export const IMPRESSION_GAMES_MAX = 50;
 export const LIST_POSITION_MAX = 1000;
@@ -57,6 +73,8 @@ const GameSlugSchema = z.string().min(1).max(200);
 const ListKindSchema = z.enum(RECOMMENDATION_LIST_KINDS);
 // Os semelhantes da ficha não dependem do modo.
 const ModeSchema = z.enum(DISCOVERY_MODES).nullable();
+// A mesma lista aparece em mais de uma página: a principal, na página inicial e na visão geral.
+const ListPageSchema = z.enum(PRODUCT_PAGES).optional();
 
 export const ProductEventSchema = z.discriminatedUnion(
   'kind',
@@ -74,6 +92,7 @@ export const ProductEventSchema = z.discriminatedUnion(
       list: ListKindSchema,
       mode: ModeSchema,
       games: z.array(GameSlugSchema).min(1).max(IMPRESSION_GAMES_MAX),
+      page: ListPageSchema,
     }),
     z.strictObject({
       kind: z.literal('RECOMMENDATION_CLICK'),
@@ -84,6 +103,7 @@ export const ProductEventSchema = z.discriminatedUnion(
       // Só no "ver mais", onde a posição conta dentro da página; o relatório calcula a posição na
       // lista inteira com o tamanho da página da configuração da API.
       listPage: z.number().int().min(1).max(RECOMMENDATIONS_PAGE_MAX).optional(),
+      page: ListPageSchema,
     }),
     // A lista e o modo só quando o jogo foi aberto por uma recomendação na mesma aba.
     z.strictObject({
@@ -103,6 +123,7 @@ export const ProductEventSchema = z.discriminatedUnion(
         error: 'A loja vai só no clique de saída para loja.',
         path: ['store'],
       }),
+    z.strictObject({ kind: z.literal('HOME_CLICK'), target: z.enum(HOME_TARGETS) }),
   ],
   { error: 'Tipo de evento desconhecido.' },
 );

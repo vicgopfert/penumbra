@@ -1,0 +1,8 @@
+-- CreateEnum
+CREATE TYPE "HomeTarget" AS ENUM ('SIGN_UP', 'RECOMMENDATIONS', 'ONBOARDING', 'CATALOG', 'EXAMPLE_GAME', 'EXAMPLE_SOURCE', 'COLLECTION', 'COLLECTIONS');
+
+-- AlterEnum
+ALTER TYPE "ProductEventKind" ADD VALUE 'HOME_CLICK';
+
+-- AlterTable
+ALTER TABLE "ProductEvent" ADD COLUMN     "homeTarget" "HomeTarget";
