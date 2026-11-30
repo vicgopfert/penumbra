@@ -55,6 +55,14 @@ const SESSION_ROUTES: Record<string, (as: Client, signIn: () => Promise<Client>)
     LISTS.flatMap((list) => GAMES.map((slug) => () => as.delete(`/api/me/lists/${list}/${slug}`))),
   'GET /api/me/library': (as) => [() => as.get('/api/me/library')],
   'GET /api/me/library/:slug': (as) => GAMES.map((slug) => () => as.get(`/api/me/library/${slug}`)),
+  // Antes das preferências: a gravação das escolhas só vale sem a partida a frio concluída.
+  'PUT /api/me/onboarding/choices': (as) => [
+    () =>
+      as.put('/api/me/onboarding/choices', {
+        games: ['celeste'],
+        genres: ['platform', 'adventure'],
+      }),
+  ],
   'PUT /api/me/preferences': (as) => [
     () => as.put('/api/me/preferences', { genres: ['shooter', 'adventure'], themes: ['fantasy'] }),
   ],

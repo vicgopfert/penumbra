@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { DISCOVERY_MODES } from './auth';
 import { STORES } from './catalog';
+import { TRY_CHOICES_MAX } from './library';
 import { RECOMMENDATIONS_PAGE_MAX } from './recommendation';
 
 // Métricas de uso (B-100). A lista de tipos é fechada: um tipo novo entra no contrato, no enum do
@@ -13,6 +14,8 @@ export const PRODUCT_EVENT_KINDS = [
   'WANT_TO_PLAY',
   'EXIT_CLICK',
   'HOME_CLICK',
+  'TRY_PREVIEW',
+  'TRY_SAVE',
 ] as const;
 
 export const PRODUCT_PAGES = [
@@ -27,6 +30,7 @@ export const PRODUCT_PAGES = [
   'ONBOARDING',
   'ACCOUNT',
   'LEGAL',
+  'TRY',
   'OTHER',
 ] as const;
 
@@ -53,6 +57,7 @@ export const EXIT_KINDS = ['STORE', 'OFFICIAL_SITE'] as const;
 // Destino de um clique nas chamadas e nas prévias da página inicial (B-104), sem o jogo nem a
 // coleção: os cliques nas recomendações da prévia vão como RECOMMENDATION_CLICK.
 export const HOME_TARGETS = [
+  'TRY',
   'SIGN_UP',
   'RECOMMENDATIONS',
   'ONBOARDING',
@@ -75,6 +80,7 @@ const ListKindSchema = z.enum(RECOMMENDATION_LIST_KINDS);
 const ModeSchema = z.enum(DISCOVERY_MODES).nullable();
 // A mesma lista aparece em mais de uma página: a principal, na página inicial e na visão geral.
 const ListPageSchema = z.enum(PRODUCT_PAGES).optional();
+const TryCountSchema = z.number().int().min(0).max(TRY_CHOICES_MAX);
 
 export const ProductEventSchema = z.discriminatedUnion(
   'kind',
@@ -124,6 +130,14 @@ export const ProductEventSchema = z.discriminatedUnion(
         path: ['store'],
       }),
     z.strictObject({ kind: z.literal('HOME_CLICK'), target: z.enum(HOME_TARGETS) }),
+    // Cada prévia do "experimentar" mostrada (B-105): o modo e só quantos jogos e gostos, sem quais.
+    z.strictObject({
+      kind: z.literal('TRY_PREVIEW'),
+      mode: z.enum(DISCOVERY_MODES),
+      games: TryCountSchema,
+      tastes: TryCountSchema,
+    }),
+    z.strictObject({ kind: z.literal('TRY_SAVE') }),
   ],
   { error: 'Tipo de evento desconhecido.' },
 );

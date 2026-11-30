@@ -35,6 +35,18 @@ describe('PrivacyPage', () => {
     );
   });
 
+  it('diz que as escolhas do experimentar não são gravadas e limita as prévias por IP', () => {
+    render(<PrivacyPage />);
+
+    const data = screen.getByRole('region', { name: 'Que dados guardamos' });
+    expect(data).toHaveTextContent('Não são gravadas no banco.');
+    expect(data).toHaveTextContent('a 20 prévias por minuto vindos do mesmo endereço');
+    expect(data).toHaveTextContent('cada prévia mostrada com o modo e só a quantidade de jogos');
+    expect(screen.getByRole('region', { name: 'Cookies' })).toHaveTextContent(
+      'na página de experimentar, as suas escolhas',
+    );
+  });
+
   it('identifica o controlador e dá o contato', () => {
     render(<PrivacyPage />);
 
@@ -52,14 +64,15 @@ describe('PrivacyPage', () => {
       'biblioteca',
       'sessao',
       'links-por-email',
+      'experimentar',
       'metricas-de-uso',
       'limite-das-metricas',
       'pedidos-ao-contato',
     ]) {
       expect(document.getElementById(id)).not.toBeNull();
     }
-    expect(screen.getAllByText('Base legal')).toHaveLength(8);
-    expect(screen.getAllByText('Por quanto tempo')).toHaveLength(8);
+    expect(screen.getAllByText('Base legal')).toHaveLength(9);
+    expect(screen.getAllByText('Por quanto tempo')).toHaveLength(9);
   });
 
   it('cobre provedores, transferência internacional, direitos e as capas da IGDB', () => {

@@ -1518,3 +1518,71 @@ O roteiro `check-b50.mjs` contra https://penumbraindie.com.br, a 390 px e a 1280
 conferências passaram. São as mesmas do local, sem criar conta: a comparação com e sem sessão usou
 a conta reutilizável do B-76. Em produção, Disco Elysium também tem 6 semelhantes, 4 deles "Em
 breve", e `how-do-you-do-it` continua sem a seção.
+
+## Experimentar sem conta (B-105)
+
+`POST /api/recommendations/preview` monta, sem conta e sem gravar nada, a lista de quem escolhe de
+3 a 10 jogos do catálogo ou gostos (gêneros, temas e etiquetas da partida a frio) num modo. O
+núcleo é o mesmo da visão geral: os jogos escolhidos entram como **favoritos** e os gostos como
+preferências. A resposta tem a forma da visão geral, com a principal em até 20 jogos (a primeira
+página do "ver mais") e até 2 prateleiras, na ordem dela (`config/recommendation.json`, `preview`).
+A página é `/experimentar`, e a página inicial chama para ela.
+
+**Por que favoritos (decisão do autor, 30/11/2026).** Antes de decidir, o autor pediu a conferência
+de dois pontos no núcleo, e os dois valem:
+- o peso de um jogo no perfil é (nota − 3) + o bônus das listas (`interactionWeight`); o favorito sem
+  nota pesa 0 + 2 = **2**, o mesmo da nota 5 e o dobro da nota 4;
+- a prateleira "Porque você gostou de" aceita nota 4 ou mais **ou** favorito (`pickLikedGames`), e
+  as prateleiras de interesse contam como apoio todo jogo de peso positivo.
+
+Assim a prévia não inventa nota, e a conta criada depois dela grava os jogos como favoritos, com a
+mesma data, como na prévia.
+
+**A mesma lista de uma conta.** O id da conta só entra no núcleo como semente do desempate. A prévia
+usa como semente as escolhas em ordem, sem o modo. Um teste monta a prévia e a visão geral de uma
+conta com os mesmos favoritos, os mesmos gostos e a mesma semente, nos três modos, e elas são iguais,
+com as prateleiras da prévia cortadas em 2. No navegador local, depois do "Salvar e ver tudo", os 5
+jogos da principal da conta nova estavam todos nos 20 da prévia.
+
+**Salvar.** Sem conta, "Salvar e ver tudo" guarda as escolhas na aba e leva ao cadastro, que segue
+para `/experimentar/salvar` sem a partida a frio: a página grava as escolhas por
+`PUT /me/onboarding/choices`, que troca as preferências, põe os jogos em favoritos e conclui a
+partida a frio numa transação. Sem o mínimo de 3 gostos da partida a frio, porque o mínimo da prévia
+é sobre o total de escolhas. Quem já concluiu a partida a frio recebe 409, e as escolhas não mexem
+na conta.
+
+**Validação.** As mesmas regras do `PUT /me/preferences` para os gostos, e os jogos precisam estar
+no catálogo. As opções de gostos contam os jogos de cada atributo no banco, cerca de 600 ms no
+catálogo local inteiro: na prévia, elas ficam guardadas com o índice de conteúdo carregado, que a
+ingestão recarrega, e uma falha não fica guardada. As rotas da conta continuam lendo do banco.
+
+**Cache e limite.** A resposta fica guardada por combinação de escolhas e modo, sem nada de quem
+pediu, e só depois de validada; a recarga do índice começa outro cache. Critério fixado pelo autor
+antes de medir: com o cache cheio, no máximo 10 MB a mais de memória; se passar, a maior capacidade
+que caiba. Medido no catálogo local em 30/11/2026 (`pnpm preview:measure`, 500 combinações
+sorteadas, semente 105), duas execuções com o mesmo resultado:
+
+| Medida | Valor |
+| --- | --- |
+| Memória por prévia no cache (heap e arrayBuffers, depois do gc) | 22,7 KB |
+| Cache cheio com 500 prévias | 11,1 MB, acima do teto |
+| Capacidade pela regra | **451** |
+| Resposta em JSON | mediana 13,1 KB, máximo 16,7 KB |
+| Prévia fora do cache, no processo | mediana 33 ms, p95 45 ms |
+| Prévia do cache, no processo | mediana 0,006 ms |
+
+A primeira medição comparava o heap antes e depois de encher o cache e chegou a dar um valor
+negativo, com lixo de outras partes sendo coletado no meio; a medição final compara o cache cheio
+com o mesmo processo logo depois de soltá-lo, na mediana de 3 rodadas. Antes de guardar as opções
+com o índice, a prévia fora do cache levava 621 ms de mediana no local, quase tudo na contagem das
+opções.
+
+O limite é de 20 prévias por minuto por IP, só na memória da API, como os eventos de uso (B-100). Os
+três tetos (10 escolhas, o limite por IP e o cache) respondem ao R-21.
+
+**Conferência no navegador local (30/11/2026):** `check-b105.mjs`, fora do repositório, a 390 e a
+1280 px, 31 de 31: a chamada da página inicial sem rolar, a escolha e o contador, a prévia com 20
+cartões com o motivo e 2 prateleiras, a troca de modo, os eventos só com as quantidades, o "Salvar e
+ver tudo" pelo cadastro até as recomendações, com o favorito sem nota e os gostos, a conta pronta sem
+mudança, a prévia presa com o aviso de servidor acordando e o 429 dentro das 21 primeiras prévias do
+minuto. O tempo em produção, pela metodologia do B-33, fica para depois do merge.

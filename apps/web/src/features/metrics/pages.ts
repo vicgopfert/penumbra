@@ -14,6 +14,7 @@ const FIRST_SEGMENT: Record<string, ProductPage> = {
   catalogo: 'CATALOG',
   perfil: 'PROFILE',
   'boas-vindas': 'ONBOARDING',
+  experimentar: 'TRY',
   privacidade: 'LEGAL',
   termos: 'LEGAL',
   ...Object.fromEntries(ACCOUNT_PATHS.map((path) => [path, 'ACCOUNT'])),

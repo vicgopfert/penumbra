@@ -83,6 +83,21 @@ export const PERSONAL_DATA: PersonalDataGroup[] = [
       `registros do próprio servidor da ${siteConfig.name}.`,
   },
   {
+    id: 'experimentar',
+    title: 'Escolhas do experimentar, sem conta',
+    data: 'Os jogos e os gêneros, temas e etiquetas que você escolhe na página de experimentar.',
+    purpose:
+      'Montar a prévia das recomendações sem conta. Se você salvar, as escolhas viram os gostos e ' +
+      'os favoritos da conta nova, como na biblioteca.',
+    legalBasis:
+      'Sem conta, as escolhas não identificam ninguém: não vão com IP, e-mail nem identificador ' +
+      'de visita (LGPD, art. 12). Ao salvar, valem as regras da biblioteca.',
+    retention:
+      'Não são gravadas no banco. Passam pela memória do servidor, que guarda a lista montada ' +
+      'para cada combinação de escolhas, sem nada de quem pediu, até sair do cache ou a próxima ' +
+      'atualização do catálogo. No seu navegador, ficam só na aba, até você salvar ou fechá-la.',
+  },
+  {
     id: 'metricas-de-uso',
     title: 'Métricas de uso',
     data:
@@ -91,7 +106,9 @@ export const PERSONAL_DATA: PersonalDataGroup[] = [
       'buscador ou de outro site, sem o endereço); os jogos das listas de recomendações e dos ' +
       'semelhantes que apareceram na tela, com o tipo da lista e o modo; os cliques nesses jogos; ' +
       'a página em que a lista apareceu; os cliques nas chamadas e nas prévias da página inicial, só ' +
-      'com o destino do clique, como o catálogo ou uma coleção; o "Quero jogar"; e os cliques nos ' +
+      'com o destino do clique, como o catálogo ou uma coleção; as vistas da página de ' +
+      'experimentar, cada prévia mostrada com o modo e só a quantidade de jogos e de gostos ' +
+      'escolhidos, sem quais, e o clique em salvar; o "Quero jogar"; e os cliques nos ' +
       'links para lojas e sites oficiais; tudo com a data e a ' +
       'hora. Nenhum desses registros leva IP, e-mail, navegador ou identificador de visita. Sem ' +
       'conta, eles não identificam ninguém. Com a conta aberta e a sua permissão, levam também o ' +
@@ -110,11 +127,13 @@ export const PERSONAL_DATA: PersonalDataGroup[] = [
   },
   {
     id: 'limite-das-metricas',
-    title: 'Limite de envio das métricas',
-    data: 'O endereço IP de quem envia as métricas de uso, com ou sem conta.',
+    title: 'Limite de envio das métricas e das prévias',
+    data:
+      'O endereço IP de quem envia as métricas de uso ou pede uma prévia na página de experimentar, ' +
+      'com ou sem conta.',
     purpose:
-      'Limitar a 60 envios por minuto vindos do mesmo endereço, para proteger o site contra ' +
-      'envios em massa.',
+      'Limitar a 60 envios de métricas e a 20 prévias por minuto vindos do mesmo endereço, para ' +
+      'proteger o site contra envios em massa e o servidor contra o uso abusivo da prévia.',
     legalBasis: 'Legítimo interesse (LGPD, art. 7º, IX) em proteger o site contra abuso.',
     retention:
       'Só na memória do servidor, por até 1 minuto. Nada disso vai para o banco nem para os ' +

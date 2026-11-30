@@ -67,5 +67,12 @@
     "minSimilarityRationale": "Um jogo só entra na seção com cosseno de pelo menos 0,5 com o jogo da ficha. Regra fixada pelo autor antes de medir (23/11/2026): o maior valor da grade de 0 a 0,5, de 0,1 em 0,1, com no máximo 5% dos jogos sem a seção. Medido no catálogo local em 23/11/2026 (23.001 jogos, pnpm similar:measure): com 0,5, só 13 jogos (0,1%) ficam sem a seção, e o 6º vizinho tem cosseno de 0,640 no p5 e de 0,776 na mediana. O valor é o topo da grade: até 0,4 nenhum jogo perde a seção.",
     "cacheSize": 30000,
     "cacheSizeRationale": "Quantos jogos guardam a lista de vizinhos entre requisições (B-50). Cada um guarda só as posições dos até 6 vizinhos: medido em 23/11/2026, 274 bytes por jogo e 6,0 MB com o catálogo local inteiro (23.001 jogos). Pela regra fixada antes de medir (o catálogo inteiro cabe em 10 MB), a capacidade cobre o catálogo com folga, e robôs de busca percorrendo as fichas nunca tiram um jogo do cache. Fica separado do cache das prateleiras por jogo (likedGameCacheSize). A recarga do índice começa um cache vazio."
+  },
+  "preview": {
+    "mainSize": 20,
+    "shelves": 2,
+    "sizesRationale": "Na prévia do \"experimentar\" (B-105), a lista principal vem com a primeira página do \"ver mais\" (20 jogos, em cartões com o motivo) e as duas primeiras prateleiras da visão geral, com o tamanho dela (overviewShelfSize). O resto pede conta: o \"Salvar e ver tudo\" leva à visão geral completa.",
+    "cacheSize": 451,
+    "cacheSizeRationale": "Quantas prévias ficam guardadas por combinação de escolhas e modo, sem nada de quem pediu. Proposto no plano com 500 entradas (30/11/2026), com o critério fixado antes de medir: no máximo 10 MB a mais de memória com o cache cheio; se passar, a maior capacidade que caiba. Medido no catálogo local em 30/11/2026 (pnpm preview:measure, 500 combinações sorteadas): 22,7 KB por prévia, 11,1 MB com 500, acima do teto; pela regra, 451."
   }
 }

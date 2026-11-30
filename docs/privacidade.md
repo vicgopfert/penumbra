@@ -53,7 +53,7 @@ Todo campo do `User` e dos modelos ligados a ele no `schema.prisma`, com a seç�
 | `Rating` (userId, gameId, score, updatedAt) | Sua biblioteca e seus gostos (`#biblioteca`) | Biblioteca e recomendações | Contrato | Até a exclusão da conta ou do item |
 | `ListEntry` (userId, gameId, listType, createdAt) | Sua biblioteca e seus gostos | Biblioteca e recomendações | Contrato | Até a exclusão da conta ou do item |
 | `UserPreference` (userId, featureId, createdAt) | Sua biblioteca e seus gostos | Recomendações | Contrato | Até a exclusão da conta ou da escolha |
-| `ProductEvent` (id, kind, occurredAt, userId, page, visitStart, origin, gameId, gameIds, list, mode, position, listPage, exit, store, homeTarget) | Métricas de uso (`#metricas-de-uso`) | Medir o uso do site e das recomendações (B-100, `docs/metricas-de-uso.md`) | Sem conta: anônimos (art. 12). Com conta: consentimento (art. 7º, I) | 12 meses, pela limpeza diária; os ligados à conta saem na hora quando o consentimento é retirado e com a exclusão da conta |
+| `ProductEvent` (id, kind, occurredAt, userId, page, visitStart, origin, gameId, gameIds, list, mode, position, listPage, exit, store, homeTarget, tryGames, tryTastes) | Métricas de uso (`#metricas-de-uso`) | Medir o uso do site e das recomendações (B-100, `docs/metricas-de-uso.md`) | Sem conta: anônimos (art. 12). Com conta: consentimento (art. 7º, I) | 12 meses, pela limpeza diária; os ligados à conta saem na hora quando o consentimento é retirado e com a exclusão da conta |
 
 **Conferido no B-113 (28/11/2026):** a seção "Sua conta" passou a citar os modos de `User.discoveryMode` com os nomes novos ("Mais conhecidos", "Só pelo seu gosto" e "Fora do óbvio"). O dado guardado e o uso dele não mudam, então não há linha nova no histórico nem nova data de vigência (decisão do autor).
 
@@ -63,6 +63,8 @@ Dados pessoais fora do banco:
 | --- | --- | --- | --- | --- |
 | IP e e-mail digitado nos limites de tentativas (cadastro, entrada, pedido de redefinição, reenvio da confirmação) | Memória do processo da API, no Render | Limites de tentativas (`#limites-de-tentativas`) | Contrato e procedimentos preliminares a pedido do titular (art. 7º, V): proteger a conta faz parte do serviço | Até 1 hora; some quando a API reinicia |
 | IP no limite de envio das métricas de uso (`POST /api/events`, B-100) | Memória do processo da API, no Render | Limite de envio das métricas (`#limite-das-metricas`) | Legítimo interesse (art. 7º, IX): proteger o site contra envios em massa, também de quem não tem conta | Até 1 minuto; some quando a API reinicia |
+| IP no limite de prévias do "experimentar" (`POST /api/recommendations/preview`, B-105) | Memória do processo da API, no Render | Limite de envio das métricas e das prévias (`#limite-das-metricas`) | Legítimo interesse (art. 7º, IX): proteger o servidor contra o uso abusivo da prévia, que é pública | Até 1 minuto; some quando a API reinicia |
+| Escolhas do "experimentar" (jogos, gêneros, temas e etiquetas), sem conta (B-105) | Memória do processo da API, no cache das prévias, sem nada de quem pediu; `sessionStorage` da aba | Escolhas do experimentar (`#experimentar`) | Anônimas (art. 12): sem IP, e-mail nem identificador de visita | Até sair do cache ou a próxima recarga do índice; na aba, até salvar ou fechá-la |
 | Cookie `sid` | Navegador | Cookies | Contrato | 7 dias |
 | Marca `penumbra:visita` no `sessionStorage` (B-100) | Navegador | Cookies | Não é dado pessoal: só indica que a visita já começou na aba | Até a aba ser fechada |
 | Registros técnicos dos provedores (horário, caminho e, em geral, IP e navegador) | Vercel e Render | Registros técnicos | Legítimo interesse (art. 7º, IX) | 1 hora na Vercel, 7 dias no Render (planos gratuitos) |
@@ -75,7 +77,7 @@ O log de pedidos da própria API registra método, caminho, status, duração, `
 ## Bases legais
 
 - **Execução de contrato (art. 7º, V):** conta, biblioteca, gostos, recomendações, sessão, links por e-mail, e-mails da conta e limites de tentativas. O cadastro é procedimento preliminar ao contrato, a pedido do titular.
-- **Legítimo interesse (art. 7º, IX):** os registros técnicos dos provedores, o limite de envio das métricas de uso (B-100) e os números agregados e anônimos do TCC. O teste de balanceamento está abaixo.
+- **Legítimo interesse (art. 7º, IX):** os registros técnicos dos provedores, o limite de envio das métricas de uso (B-100), o limite de prévias do "experimentar" (B-105) e os números agregados e anônimos do TCC. O teste de balanceamento está abaixo.
 - **Obrigação legal (art. 7º, II):** responder aos pedidos feitos ao e-mail de contato.
 - **Consentimento (art. 7º, I):** as métricas de uso ligadas à conta (B-100), pedidas por uma caixa desmarcada no cadastro e pela seção "Métricas de uso" do perfil, com a transferência aos EUA destacada no texto (art. 33, VIII). O Radar por e-mail (B-123) vai pedir o seu quando existir.
 - **Anônimos (art. 12):** os eventos de uso de quem está sem conta. Eles não levam IP, e-mail, navegador nem identificador de visita, e não há meio razoável de ligá-los a uma pessoa.
@@ -108,7 +110,7 @@ Nenhum provedor adota as cláusulas-padrão da ANPD, e a ANPD não reconheceu as
 Registrados também como R-26 na seção 16 da proposta técnica, com a sugestão de levá-los ao orientador.
 
 - **Registros técnicos da Vercel e do Render.** O IP de quem visita fica nos EUA por legítimo interesse, hipótese que o art. 33, IX não cobre, e sem cláusula da ANPD. Isso existe em qualquer site hospedado nesses provedores e não se desliga no plano gratuito. A política declara os prazos. O plano Pro da Vercel teria DPA, mas ainda sem as cláusulas da ANPD, então não resolve.
-- **IP no limite de envio das métricas de uso (B-100).** A rota `POST /api/events` vale também para quem não tem conta, então o limite não se apoia na execução de contrato, como os da autenticação, e sim no legítimo interesse. O IP passa só pela memória do processo, no Render (EUA), por até 1 minuto, também sem mecanismo claro de transferência (decisão do autor, 25/11/2026).
+- **IP no limite de envio das métricas de uso (B-100).** A rota `POST /api/events` vale também para quem não tem conta, então o limite não se apoia na execução de contrato, como os da autenticação, e sim no legítimo interesse. O IP passa só pela memória do processo, no Render (EUA), por até 1 minuto, também sem mecanismo claro de transferência (decisão do autor, 25/11/2026). O limite de 20 prévias por minuto do "experimentar" (`POST /api/recommendations/preview`, B-105) segue a mesma base e o mesmo tratamento, e entra no R-26 (decisão do autor, 30/11/2026).
 - **Vercel Hobby sem DPA.** A LGPD não exige contrato escrito com o operador, como o GDPR exige (art. 28), mas não há instrumento nenhum com a Vercel.
 - **Capas de `images.igdb.com`.** O navegador de quem visita pede cada capa aos servidores da IGDB (Twitch, Amazon, EUA), que recebem o IP. Mitigação possível, fora deste item: servir as capas pelo próprio domínio (decisão do autor, 24/11/2026). **Ampliado em 30/11/2026 (B-134):** vale também para as capturas e a arte da ficha.
 - **Player do YouTube (B-134).** Só carrega no clique, pelo `youtube-nocookie.com`, e então o Google (EUA) recebe o IP, o navegador, o vídeo e a origem do site (`strict-origin-when-cross-origin`, sem a página). O que o Google faz depois segue a política dele; a documentação do modo de privacidade reforçada não diz nada sobre cookies, então a política da Penumbra não afirma nada sobre eles.
@@ -177,6 +179,10 @@ As capturas e a arte vêm de `images.igdb.com`, como as capas, e o banco guarda 
 
 As métricas de uso ganharam dois dados, sem dado pessoal novo: o tipo `HOME_CLICK`, com só o destino do clique nas chamadas e nas prévias da página inicial (coluna `homeTarget`: criar conta, recomendações, partida a frio, catálogo, um jogo do exemplo, a ficha do exemplo, uma coleção ou todas as coleções), sem o jogo nem a coleção; e a página do site em que uma lista de recomendações apareceu, na exibição e no clique, na coluna `page` que já existia. As regras de antes valem: sem conta, os registros são anônimos; com conta, só com o consentimento. A página inicial passou a conferir no servidor se o cookie `sid` existe, sem ler o valor nem guardar nada, para não perguntar a conta a quem não tem uma. A seção "Que dados guardamos" e o histórico da política foram atualizados, com uma nova data de vigência.
 
+## Experimentar sem conta (B-105)
+
+As escolhas da prévia (jogos e gostos) não são gravadas no banco: passam pela memória da API, que guarda a lista montada para cada combinação de escolhas e modo, sem IP, conta nem identificador de visita, e o log da API grava só o caminho do pedido, sem o corpo. No navegador, ficam no `sessionStorage` da aba, para não se perderem no cadastro, até salvar ou fechar a aba; a seção de cookies da política diz isso. Ao salvar, viram as preferências e os favoritos da conta nova, como na biblioteca. As métricas ganharam a página `TRY`, o `TRY_PREVIEW` (o modo e só as quantidades de jogos e de gostos, colunas `tryGames` e `tryTastes`) e o `TRY_SAVE`. A rota da prévia tem limite de 20 por minuto por IP, só na memória, por legítimo interesse, com a mesma base do limite dos eventos (decisão do autor), e entra no R-26. A política ganhou o grupo "Escolhas do experimentar, sem conta" e uma nova data de vigência.
+
 ## Regra de revisão
 
 Todo item que gravar dado pessoal novo, ou usar um dado de outro jeito, atualiza no mesmo PR:
@@ -192,6 +198,7 @@ O teste falha sozinho quando um campo novo aparece no schema. Um dado fora do ba
 
 | Data | Mudança |
 | --- | --- |
+| 30/11/2026 | Experimentar sem conta (B-105): as escolhas, que não são gravadas, guardadas na aba até o cadastro; o limite de prévias por IP, por legítimo interesse; e as métricas da página |
 | 30/11/2026 | Página inicial (B-104): o clique nas chamadas e nas prévias da página inicial, só com o destino, e a página em que cada lista de recomendações apareceu, nas métricas de uso |
 | 30/11/2026 | Mídia na ficha (B-134): capturas e artes de `images.igdb.com` e o player do YouTube, que só carrega no clique; seções de terceiros e de cookies atualizadas |
 | 26/11/2026 | Exclusão da conta no perfil (B-52): aviso por e-mail, contagem das exclusões só pela data e termos atualizados |

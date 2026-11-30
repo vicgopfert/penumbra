@@ -6,7 +6,7 @@ import type {
   RecommendationShelf,
 } from '@indie/contracts';
 import { Inject, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
-import type { DiscoveryMode } from '../../generated/prisma/client';
+import { type DiscoveryMode, ListType } from '../../generated/prisma/client';
 import { CatalogService } from '../catalog/catalog.service';
 import { FeatureLabels } from '../catalog/feature-labels';
 import { type ContentIndex, hiddenPositionsOf } from './content-index';
@@ -15,9 +15,9 @@ import { type RecommendedGameRow, RecommendationRepository } from './recommendat
 import { presentFeature, presentReason } from './present-attributes';
 import { MAIN_LIST_KEY, type RankedList } from './scoring/lists';
 import { listPage, overview, type ShownGame } from './scoring/overview';
-import { interactionsOf } from './scoring/profile';
+import { type Interaction, interactionsOf } from './scoring/profile';
 import { recommend, type RecommendationLists } from './scoring/recommend';
-import type { ScoringConfig } from './scoring/scoring-config';
+import type { ListsConfig, ScoringConfig } from './scoring/scoring-config';
 import { SimilarityCache } from './scoring/source-similarity';
 
 export const SCORING_CONFIG = Symbol('SCORING_CONFIG');
@@ -28,6 +28,9 @@ export const INDEX_UNAVAILABLE =
 export const LIST_NOT_FOUND = 'Lista não encontrada.';
 
 const NO_ITEMS = { items: [], hasMore: false };
+
+// Todos os favoritos da prévia têm a mesma data: só a ordem relativa conta no desempate.
+const PREVIEW_ADDED_AT = 0;
 
 @Injectable()
 export class GenerateRecommendationsUseCase {
@@ -45,8 +48,40 @@ export class GenerateRecommendationsUseCase {
   async overview(userId: string, mode: DiscoveryMode): Promise<RecommendationOverview> {
     const result = await this.recommend(userId, mode);
     if (result === null) return { mode, basis: 'empty', main: NO_ITEMS, shelves: [] };
+    return this.shape(result, mode, this.config.lists);
+  }
 
-    const [main, ...shelves] = overview(result.lists, this.config.lists);
+  // A prévia do "experimentar" (B-105): o mesmo núcleo, sem conta e sem gravar nada. Os jogos
+  // escolhidos entram como favoritos, todos com a mesma data, como a conta criada depois grava; a
+  // semente do desempate vem das escolhas, no lugar do id da conta.
+  async preview(
+    { gameIds, featureIds }: { gameIds: readonly string[]; featureIds: readonly string[] },
+    mode: DiscoveryMode,
+    seed: string,
+    { mainSize, shelves }: { mainSize: number; shelves: number },
+  ): Promise<RecommendationOverview> {
+    const index = this.requireIndex();
+    const interactions = interactionsOf(index, {
+      ratings: [],
+      listEntries: gameIds.map((gameId) => ({
+        gameId,
+        listType: ListType.FAVORITE,
+        addedAt: PREVIEW_ADDED_AT,
+      })),
+      unindexedGames: new Map(),
+    });
+    const result = this.rank(index, seed, mode, interactions, featureIds);
+    return this.shape(result, mode, { ...this.config.lists, overviewMainSize: mainSize }, shelves);
+  }
+
+  private async shape(
+    result: RecommendationLists,
+    mode: DiscoveryMode,
+    lists: ListsConfig,
+    maxShelves = Infinity,
+  ): Promise<RecommendationOverview> {
+    const [main, ...allShelves] = overview(result.lists, lists);
+    const shelves = allShelves.slice(0, maxShelves);
     const {
       items: [mainItems, ...shelfItems],
       games,
@@ -103,9 +138,7 @@ export class GenerateRecommendationsUseCase {
     mode: DiscoveryMode,
     only?: string,
   ): Promise<RecommendationLists | null> {
-    const index = this.contentIndex.index;
-    if (!index) throw new ServiceUnavailableException(INDEX_UNAVAILABLE);
-
+    const index = this.requireIndex();
     const state = await this.repository.findUserState(userId, (gameId) =>
       index.positionByGameId.has(gameId),
     );
@@ -116,14 +149,38 @@ export class GenerateRecommendationsUseCase {
     ) {
       return null;
     }
+    return this.rank(
+      index,
+      userId,
+      mode,
+      interactionsOf(index, state),
+      state.preferenceFeatureIds,
+      only,
+    );
+  }
 
+  private requireIndex(): ContentIndex {
+    const index = this.contentIndex.index;
+    if (!index) throw new ServiceUnavailableException(INDEX_UNAVAILABLE);
+    return index;
+  }
+
+  // seed: o desempate dos empatados, o id da conta ou o da prévia.
+  private rank(
+    index: ContentIndex,
+    seed: string,
+    mode: DiscoveryMode,
+    interactions: readonly Interaction[],
+    preferenceFeatureIds: readonly string[],
+    only?: string,
+  ): RecommendationLists {
     return recommend(
       index,
       {
-        userId,
+        userId: seed,
         mode,
-        interactions: interactionsOf(index, state),
-        preferencePositions: state.preferenceFeatureIds.flatMap((id) => {
+        interactions,
+        preferencePositions: preferenceFeatureIds.flatMap((id) => {
           const position = index.positionByFeatureId.get(id);
           return position === undefined ? [] : [position];
         }),

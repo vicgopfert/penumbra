@@ -3,6 +3,7 @@ import { CATALOG_PATH } from '@/features/catalog/search-params';
 import { COLLECTIONS_PATH, collectionHref } from '@/features/collections/paths';
 import { gameHref } from '@/features/games/paths';
 import { PRIVACY_PATH, TERMS_PATH } from '@/features/legal/paths';
+import { TRY_PATH } from '@/features/try/paths';
 import { absoluteUrl } from '@/lib/site-url';
 
 // Sem lastmod: o syncedAt de todo jogo muda a cada ingestão, e o Google ignora um lastmod em que
@@ -11,6 +12,7 @@ export const sitemapPaths = ({ games, collections }: Sitemap) => [
   '/',
   CATALOG_PATH,
   COLLECTIONS_PATH,
+  TRY_PATH,
   ...collections.map((slug) => collectionHref(slug)),
   ...games.map(gameHref),
   PRIVACY_PATH,

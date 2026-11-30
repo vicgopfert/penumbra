@@ -52,12 +52,16 @@ describe('Página inicial', () => {
       top.getByText(/Três modos: Mais conhecidos, Só pelo seu gosto e Fora do óbvio\./),
     ).toBeInTheDocument();
     expect(top.getByText(/A ficha de cada jogo responde/)).toBeInTheDocument();
-    expect(top.getByRole('link', { name: 'Criar conta e escolher meus gostos' })).toHaveAttribute(
+    expect(top.getByRole('link', { name: 'Experimentar com 3 jogos ou gostos' })).toHaveAttribute(
       'href',
-      '/cadastrar?next=%2Frecomendacoes',
+      '/experimentar',
     );
     expect(top.getByRole('link', { name: 'Ver o catálogo' })).toHaveAttribute('href', '/catalogo');
-    expect(top.getByText(/É grátis\. Você escolhe pelo menos 3 gêneros/)).toBeInTheDocument();
+    expect(
+      top.getByText(
+        'Sem conta. Escolha de 3 a 10 jogos ou gostos e veja a lista, com o motivo de cada jogo.',
+      ),
+    ).toBeInTheDocument();
   });
 
   it('sem o cookie da sessão, mostra o exemplo fixo sem perguntar nada à API além das coleções', async () => {
@@ -82,7 +86,7 @@ describe('Página inicial', () => {
       '/jogos/celeste',
     );
     expect(
-      example.getByRole('link', { name: 'Criar conta e escolher meus gostos' }),
+      example.getByRole('link', { name: 'Experimentar com 3 jogos ou gostos' }),
     ).toBeInTheDocument();
     expect(fetchMock.mock.calls.map(([path]) => path)).toEqual([
       expect.stringMatching(/\/api\/collections$/),
@@ -140,7 +144,7 @@ describe('Página inicial', () => {
     );
     expect(await screen.findByRole('link', { name: 'Celeste' })).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Um exemplo real' })).toBeNull();
-    expect(screen.queryByText(/É grátis/)).toBeNull();
+    expect(screen.queryByText(/^Sem conta./)).toBeNull();
   });
 
   it('continua com o WebSite do JSON-LD', async () => {

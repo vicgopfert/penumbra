@@ -127,6 +127,41 @@ export class LibraryRepository {
     ]);
   }
 
+  async findCatalogGameIds(slugs: readonly string[]): Promise<Map<string, string>> {
+    if (slugs.length === 0) return new Map();
+    const games = await this.prisma.game.findMany({
+      where: { slug: { in: [...slugs] }, inCatalog: true },
+      select: { id: true, slug: true },
+    });
+    return new Map(games.map(({ slug, id }) => [slug, id]));
+  }
+
+  // As escolhas do "experimentar": os gostos viram preferências e os jogos, favoritos, todos com a
+  // mesma data, como na prévia. Só para quem não concluiu a partida a frio: false sem gravar nada.
+  async saveTryChoices(
+    userId: string,
+    featureIds: readonly string[],
+    gameIds: readonly string[],
+    now: Date,
+  ): Promise<boolean> {
+    return this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.user.updateMany({
+        where: { id: userId, onboardingCompletedAt: null },
+        data: { onboardingCompletedAt: now },
+      });
+      if (count === 0) return false;
+      await tx.userPreference.deleteMany({ where: { userId } });
+      await tx.userPreference.createMany({
+        data: featureIds.map((featureId) => ({ userId, featureId })),
+      });
+      await tx.listEntry.createMany({
+        data: gameIds.map((gameId) => ({ userId, gameId, listType: 'FAVORITE', createdAt: now })),
+        skipDuplicates: true,
+      });
+      return true;
+    });
+  }
+
   async hasPreferences(userId: string): Promise<boolean> {
     return (await this.prisma.userPreference.count({ where: { userId } })) > 0;
   }

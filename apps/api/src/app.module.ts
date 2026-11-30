@@ -8,6 +8,7 @@ import { HealthModule } from './modules/health/health.module';
 import { LibraryModule } from './modules/library/library.module';
 import { ProductEventsModule } from './modules/product-events/product-events.module';
 import { RecommendationModule } from './modules/recommendation/recommendation.module';
+import { TryModule } from './modules/try/try.module';
 import { UsersModule } from './modules/users/users.module';
 import { PrismaModule } from './prisma/prisma.module';
 
@@ -22,6 +23,7 @@ import { PrismaModule } from './prisma/prisma.module';
     CatalogModule,
     LibraryModule,
     RecommendationModule,
+    TryModule,
     ProductEventsModule,
   ],
 })

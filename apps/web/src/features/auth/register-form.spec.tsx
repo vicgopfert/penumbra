@@ -96,6 +96,15 @@ describe('RegisterForm', () => {
     );
   });
 
+  it('vindo do "experimentar", vai direto salvar as escolhas, sem a partida a frio', async () => {
+    stubFetch(() => Response.json(sampleUser, { status: 201 }));
+    renderWithQuery(<RegisterForm redirectTo="/experimentar/salvar" />);
+
+    await submit();
+
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/experimentar/salvar'));
+  });
+
   it('e-mail já cadastrado aparece no campo de e-mail', async () => {
     stubFetch(() => apiError(409, 'E-mail já cadastrado'));
     renderWithQuery(<RegisterForm redirectTo="/" />);

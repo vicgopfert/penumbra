@@ -18,6 +18,7 @@ import {
   UsageMetricsDescription,
 } from '@/features/metrics/consent';
 import { onboardingHref } from '@/features/onboarding/paths';
+import { TRY_SAVE_PATH } from '@/features/try/paths';
 import { showApiError } from '@/lib/form-errors';
 import { useRegister } from './hooks';
 
@@ -34,7 +35,8 @@ export function RegisterForm({ redirectTo }: { redirectTo: string }) {
   const onSubmit = form.handleSubmit(async (input) => {
     try {
       await register.mutateAsync(input);
-      router.replace(onboardingHref(redirectTo));
+      // As escolhas do "experimentar" fazem o papel da partida a frio.
+      router.replace(redirectTo === TRY_SAVE_PATH ? redirectTo : onboardingHref(redirectTo));
     } catch (error) {
       showApiError(error, form.setError, {
         fields: ['displayName', 'email', 'password'],
