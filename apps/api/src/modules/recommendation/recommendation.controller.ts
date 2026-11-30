@@ -35,7 +35,7 @@ const GAME_EXAMPLE = {
   genres: [{ slug: 'platform', name: 'Plataforma' }],
 };
 
-const ITEM_EXAMPLE = {
+export const ITEM_EXAMPLE = {
   game: GAME_EXAMPLE,
   reason: {
     kind: 'features',
@@ -47,7 +47,7 @@ const ITEM_EXAMPLE = {
   lowKnown: true,
 };
 
-const SECOND_ITEM_EXAMPLE = {
+export const SECOND_ITEM_EXAMPLE = {
   game: { ...GAME_EXAMPLE, slug: 'dead-cells', name: 'Dead Cells' },
   reason: { kind: 'features', features: [{ slug: 'roguelike', name: 'Roguelike' }] },
   lowKnown: false,
@@ -55,7 +55,7 @@ const SECOND_ITEM_EXAMPLE = {
 
 const HORROR = { type: 'THEME', slug: 'horror', name: 'Terror', title: 'Terror' };
 
-const CELESTE = { slug: 'celeste', name: 'Celeste', inCatalog: true };
+export const CELESTE = { slug: 'celeste', name: 'Celeste', inCatalog: true };
 
 const MODE_QUERY = {
   name: 'mode',
@@ -65,7 +65,7 @@ const MODE_QUERY = {
     'Modo de descoberta, com os nomes da interface: popular é Mais conhecidos, balanced é Só pelo seu gosto e discovery é Fora do óbvio. Sem ele, vale o salvo no usuário (a consulta não o grava)',
 };
 
-const INDEX_UNAVAILABLE_RESPONSE = {
+export const INDEX_UNAVAILABLE_RESPONSE = {
   description: `Índice de conteúdo carregando ou com falha: "${INDEX_UNAVAILABLE}"`,
 };
 

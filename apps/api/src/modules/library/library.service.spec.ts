@@ -72,6 +72,8 @@ class FakeLibrary implements Pick<
   | 'findPreferences'
   | 'hasPreferences'
   | 'findOnboardingGames'
+  | 'findCatalogGameIds'
+  | 'saveTryChoices'
 > {
   ratings = new Map<string, number>();
   lists = new Set<string>();
@@ -158,6 +160,29 @@ class FakeLibrary implements Pick<
     return Promise.resolve([game('celeste')]);
   }
 
+  findCatalogGameIds(slugs: readonly string[]) {
+    return Promise.resolve(
+      new Map(
+        GAMES.filter(({ slug, inCatalog }) => inCatalog && slugs.includes(slug)).map(
+          ({ slug, id }) => [slug, id],
+        ),
+      ),
+    );
+  }
+
+  saveTryChoices(
+    _userId: string,
+    featureIds: readonly string[],
+    gameIds: readonly string[],
+    now: Date,
+  ) {
+    if (this.onboardedAt) return Promise.resolve(false);
+    this.onboardedAt = now;
+    this.preferences = [...featureIds];
+    for (const gameId of gameIds) this.lists.add(`${gameId}:FAVORITE`);
+    return Promise.resolve(true);
+  }
+
   findPreferences(): Promise<PreferenceRow[]> {
     return Promise.resolve(
       this.preferences.map((id) => {
@@ -171,11 +196,16 @@ class FakeLibrary implements Pick<
 describe('LibraryService', () => {
   let library: FakeLibrary;
   let service: LibraryService;
+  let featureCounts: number;
 
   beforeEach(() => {
     library = new FakeLibrary();
+    featureCounts = 0;
     const catalog = {
-      countGamesByFeature: (type: 'GENRE' | 'THEME' | 'TAG') => Promise.resolve(options[type]),
+      countGamesByFeature: (type: 'GENRE' | 'THEME' | 'TAG') => {
+        featureCounts++;
+        return Promise.resolve(options[type]);
+      },
     } as unknown as CatalogRepository;
     service = new LibraryService(
       library as unknown as LibraryRepository,
@@ -339,6 +369,60 @@ describe('LibraryService', () => {
       expect(first).toBeInstanceOf(Date);
       expect(library.onboardedAt).toBe(first);
       expect(library.preferences).toEqual(['GENRE:puzzle', 'THEME:horror']);
+    });
+  });
+
+  describe('escolhas do "experimentar" (B-105)', () => {
+    const choices = { games: ['celeste'], genres: ['platform'], themes: ['horror'], tags: [] };
+
+    it('troca os gostos pelos ids e os jogos do catálogo pelos ids', async () => {
+      expect(await service.resolveTryChoices(choices)).toEqual({
+        featureIds: ['GENRE:platform', 'THEME:horror'],
+        gameIds: ['id-celeste'],
+      });
+    });
+
+    it('com as opções que a prévia guarda, não conta os jogos de cada atributo de novo', async () => {
+      const given = await service.findPreferenceOptions();
+      featureCounts = 0;
+
+      await service.resolveTryChoices(choices, given);
+
+      expect(featureCounts).toBe(0);
+    });
+
+    it('recusa gosto fora das opções e jogo fora do catálogo, com uma mensagem por campo', async () => {
+      const resolve = service.resolveTryChoices({
+        games: ['celeste', 'fora-do-catalogo', 'nao-existe'],
+        genres: ['indie'],
+        themes: [],
+        tags: [],
+      });
+
+      await expect(resolve).rejects.toMatchObject({
+        response: {
+          message: [
+            'genres: Opção desconhecida: indie.',
+            'games: Jogo fora do catálogo: fora-do-catalogo, nao-existe.',
+          ],
+        },
+      });
+    });
+
+    it('grava os gostos e os jogos como favoritos e conclui a partida a frio', async () => {
+      await service.saveTryChoices('u1', choices);
+
+      expect(library.preferences).toEqual(['GENRE:platform', 'THEME:horror']);
+      expect([...library.lists]).toEqual(['id-celeste:FAVORITE']);
+      expect(library.onboardedAt).toBeInstanceOf(Date);
+    });
+
+    it('com a partida a frio concluída, recusa com 409 sem mudar nada', async () => {
+      library.onboardedAt = new Date('2026-11-01T00:00:00Z');
+
+      await expect(service.saveTryChoices('u1', choices)).rejects.toThrow(ConflictException);
+      expect(library.preferences).toEqual([]);
+      expect(library.lists.size).toBe(0);
     });
   });
 

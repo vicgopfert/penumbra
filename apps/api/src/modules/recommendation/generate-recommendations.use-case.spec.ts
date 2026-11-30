@@ -437,4 +437,49 @@ describe('GenerateRecommendationsUseCase', () => {
       );
     });
   });
+
+  describe('prévia do "experimentar" (B-105)', () => {
+    const sizes = { mainSize: 20, shelves: 2 };
+    const wide = withLists({ overviewMainSize: 20 });
+    const favorites = SHELF_LIBRARY.map(gameId);
+    const preferences = [featureId('horror')];
+
+    const preview = (seed = 'u-1', mode: DiscoveryMode = DiscoveryMode.BALANCED) =>
+      useCase(shelfIndex(), wide).preview(
+        { gameIds: favorites, featureIds: preferences },
+        mode,
+        seed,
+        sizes,
+      );
+
+    it.each([DiscoveryMode.POPULAR, DiscoveryMode.BALANCED, DiscoveryMode.DISCOVERY])(
+      'é a visão geral de uma conta com os jogos em favoritos e os mesmos gostos, com a mesma semente (%s)',
+      async (mode) => {
+        for (const slug of SHELF_LIBRARY) list(slug, ListType.FAVORITE, 1_000);
+        repository.state.preferenceFeatureIds.push(...preferences);
+        const account = await useCase(shelfIndex(), wide).overview('u-1', mode);
+
+        expect(await preview('u-1', mode)).toEqual({
+          ...account,
+          shelves: account.shelves.slice(0, sizes.shelves),
+        });
+      },
+    );
+
+    it('traz até 20 jogos na principal e até 2 prateleiras, sem ler a conta', async () => {
+      const findUserState = jest.spyOn(repository, 'findUserState');
+      const { main, shelves } = await preview();
+
+      expect(main.items.length).toBeLessThanOrEqual(20);
+      expect(main.items.length).toBeGreaterThan(5);
+      expect(shelves.length).toBeLessThanOrEqual(2);
+      expect(findUserState).not.toHaveBeenCalled();
+    });
+
+    it('com o índice carregando, responde 503', async () => {
+      await expect(
+        useCase(null).preview({ gameIds: favorites, featureIds: [] }, 'BALANCED', 's', sizes),
+      ).rejects.toThrow(new ServiceUnavailableException(INDEX_UNAVAILABLE));
+    });
+  });
 });

@@ -11,6 +11,7 @@ import {
   type Preferences,
   type PreferencesInput,
   type Rating,
+  type TryChoices,
 } from '@indie/contracts';
 import {
   BadRequestException,
@@ -39,6 +40,15 @@ const PREFERENCE_GROUPS = [
 export const PREFERENCE_TAGS = Symbol('PREFERENCE_TAGS');
 
 const GAME_NOT_FOUND = 'Jogo não encontrado.';
+
+export const ONBOARDING_ALREADY_DONE =
+  'Esta conta já tem gostos escolhidos; as escolhas da prévia não foram salvas.';
+
+const messagesOf = (error: unknown): string[] => {
+  if (!(error instanceof BadRequestException)) throw error;
+  const { message } = error.getResponse() as { message: string | string[] };
+  return [message].flat();
+};
 
 const byName = (a: FeatureLabel, b: FeatureLabel) => a.name.localeCompare(b.name, 'pt-BR');
 
@@ -127,9 +137,45 @@ export class LibraryService {
     };
   }
 
-  // Só valem as opções da partida a frio: atributo escondido ou sem jogo no catálogo não.
   async savePreferences(userId: string, input: PreferencesInput): Promise<Preferences> {
-    const options = await this.findPreferenceOptions();
+    const featureIds = await this.preferenceFeatureIds(input);
+    await this.library.replacePreferences(userId, featureIds, new Date());
+    return this.findPreferences(userId);
+  }
+
+  // As escolhas do "experimentar" (B-105): os gostos, com as regras da partida a frio, e os jogos,
+  // do catálogo. Um erro por campo, como nas preferências. A prévia passa as opções que guarda.
+  async resolveTryChoices(
+    choices: TryChoices,
+    options?: PreferenceOptions,
+  ): Promise<{ featureIds: string[]; gameIds: string[] }> {
+    const errors: string[] = [];
+    const featureIds = await this.preferenceFeatureIds(choices, options).catch((error: unknown) => {
+      errors.push(...messagesOf(error));
+      return [];
+    });
+    const found = await this.library.findCatalogGameIds(choices.games);
+    const missing = choices.games.filter((slug) => !found.has(slug));
+    if (missing.length > 0) errors.push(`games: Jogo fora do catálogo: ${missing.join(', ')}.`);
+    if (errors.length > 0) throw new BadRequestException(errors);
+    return { featureIds, gameIds: choices.games.map((slug) => found.get(slug)!) };
+  }
+
+  // Grava as escolhas da prévia na conta e conclui a partida a frio. Quem já a concluiu recebe
+  // 409: as escolhas não trocam os gostos de uma conta pronta.
+  async saveTryChoices(userId: string, choices: TryChoices): Promise<void> {
+    const { featureIds, gameIds } = await this.resolveTryChoices(choices);
+    if (!(await this.library.saveTryChoices(userId, featureIds, gameIds, new Date()))) {
+      throw new ConflictException(ONBOARDING_ALREADY_DONE);
+    }
+  }
+
+  // Só valem as opções da partida a frio: atributo escondido ou sem jogo no catálogo não.
+  private async preferenceFeatureIds(
+    input: Pick<PreferencesInput, 'genres' | 'themes' | 'tags'>,
+    given?: PreferenceOptions,
+  ): Promise<string[]> {
+    const options = given ?? (await this.findPreferenceOptions());
     const featureIds: string[] = [];
     const unknown: string[] = [];
     for (const { field, type } of PREFERENCE_GROUPS) {
@@ -139,9 +185,7 @@ export class LibraryService {
       else featureIds.push(...(await this.library.findFeatureIds(type, input[field])));
     }
     if (unknown.length > 0) throw new BadRequestException(unknown);
-
-    await this.library.replacePreferences(userId, featureIds, new Date());
-    return this.findPreferences(userId);
+    return featureIds;
   }
 
   // A etiqueta já tem o nome em português, gravado na ingestão.

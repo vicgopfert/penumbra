@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { DISCOVERY_MODES } from './auth';
 import { FeatureLabelSchema, FeatureOptionSchema, GameSummarySchema } from './catalog';
 
 export const RATING_MIN = 1;
@@ -101,6 +102,45 @@ export const PreferencesInputSchema = z
   );
 
 export type PreferencesInput = z.output<typeof PreferencesInputSchema>;
+
+// O "experimentar sem conta" (B-105): de 3 a 10 escolhas no total, entre jogos do catálogo e
+// gostos. Os jogos entram como favoritos, na prévia e na conta criada depois dela.
+export const TRY_CHOICES_MIN = 3;
+export const TRY_CHOICES_MAX = 10;
+
+const tryChoicesFields = {
+  games: preferenceSlugs('jogos'),
+  genres: preferenceSlugs('gêneros'),
+  themes: preferenceSlugs('temas'),
+  tags: preferenceSlugs('etiquetas'),
+};
+
+type TryChoicesFields = { [field in keyof typeof tryChoicesFields]: string[] };
+
+export const countTryChoices = ({ games, genres, themes, tags }: TryChoicesFields) =>
+  games.length + genres.length + themes.length + tags.length;
+
+const TRY_CHOICES_RANGE = {
+  error: `Escolha de ${TRY_CHOICES_MIN} a ${TRY_CHOICES_MAX} jogos, gêneros, temas ou etiquetas.`,
+};
+
+const inTryRange = (choices: TryChoicesFields) => {
+  const count = countTryChoices(choices);
+  return count >= TRY_CHOICES_MIN && count <= TRY_CHOICES_MAX;
+};
+
+export const TryChoicesSchema = z.object(tryChoicesFields).refine(inTryRange, TRY_CHOICES_RANGE);
+
+export type TryChoices = z.output<typeof TryChoicesSchema>;
+
+export const RecommendationPreviewInputSchema = z
+  .object({
+    ...tryChoicesFields,
+    mode: z.enum(DISCOVERY_MODES, { error: 'Modo deve ser POPULAR, BALANCED ou DISCOVERY.' }),
+  })
+  .refine(inTryRange, TRY_CHOICES_RANGE);
+
+export type RecommendationPreviewInput = z.output<typeof RecommendationPreviewInputSchema>;
 
 export const PreferencesSchema = z.object({
   genres: z.array(FeatureLabelSchema),

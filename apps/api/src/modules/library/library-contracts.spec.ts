@@ -5,6 +5,8 @@ import {
   PreferencesInputSchema,
   RatingInputSchema,
   RatingScoreSchema,
+  RecommendationPreviewInputSchema,
+  TryChoicesSchema,
 } from '@indie/contracts';
 import { ListType } from '../../generated/prisma/client';
 
@@ -108,5 +110,35 @@ describe('RatingInputSchema', () => {
     expect(RatingInputSchema.safeParse({}).error?.issues[0]?.message).toBe(
       'A nota deve ser um número.',
     );
+  });
+});
+
+describe('escolhas do "experimentar" (B-105)', () => {
+  const choices = (games: number, genres: number) => ({
+    games: Array.from({ length: games }, (_, i) => `jogo-${i}`),
+    genres: Array.from({ length: genres }, (_, i) => `genero-${i}`),
+  });
+  const RANGE = 'Escolha de 3 a 10 jogos, gêneros, temas ou etiquetas.';
+
+  it('aceita de 3 a 10 escolhas no total, em qualquer grupo, e completa os vazios', () => {
+    expect(TryChoicesSchema.parse(choices(3, 0))).toEqual({
+      ...choices(3, 0),
+      themes: [],
+      tags: [],
+    });
+    expect(TryChoicesSchema.safeParse(choices(4, 6)).success).toBe(true);
+  });
+
+  it('recusa menos de 3 e mais de 10, contando a repetição uma vez só', () => {
+    for (const outside of [choices(1, 1), choices(6, 5), { games: ['a', 'a', 'a'] }]) {
+      expect(TryChoicesSchema.safeParse(outside).error?.issues[0]?.message).toBe(RANGE);
+    }
+  });
+
+  it('na prévia, exige o modo', () => {
+    expect(RecommendationPreviewInputSchema.safeParse(choices(3, 0)).success).toBe(false);
+    expect(
+      RecommendationPreviewInputSchema.safeParse({ ...choices(3, 0), mode: 'DISCOVERY' }).success,
+    ).toBe(true);
   });
 });

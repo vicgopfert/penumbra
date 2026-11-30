@@ -8,6 +8,10 @@ import {
   PreferencesInputSchema,
   type RatingInput,
   RatingInputSchema,
+  TRY_CHOICES_MAX,
+  TRY_CHOICES_MIN,
+  type TryChoices,
+  TryChoicesSchema,
 } from '@indie/contracts';
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Put } from '@nestjs/common';
 import {
@@ -25,7 +29,7 @@ import {
 } from '@nestjs/swagger';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import type { User } from '../../generated/prisma/client';
-import { LibraryService } from './library.service';
+import { LibraryService, ONBOARDING_ALREADY_DONE } from './library.service';
 
 const GAME_EXAMPLE = {
   slug: 'celeste',
@@ -207,6 +211,29 @@ export class LibraryController {
   })
   findPreferences(@CurrentUser() user: User) {
     return this.library.findPreferences(user.id);
+  }
+
+  @Put('onboarding/choices')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiBody({
+    schema: {
+      example: { games: ['celeste'], genres: ['platform'], themes: [], tags: ['roguelike'] },
+    },
+  })
+  @ApiNoContentResponse({
+    description:
+      'Escolhas do "experimentar" (B-105) gravadas na conta: os gêneros, temas e etiquetas viram as preferências, e os jogos, favoritos; conclui a partida a frio (onboardingCompletedAt)',
+  })
+  @ApiBadRequestResponse({
+    description: `Fora de ${TRY_CHOICES_MIN} a ${TRY_CHOICES_MAX} escolhas no total, gosto fora das opções de GET /preferences/options ou jogo fora do catálogo`,
+  })
+  @ApiConflictResponse({ description: `Partida a frio já concluída: "${ONBOARDING_ALREADY_DONE}"` })
+  @ApiForbiddenResponse(FORBIDDEN)
+  async saveTryChoices(
+    @CurrentUser() user: User,
+    @Body({ schema: TryChoicesSchema }) body: TryChoices,
+  ) {
+    await this.library.saveTryChoices(user.id, body);
   }
 
   @Get('onboarding/games')

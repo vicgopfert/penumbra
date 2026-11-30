@@ -19,6 +19,7 @@
     "recommendations:evaluate": "node dist/evaluate-recommendations.js",
     "events:report": "tsx src/report-product-events.ts",
     "similar:measure": "node --expose-gc dist/measure-similar-games.js",
+    "preview:measure": "node --expose-gc dist/measure-preview-cache.js",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
     "test:e2e": "node --experimental-vm-modules node_modules/jest/bin/jest.js --config jest.e2e.config.js --runInBand"
   },

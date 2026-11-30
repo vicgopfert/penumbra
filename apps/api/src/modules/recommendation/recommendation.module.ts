@@ -30,6 +30,6 @@ import { readTfidfConfig } from './tfidf';
     { provide: SCORING_CONFIG, useFactory: () => readScoringConfig() },
     { provide: SIMILAR_GAMES_CONFIG, useFactory: () => readSimilarGamesConfig() },
   ],
-  exports: [ContentIndexService],
+  exports: [ContentIndexService, GenerateRecommendationsUseCase],
 })
 export class RecommendationModule {}
