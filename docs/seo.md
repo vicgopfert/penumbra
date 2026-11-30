@@ -75,7 +75,7 @@ Uma ficha fora do cache, com a API dormindo, mostra depois de 8 s o aviso de ser
 - **Logo depois de cada ingestão, se a reprodução do B-102 confirmar o problema** (a Vercel não entregar a cópia antiga depois da revalidação). **Confirmado em 28/11/2026** e corrigido neste mesmo PR, num commit do B-102: a ingestão não revalida mais, e o cache vence por tempo (`docs/cache.md`).
 
 Decisões do autor (27/11/2026):
-- **O merge espera o resultado da reprodução do B-102.** Se ela confirmar o problema, a correção entra antes, no B-102, em branch e PR próprios; depois vêm o merge deste item e o envio do sitemap. Se refutar, o merge segue. **Alterado em 28/11/2026 (decisão do autor):** confirmado; a correção entrou como commit separado neste PR, e o envio do sitemap espera a medição da expiração por tempo na Vercel confirmar.
+- **O merge espera o resultado da reprodução do B-102.** Se ela confirmar o problema, a correção entra antes, no B-102, em branch e PR próprios; depois vêm o merge deste item e o envio do sitemap. Se refutar, o merge segue. **Alterado em 28/11/2026 (decisão do autor):** confirmado; a correção entrou como commit separado neste PR, e o envio do sitemap espera a medição da expiração por tempo na Vercel confirmar. **Confirmada em 29/11/2026** (`docs/cache.md`).
 - **Regra fixada antes de medir**, para a medição de 7 dias depois do envio do sitemap: abre-se um item novo com as opções (aquecer o cache visitando o sitemap aos poucos; esperar mais que 8 s quando o pedido vem de um robô, com o mesmo conteúdo, o que não é *cloaking*; manter a API acordada, ligado ao B-103) se:
   - "Excluída pela tag noindex" chegar a **5% ou mais** das URLs descobertas pelo sitemap; ou
   - o uso da Vercel passar de **70% de alguma cota** do plano Hobby (acréscimo do autor).
@@ -85,8 +85,10 @@ Decisões do autor (27/11/2026):
 ## Search Console
 
 - **Propriedade:** do tipo Domínio, `penumbraindie.com.br`, verificada por um registro TXT na zona do registro.br. Feito pelo autor.
-- **Depois do merge:** envio de `https://penumbraindie.com.br/sitemap.xml` em "Sitemaps" e "Testar URL publicada" de 2 fichas em "Inspeção de URL".
-- **Medição de 7 dias depois do envio** (critério de conclusão): o autor lê os números, porque o painel só é visível para ele, e eu registro:
+- **Depois do merge:** envio de `https://penumbraindie.com.br/sitemap.xml` em "Sitemaps" e "Testar URL publicada" de 2 fichas em "Inspeção de URL". **Feito pelo autor em 29/11/2026**, depois da confirmação da medição da expiração por tempo do B-102:
+  - **Sitemap:** enviado às 23:55 UTC (20:55 de Brasília), com o status "processado".
+  - **"Testar URL publicada":** `celeste` e `hollow-knight`, as duas com "O URL está disponível para o Google".
+- **Medição de 7 dias depois do envio** (critério de conclusão), **em 06/12/2026**, pela contagem que começou no envio de 29/11/2026: o autor lê os números, porque o painel só é visível para ele, e eu registro:
   - em "Sitemaps": a situação e as URLs descobertas;
   - em "Indexação de páginas": as indexadas e as não indexadas por motivo, em especial "Excluída pela tag noindex";
   - em "Desempenho": impressões e cliques;
