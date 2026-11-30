@@ -25,6 +25,16 @@ describe('PrivacyPage', () => {
     );
   });
 
+  it('nas métricas de uso, cita os cliques da página inicial e a página de cada lista', () => {
+    render(<PrivacyPage />);
+
+    const metrics = screen.getByRole('region', { name: 'Que dados guardamos' });
+    expect(metrics).toHaveTextContent('a página em que a lista apareceu');
+    expect(metrics).toHaveTextContent(
+      'os cliques nas chamadas e nas prévias da página inicial, só com o destino do clique',
+    );
+  });
+
   it('identifica o controlador e dá o contato', () => {
     render(<PrivacyPage />);
 

@@ -90,7 +90,9 @@ export const PERSONAL_DATA: PersonalDataGroup[] = [
       'o jogo; se a página abriu a visita e, nesse caso, de onde a visita veio (direto, de um ' +
       'buscador ou de outro site, sem o endereço); os jogos das listas de recomendações e dos ' +
       'semelhantes que apareceram na tela, com o tipo da lista e o modo; os cliques nesses jogos; ' +
-      'o "Quero jogar"; e os cliques nos links para lojas e sites oficiais; tudo com a data e a ' +
+      'a página em que a lista apareceu; os cliques nas chamadas e nas prévias da página inicial, só ' +
+      'com o destino do clique, como o catálogo ou uma coleção; o "Quero jogar"; e os cliques nos ' +
+      'links para lojas e sites oficiais; tudo com a data e a ' +
       'hora. Nenhum desses registros leva IP, e-mail, navegador ou identificador de visita. Sem ' +
       'conta, eles não identificam ninguém. Com a conta aberta e a sua permissão, levam também o ' +
       'identificador da sua conta. Sem a permissão, nada é registrado enquanto você estiver na conta.',
