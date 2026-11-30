@@ -10,6 +10,11 @@ export const legalConfig = {
     {
       date: '2026-11-30',
       change:
+        'Experimentar sem conta: as escolhas, que não são gravadas, o limite de prévias por IP e as métricas da página.',
+    },
+    {
+      date: '2026-11-30',
+      change:
         'Métricas de uso: os cliques nas chamadas e nas prévias da página inicial e a página em que cada lista de recomendações apareceu.',
     },
     {

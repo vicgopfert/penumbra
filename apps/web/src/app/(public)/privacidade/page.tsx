@@ -104,9 +104,10 @@ export default function PrivacyPage() {
           <a href="#terceiros" className="underline">
             o que o seu navegador busca em outros sites
           </a>
-          ). No armazenamento do navegador, guardamos só uma marca, sem dado pessoal, que indica que
-          a visita já começou, para as métricas de uso contarem cada visita uma vez. Ela some quando
-          a aba é fechada.
+          ). No armazenamento do navegador, guardamos uma marca, sem dado pessoal, que indica que a
+          visita já começou, para as métricas de uso contarem cada visita uma vez, e, na página de
+          experimentar, as suas escolhas, para elas não se perderem no cadastro. As duas somem
+          quando a aba é fechada.
         </p>
       </LegalSection>
 
