@@ -145,7 +145,7 @@ describe('AccountCall', () => {
   it.each([
     [onboarded, 'Ver minhas recomendações', '/recomendacoes'],
     [sampleUser, 'Escolher meus gostos', '/boas-vindas'],
-    [null, 'Criar conta e escolher meus gostos', '/cadastrar?next=%2Frecomendacoes'],
+    [null, 'Experimentar com 3 jogos ou gostos', '/experimentar'],
   ])('leva ao próximo passo da conta (%#)', async (user, name, href) => {
     stubAccount(user);
     renderWithQuery(<AccountCall />);

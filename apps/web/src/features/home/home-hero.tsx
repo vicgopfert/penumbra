@@ -1,6 +1,6 @@
 import { DISCOVERY_MODE_TEXTS } from '@/features/recommendations/modes';
 import { AccountCall } from './account-call';
-import { CatalogButton, SignUpButton, SignUpNote } from './home-calls';
+import { CatalogButton, TryButton, TryNote } from './home-calls';
 
 export const HOME_HEADLINE =
   'Descubra indies parecidos com os que você gosta, sabendo por quê e escolhendo o quanto fugir do óbvio';
@@ -31,10 +31,10 @@ export function HomeHero({ signedIn }: { signedIn: boolean }) {
       </ul>
       <div className="space-y-2">
         <div className="flex flex-wrap gap-3">
-          {signedIn ? <AccountCall /> : <SignUpButton />}
+          {signedIn ? <AccountCall /> : <TryButton />}
           <CatalogButton />
         </div>
-        {!signedIn && <SignUpNote />}
+        {!signedIn && <TryNote />}
       </div>
     </section>
   );

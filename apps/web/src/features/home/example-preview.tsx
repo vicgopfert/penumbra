@@ -1,6 +1,6 @@
 import { CoverRow } from '@/features/games/cover-row';
 import { SimilarGameCaption } from '@/features/games/similar-game-caption';
-import { SignUpButton } from './home-calls';
+import { TryButton } from './home-calls';
 import { HOME_EXAMPLE_GAMES, HOME_EXAMPLE_SOURCE } from './home-example';
 import { HomeClickArea, HomeLink } from './home-links';
 
@@ -24,7 +24,7 @@ export function ExamplePreview() {
           Ver a ficha de {name}
         </HomeLink>
       </p>
-      <SignUpButton />
+      <TryButton />
     </section>
   );
 }
