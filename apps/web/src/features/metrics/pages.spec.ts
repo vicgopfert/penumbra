@@ -13,6 +13,7 @@ describe('pageOf', () => {
     ['/recomendacoes/para-voce', { page: 'RECOMMENDATION_LIST' }],
     ['/perfil', { page: 'PROFILE' }],
     ['/boas-vindas', { page: 'ONBOARDING' }],
+    ['/experimentar', { page: 'TRY' }],
     ['/redefinir-senha', { page: 'ACCOUNT' }],
     ['/cadastrar', { page: 'ACCOUNT' }],
     ['/conta-excluida', { page: 'ACCOUNT' }],

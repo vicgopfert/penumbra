@@ -7,6 +7,7 @@ describe('sitemapPaths', () => {
       '/',
       '/catalogo',
       '/colecoes',
+      '/experimentar',
       '/colecoes/brasil',
       '/jogos/celeste',
       '/jogos/hades--1',
