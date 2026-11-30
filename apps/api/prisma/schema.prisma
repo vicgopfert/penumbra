@@ -92,6 +92,8 @@ enum ProductEventKind {
   WANT_TO_PLAY
   EXIT_CLICK
   HOME_CLICK
+  TRY_PREVIEW
+  TRY_SAVE
 }
 
 enum ProductPage {
@@ -106,10 +108,12 @@ enum ProductPage {
   ONBOARDING
   ACCOUNT
   LEGAL
+  TRY
   OTHER
 }
 
 enum HomeTarget {
+  TRY
   SIGN_UP
   RECOMMENDATIONS
   ONBOARDING
@@ -298,7 +302,7 @@ model Game {
   platforms           GamePlatform[]
   storeLinks          GameStoreLink[]
   media               GameMedia[]
-  collections        CollectionGame[]
+  collections         CollectionGame[]
   ratings             Rating[]
   listEntries         ListEntry[]
   productEvents       ProductEvent[]
@@ -473,6 +477,9 @@ model ProductEvent {
   store      Store?
   // Destino do clique na página inicial (B-104).
   homeTarget HomeTarget?
+  // Na prévia do "experimentar" (B-105), só quantos jogos e gostos foram escolhidos.
+  tryGames   Int?                    @db.SmallInt
+  tryTastes  Int?                    @db.SmallInt
 
   @@index([occurredAt])
   @@index([userId])

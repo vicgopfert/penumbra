@@ -42,7 +42,7 @@ export class ProductEventsService {
 
 function slugsOf(event: ProductEvent): string[] {
   if (event.kind === 'LIST_IMPRESSION') return event.games;
-  if (event.kind === 'HOME_CLICK' || event.game === undefined) return [];
+  if (!('game' in event) || event.game === undefined) return [];
   return [event.game];
 }
 
@@ -93,6 +93,10 @@ function toRow(event: ProductEvent, idOf: (slug: string) => string | undefined):
       });
     case 'HOME_CLICK':
       return { kind: event.kind, homeTarget: event.target };
+    case 'TRY_PREVIEW':
+      return { kind: event.kind, mode: event.mode, tryGames: event.games, tryTastes: event.tastes };
+    case 'TRY_SAVE':
+      return { kind: event.kind };
   }
 }
 

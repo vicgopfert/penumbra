@@ -55,6 +55,8 @@ const INVENTORY: Record<string, string> = {
       'exit',
       'store',
       'homeTarget',
+      'tryGames',
+      'tryTastes',
     ].map((field) => [`ProductEvent.${field}`, 'metricas-de-uso']),
   ),
 };

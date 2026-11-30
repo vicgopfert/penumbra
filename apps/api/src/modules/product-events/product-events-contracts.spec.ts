@@ -62,6 +62,10 @@ describe('contrato dos eventos de uso', () => {
     },
     { kind: 'HOME_CLICK', target: 'SIGN_UP' },
     { kind: 'HOME_CLICK', target: 'COLLECTION' },
+    { kind: 'HOME_CLICK', target: 'TRY' },
+    { kind: 'PAGE_VIEW', page: 'TRY', visitStart: false },
+    { kind: 'TRY_PREVIEW', mode: 'BALANCED', games: 2, tastes: 3 },
+    { kind: 'TRY_SAVE' },
   ])('aceita $kind', (event) => {
     expect(ProductEventSchema.parse(event)).toEqual(event);
   });
@@ -118,6 +122,18 @@ describe('contrato dos eventos de uso', () => {
       { kind: 'HOME_CLICK', target: 'BANNER' },
       { kind: 'HOME_CLICK' },
       { kind: 'HOME_CLICK', target: 'EXAMPLE_GAME', game: 'hades' },
+    ]) {
+      expect(ProductEventSchema.safeParse(event).success).toBe(false);
+    }
+  });
+
+  it('na prévia do experimentar, recusa as escolhas em si e contagem fora do limite', () => {
+    const preview = { kind: 'TRY_PREVIEW', mode: 'BALANCED', games: 2, tastes: 3 };
+    for (const event of [
+      { ...preview, games: 11 },
+      { ...preview, tastes: -1 },
+      { ...preview, slugs: ['celeste'] },
+      { kind: 'TRY_SAVE', games: 2 },
     ]) {
       expect(ProductEventSchema.safeParse(event).success).toBe(false);
     }

@@ -81,18 +81,22 @@ export async function usageReport(
         > (u."createdAt" AT TIME ZONE 'UTC' AT TIME ZONE 'America/Sao_Paulo')::date
       AND e."occurredAt" <= u."createdAt" + ${Prisma.raw(`interval '${RETURN_DAYS} days'`)}
     )`);
-  const signUpClicks = await count(Prisma.sql`
-    SELECT count(*) AS count FROM "ProductEvent"
-    WHERE "kind" = 'HOME_CLICK' AND "homeTarget" = 'SIGN_UP' AND ${inPeriod}`);
+  // O "experimentar sem conta" (B-105): vistas da página, prévias mostradas e cliques em salvar.
+  const tryCount = (condition: Prisma.Sql) =>
+    count(
+      Prisma.sql`SELECT count(*) AS count FROM "ProductEvent" WHERE ${condition} AND ${inPeriod}`,
+    );
+  const tryViews = await tryCount(Prisma.sql`"kind" = 'PAGE_VIEW' AND "page" = 'TRY'`);
+  const previews = await tryCount(Prisma.sql`"kind" = 'TRY_PREVIEW'`);
+  const saves = await tryCount(Prisma.sql`"kind" = 'TRY_SAVE'`);
   out('## Funil');
   out();
   out('| Etapa | Número | Sobre a etapa anterior |');
   out('| --- | ---: | ---: |');
   out(`| Visitas | ${visits} | |`);
-  out(
-    `| Clique em criar conta na página inicial | ${signUpClicks} | ${percent(signUpClicks, visits)} |`,
-  );
-  out('| Experimentar | — (B-105) | |');
+  out(`| Vistas de /experimentar | ${tryViews} | ${percent(tryViews, visits)} |`);
+  out(`| Prévias mostradas | ${previews} | ${percent(previews, tryViews)} |`);
+  out(`| Clique em "Salvar e ver tudo" | ${saves} | ${percent(saves, previews)} |`);
   out(`| Cadastros | ${signups} | ${percent(signups, visits)} das visitas |`);
   out(`| Partida a frio concluída | ${onboarded} | ${percent(onboarded, signups)} |`);
   out(`| Volta em ${RETURN_DAYS} dias | ${returned} de ${cohort} | ${percent(returned, cohort)} |`);
@@ -100,7 +104,7 @@ export async function usageReport(
   out(
     `A volta conta só as contas com consentimento desde o cadastro e com os ${RETURN_DAYS} dias já ` +
       'passados: um evento num dia seguinte ao do cadastro, até 7 dias depois dele. Os cadastros ' +
-      'contam sobre as visitas, porque o cadastro também começa fora da página inicial.',
+      'contam sobre as visitas, porque o cadastro também começa fora do "experimentar".',
   );
   out();
   // As datas de AccountDeletion já estão no dia de Brasília (B-52).
@@ -179,6 +183,22 @@ export async function usageReport(
   out('| --- | ---: | ---: |');
   for (const { target, count } of homeClicks) {
     out(`| ${target} | ${count} | ${perThousand(Number(count), homeViews)} |`);
+  }
+  out();
+
+  const previewsByMode = await prisma.$queryRaw<
+    { mode: string; count: bigint; games: number; tastes: number }[]
+  >`
+    SELECT "mode", count(*) AS count,
+      round(avg("tryGames"), 1)::float AS games, round(avg("tryTastes"), 1)::float AS tastes
+    FROM "ProductEvent" WHERE "kind" = 'TRY_PREVIEW' AND ${inPeriod}
+    GROUP BY "mode" ORDER BY count DESC`;
+  out('## Prévias do "experimentar"');
+  out();
+  out('| Modo | Prévias | Jogos escolhidos, em média | Gostos escolhidos, em média |');
+  out('| --- | ---: | ---: | ---: |');
+  for (const { mode, count, games, tastes } of previewsByMode) {
+    out(`| ${mode} | ${count} | ${games} | ${tastes} |`);
   }
   out();
 
