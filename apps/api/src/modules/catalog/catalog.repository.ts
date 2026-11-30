@@ -82,6 +82,10 @@ const gameDetailSelect = {
     select: { platform: { select: { igdbId: true, slug: true, name: true, abbreviation: true } } },
   },
   storeLinks: { select: { store: true, url: true } },
+  media: {
+    select: { kind: true, externalId: true, name: true },
+    orderBy: [{ kind: 'asc' }, { position: 'asc' }],
+  },
 } satisfies Prisma.GameSelect;
 
 export type GameDetailRow = Prisma.GameGetPayload<{ select: typeof gameDetailSelect }>;

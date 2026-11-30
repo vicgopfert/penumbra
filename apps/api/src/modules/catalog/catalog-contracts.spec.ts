@@ -169,6 +169,29 @@ describe('GameDetailSchema', () => {
     expect(GameDetailSchema.parse(withoutWhereToPlay)).toMatchObject({ platforms: [], stores: [] });
   });
 
+  it('sem mídia, como na API anterior ao B-134, valem as listas vazias e a arte nula', () => {
+    const withoutMedia: Record<string, unknown> = { ...detail };
+    delete withoutMedia.media;
+
+    expect(GameDetailSchema.parse(withoutMedia).media).toEqual({
+      screenshots: [],
+      artwork: null,
+      videos: [],
+    });
+  });
+
+  it.each([
+    ['captura com caractere de caminho', { screenshots: ['../sc1'] }],
+    ['vídeo fora do formato do YouTube', { videos: [{ youtubeId: 'curto', name: null }] }],
+  ])('recusa %s', (_, media) => {
+    expect(
+      GameDetailSchema.safeParse({
+        ...detail,
+        media: { screenshots: [], artwork: null, videos: [], ...media },
+      }).success,
+    ).toBe(false);
+  });
+
   it('só aceita as lojas conhecidas', () => {
     expect(
       GameDetailSchema.safeParse({

@@ -1,5 +1,6 @@
 import {
   FeatureType,
+  type MediaKind,
   ReleaseStatus,
   type Store,
   StudioCountrySource,
@@ -30,6 +31,7 @@ export interface GameSpec {
   languages?: LanguageSpec[];
   platforms?: PlatformSpec[];
   stores?: { store: Store; url: string }[];
+  media?: { kind: MediaKind; position: number; externalId: string; name?: string }[];
 }
 
 export interface PlatformSpec {
@@ -78,6 +80,7 @@ export class CatalogBuilder {
     languages = [],
     platforms = [],
     stores = [],
+    media = [],
   }: GameSpec) {
     const featureIds = [
       ...(await Promise.all(genres.map((genre) => this.feature(FeatureType.GENRE, genre)))),
@@ -141,6 +144,7 @@ export class CatalogBuilder {
         languages: { create: gameLanguages },
         platforms: { create: gamePlatforms },
         storeLinks: { create: stores },
+        media: { create: media },
       },
     });
   }

@@ -15,6 +15,7 @@ import { seedReferenceData } from '../prisma/seed/reference-data';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/configure-app';
 import {
+  MediaKind,
   ReleaseStatus,
   Store,
   StudioCountrySource,
@@ -77,6 +78,13 @@ describe('Catálogo', () => {
             url: 'https://www.nintendo.com/us/store/products/celeste-switch/',
           },
           { store: Store.GOG, url: 'https://www.gog.com/en/game/celeste' },
+        ],
+        media: [
+          { kind: MediaKind.SCREENSHOT, position: 1, externalId: 'sc2' },
+          { kind: MediaKind.SCREENSHOT, position: 0, externalId: 'sc1' },
+          { kind: MediaKind.ARTWORK, position: 0, externalId: 'ar1' },
+          { kind: MediaKind.VIDEO, position: 1, externalId: 'bbbbbbbbbbb', name: 'Gameplay' },
+          { kind: MediaKind.VIDEO, position: 0, externalId: 'aaaaaaaaaaa', name: 'Trailer' },
         ],
       },
       {
@@ -403,6 +411,14 @@ describe('Catálogo', () => {
           { store: 'GOG', name: 'GOG', url: 'https://www.gog.com/en/game/celeste' },
           { store: 'STEAM', name: 'Steam', url: 'https://store.steampowered.com/app/504230' },
         ],
+        media: {
+          screenshots: ['sc1', 'sc2'],
+          artwork: 'ar1',
+          videos: [
+            { youtubeId: 'aaaaaaaaaaa', name: 'Trailer' },
+            { youtubeId: 'bbbbbbbbbbb', name: 'Gameplay' },
+          ],
+        },
       });
     });
 
@@ -421,6 +437,7 @@ describe('Catálogo', () => {
         platforms: [{ slug: 'win', name: 'PC' }],
         stores: [],
         officialUrl: null,
+        media: { screenshots: [], artwork: null, videos: [] },
       });
     });
 

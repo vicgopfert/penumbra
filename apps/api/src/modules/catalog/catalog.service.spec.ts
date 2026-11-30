@@ -128,6 +128,12 @@ const celesteDetail: GameDetailRow = {
     { store: 'GOG', url: 'https://www.gog.com/en/game/celeste' },
     { store: 'EPIC', url: 'https://store.epicgames.com/p/celeste' },
   ],
+  media: [
+    { kind: 'SCREENSHOT', externalId: 'sc1', name: null },
+    { kind: 'SCREENSHOT', externalId: 'sc2', name: null },
+    { kind: 'ARTWORK', externalId: 'ar1', name: null },
+    { kind: 'VIDEO', externalId: 'aaaaaaaaaaa', name: 'Trailer' },
+  ],
 };
 
 class FakeCatalog implements Pick<
@@ -288,6 +294,11 @@ describe('CatalogService', () => {
           { store: 'GOG', name: 'GOG', url: 'https://www.gog.com/en/game/celeste' },
           { store: 'STEAM', name: 'Steam', url: 'https://store.steampowered.com/app/504230' },
         ],
+        media: {
+          screenshots: ['sc1', 'sc2'],
+          artwork: 'ar1',
+          videos: [{ youtubeId: 'aaaaaaaaaaa', name: 'Trailer' }],
+        },
       });
     });
 
@@ -325,6 +336,26 @@ describe('CatalogService', () => {
       const detail = await findGame({ ...celesteDetail, platforms: [], storeLinks: [] });
 
       expect(detail).toMatchObject({ platforms: [], stores: [] });
+    });
+
+    it('sem mídia, as listas vêm vazias e a arte nula', async () => {
+      const detail = await findGame({ ...celesteDetail, media: [] });
+
+      expect(detail.media).toEqual({ screenshots: [], artwork: null, videos: [] });
+    });
+
+    it('deixa de fora o id de mídia fora do formato, sem derrubar a ficha', async () => {
+      const detail = await findGame({
+        ...celesteDetail,
+        media: [
+          { kind: 'SCREENSHOT', externalId: 'sc1', name: null },
+          { kind: 'SCREENSHOT', externalId: '../x', name: null },
+          { kind: 'ARTWORK', externalId: 'a b', name: null },
+          { kind: 'VIDEO', externalId: 'curto', name: 'Trailer' },
+        ],
+      });
+
+      expect(detail.media).toEqual({ screenshots: ['sc1'], artwork: null, videos: [] });
     });
 
     it('sem site oficial, o link de loja do storeUrl não vira "Página oficial"', async () => {

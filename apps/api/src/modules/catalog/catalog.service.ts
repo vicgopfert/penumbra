@@ -13,7 +13,9 @@ import type {
   PlatformOption,
   Sitemap,
 } from '@indie/contracts';
+import { GameVideoSchema, ImageIdSchema } from '@indie/contracts';
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import type { MediaKind } from '../../generated/prisma/client';
 import {
   CatalogRepository,
   type FilterFeatureType,
@@ -98,6 +100,7 @@ export class CatalogService {
       collections: game.collections.map(({ collection }) => collection),
       platforms: this.whereToPlay.platformsOf(game.platforms.map(({ platform }) => platform)),
       stores: this.whereToPlay.storesOf(game.storeLinks),
+      media: toGameMedia(game.media),
     };
   }
 
@@ -218,4 +221,20 @@ function officialUrl(url: string | null) {
 function webUrl(url: string | null) {
   if (!url || !URL.canParse(url)) return null;
   return ['http:', 'https:'].includes(new URL(url).protocol) ? url : null;
+}
+
+// Os ids vêm da IGDB e viram endereço na web: o fora do formato fica de fora, sem derrubar a ficha.
+function toGameMedia(rows: GameDetailRow['media']): GameDetail['media'] {
+  const ids = (kind: MediaKind) =>
+    rows
+      .filter((row) => row.kind === kind && ImageIdSchema.safeParse(row.externalId).success)
+      .map((row) => row.externalId);
+  return {
+    screenshots: ids('SCREENSHOT'),
+    artwork: ids('ARTWORK')[0] ?? null,
+    videos: rows
+      .filter((row) => row.kind === 'VIDEO')
+      .map((row) => ({ youtubeId: row.externalId, name: row.name }))
+      .filter((video) => GameVideoSchema.safeParse(video).success),
+  };
 }
