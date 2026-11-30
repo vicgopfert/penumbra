@@ -1,12 +1,14 @@
 import {
   FeatureType,
   IngestionStatus,
+  MediaKind,
   type Prisma,
   StudioCountrySource,
   TagSource,
 } from '../../../generated/prisma/client';
 import type { PrismaService } from '../../../prisma/prisma.service';
 import type { CollectionWrite } from '../collections/collections';
+import type { GameMedia } from '../igdb/game-media';
 import type { StoreLink } from '../igdb/store-links';
 import type { MappedGame } from '../model/mapped-game';
 import type { ReviewFlag } from '../model/review-flag';
@@ -24,6 +26,8 @@ export interface CatalogGame {
   steamAppId: number | null;
   tagSource: TagSource | null;
   storeLinks: StoreLink[];
+  // null quando a consulta de mídia falhou: a mídia gravada fica como está.
+  media: GameMedia | null;
 }
 
 export interface OutOfCatalogGame {
@@ -173,6 +177,7 @@ export class IngestionRepository {
         ...this.syncGameLanguages(write.catalog),
         ...this.syncGamePlatforms(write.catalog),
         ...this.syncGameStoreLinks(write.catalog),
+        ...this.syncGameMedia(write.catalog),
         ...this.syncCollections(write.collections),
         ...this.insertFlags(runId, write.flags),
       ],
@@ -491,6 +496,47 @@ export class IngestionRepository {
     );
   }
 
+  private syncGameMedia(catalog: CatalogGame[]) {
+    return chunked(
+      catalog.filter(({ media }) => media !== null),
+      (games) => {
+        const ids = games.map(({ game }) => game.igdbId);
+        const rows = games.flatMap(({ game, media }) =>
+          mediaRows(media!).map((row) => ({ gameId: game.igdbId, ...row })),
+        );
+        const gameIds = rows.map((r) => r.gameId);
+        const kinds = rows.map((r) => r.kind);
+        const positions = rows.map((r) => r.position);
+        return [
+          this.prisma.$executeRaw`
+          DELETE FROM "GameMedia" gm USING "Game" g
+          WHERE gm."gameId" = g."id" AND g."igdbId" = ANY(${ids}::int[])
+            AND NOT EXISTS (
+              SELECT 1 FROM unnest(${gameIds}::int[], ${kinds}::text[], ${positions}::int[])
+                AS t(game_id, kind, position)
+              WHERE t.game_id = g."igdbId" AND t.kind::"MediaKind" = gm."kind"
+                AND t.position = gm."position"
+            )`,
+          this.prisma.$executeRaw`
+          INSERT INTO "GameMedia" AS gm ("gameId", "kind", "position", "externalId", "name")
+          SELECT g."id", t.kind::"MediaKind", t.position, t.external_id, t.name
+          FROM unnest(
+            ${gameIds}::int[],
+            ${kinds}::text[],
+            ${positions}::int[],
+            ${rows.map((r) => r.externalId)}::text[],
+            ${rows.map((r) => r.name)}::text[]
+          ) AS t(game_id, kind, position, external_id, name)
+          JOIN "Game" g ON g."igdbId" = t.game_id
+          ON CONFLICT ("gameId", "kind", "position") DO UPDATE
+          SET "externalId" = EXCLUDED."externalId", "name" = EXCLUDED."name"
+          WHERE (gm."externalId", gm."name") IS DISTINCT FROM (EXCLUDED."externalId", EXCLUDED."name")`,
+        ];
+      },
+      GAMES_PER_LINK_STATEMENT,
+    );
+  }
+
   // Idioma fora do seed fica de fora: a ficha só mostra idiomas conhecidos.
   private syncGameLanguages(catalog: CatalogGame[]) {
     return chunked(
@@ -594,6 +640,26 @@ export class IngestionRepository {
       ) AS t(kind, igdb_id, name, detail)`,
     );
   }
+}
+
+function mediaRows({ screenshots, artwork, videos }: GameMedia) {
+  return [
+    ...screenshots.map((externalId, position) => ({
+      kind: MediaKind.SCREENSHOT,
+      position,
+      externalId,
+      name: null,
+    })),
+    ...(artwork === null
+      ? []
+      : [{ kind: MediaKind.ARTWORK, position: 0, externalId: artwork, name: null }]),
+    ...videos.map(({ youtubeId, name }, position) => ({
+      kind: MediaKind.VIDEO,
+      position,
+      externalId: youtubeId,
+      name,
+    })),
+  ];
 }
 
 type Statement = Prisma.PrismaPromise<number>;

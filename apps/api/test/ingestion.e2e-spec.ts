@@ -14,6 +14,7 @@ import {
   type CollectionsConfig,
   readCollectionsConfig,
 } from '../src/modules/ingestion/collections/collections.config';
+import { IGDB_MEDIA_FIELDS } from '../src/modules/ingestion/igdb/game-media';
 import { IgdbCatalogSource } from '../src/modules/ingestion/igdb/igdb-catalog.source';
 import { igdbGameSchema } from '../src/modules/ingestion/igdb/igdb-game.schema';
 import { mapIgdbGame } from '../src/modules/ingestion/igdb/igdb.mapper';
@@ -80,6 +81,8 @@ const STEAM_ITEMS_ROUTE = '/steam/IStoreBrowseService/GetItems/v1/';
 
 const idsIn = (body: string, field: string) =>
   (new RegExp(`${field} = \\(([\\d,]+)\\)`).exec(body)?.[1] ?? '').split(',').map(Number);
+const isMediaQuery = ({ endpoint, body }: ReceivedRequest) =>
+  endpoint === 'games' && body.startsWith(`fields ${IGDB_MEDIA_FIELDS};`);
 
 class FakeCatalog {
   games: RawGame[] = structuredClone(fixtureGames);
@@ -93,6 +96,8 @@ class FakeCatalog {
   steamAppIds = new Map<number, number[]>();
   steamTags = new Map<number, SteamTag[]>();
   steamDown = false;
+  media = new Map<number, Record<string, unknown>>();
+  mediaDown = false;
 
   reply(request: ReceivedRequest) {
     const { endpoint, body } = request;
@@ -123,6 +128,11 @@ class FakeCatalog {
       const after = Number(/id > (\d+)/.exec(body)![1]);
       const limit = Number(/limit (\d+)/.exec(body)![1]);
       return this.games.filter((g) => g.id > after).slice(0, limit);
+    }
+    if (isMediaQuery(request)) {
+      return idsIn(body, 'id').flatMap((id) =>
+        this.media.has(id) ? [{ id, ...this.media.get(id) }] : [],
+      );
     }
     if (endpoint === 'games' && body.startsWith('fields id,genres;')) {
       return this.games
@@ -169,7 +179,8 @@ describe('Ingestão', () => {
     const urls = await server.start();
     server.respond = (request) =>
       (catalog.wikidataDown && request.endpoint.startsWith('sparql')) ||
-      (catalog.steamDown && request.endpoint.startsWith(STEAM_ITEMS_ROUTE))
+      (catalog.steamDown && request.endpoint.startsWith(STEAM_ITEMS_ROUTE)) ||
+      (catalog.mediaDown && isMediaQuery(request))
         ? { status: 503 }
         : { status: 200, body: catalog.reply(request) };
     const igdb = new IgdbClient({
@@ -327,6 +338,86 @@ describe('Ingestão', () => {
       expect(await linksOf(withStores!.id)).toEqual([
         { store: 'STEAM', url: 'https://store.steampowered.com/app/500' },
       ]);
+    });
+  });
+
+  describe('mídia da ficha', () => {
+    const [withMedia, withoutMedia] = accepted;
+    const mediaOf = async (igdbId: number) =>
+      (
+        await prisma.gameMedia.findMany({
+          where: { game: { igdbId } },
+          select: { kind: true, position: true, externalId: true, name: true },
+          orderBy: [{ kind: 'asc' }, { position: 'asc' }],
+        })
+      ).map(({ kind, position, externalId, name }) => ({ kind, position, externalId, name }));
+    const versions = () => prisma.$queryRaw<{ xmin: string }[]>`
+      SELECT xmin::text FROM "GameMedia" ORDER BY "gameId", "kind", "position"`;
+
+    beforeEach(() => {
+      catalog.media.set(withMedia!.id, {
+        screenshots: Array.from({ length: 10 }, (_, i) => ({ id: 100 - i, image_id: `sc${i}` })),
+        artworks: [
+          { id: 1, image_id: 'logo', artwork_type: 7 },
+          { id: 2, image_id: 'arte', artwork_type: 1 },
+        ],
+        videos: [
+          { id: 1, video_id: 'aaaaaaaaaaa', name: 'Gameplay' },
+          { id: 2, video_id: 'bbbbbbbbbbb', name: 'Launch Trailer' },
+          { id: 3, video_id: 'ccccccccccc', name: 'Trailer' },
+        ],
+      });
+    });
+
+    it('grava as capturas, a arte e os vídeos nos limites, e a segunda execução não regrava nada', async () => {
+      await ingest.execute(NOW);
+
+      const rows = await mediaOf(withMedia!.id);
+      expect(rows.filter((r) => r.kind === 'SCREENSHOT').map((r) => r.externalId)).toEqual([
+        'sc9',
+        'sc8',
+        'sc7',
+        'sc6',
+        'sc5',
+        'sc4',
+        'sc3',
+        'sc2',
+      ]);
+      expect(rows.filter((r) => r.kind !== 'SCREENSHOT')).toEqual([
+        { kind: 'ARTWORK', position: 0, externalId: 'arte', name: null },
+        { kind: 'VIDEO', position: 0, externalId: 'bbbbbbbbbbb', name: 'Launch Trailer' },
+        { kind: 'VIDEO', position: 1, externalId: 'ccccccccccc', name: 'Trailer' },
+      ]);
+      expect(await mediaOf(withoutMedia!.id)).toEqual([]);
+      const before = await versions();
+
+      await ingest.execute(NOW);
+
+      expect(await versions()).toEqual(before);
+    });
+
+    it('na execução seguinte, apaga a mídia que saiu da IGDB', async () => {
+      await ingest.execute(NOW);
+      catalog.media.set(withMedia!.id, { screenshots: [{ id: 1, image_id: 'sc-nova' }] });
+
+      await ingest.execute(NOW);
+
+      expect(await mediaOf(withMedia!.id)).toEqual([
+        { kind: 'SCREENSHOT', position: 0, externalId: 'sc-nova', name: null },
+      ]);
+    });
+
+    it('com a consulta de mídia falhando, segue e mantém a mídia gravada', async () => {
+      await ingest.execute(NOW);
+      const stored = await mediaOf(withMedia!.id);
+      catalog.media.clear();
+      catalog.mediaDown = true;
+
+      const result = await ingest.execute(NOW);
+
+      expect(result.status).toBe(IngestionStatus.SUCCEEDED);
+      expect(result.errorSummary).toContain('mídia mantida da execução anterior');
+      expect(await mediaOf(withMedia!.id)).toEqual(stored);
     });
   });
 

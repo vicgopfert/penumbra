@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { IgdbCompanyNode, IgdbScopeRecord } from '../model/igdb-records';
+import { IGDB_MEDIA_FIELDS, type IgdbMedia, igdbMediaSchema } from './game-media';
 import { IGDB_GAME_FIELDS } from './igdb-game.schema';
 import { IGDB_MAX_PAGE_SIZE, type IgdbClient, type IgdbRecord } from './igdb.client';
 
@@ -86,6 +87,17 @@ export class IgdbCatalogSource {
   // Busca de novo, pelo id, jogos que a passada pelo conjunto candidato não guardou.
   games(gameIds: Iterable<number>) {
     return this.byIds('games', IGDB_GAME_FIELDS, 'id', [...gameIds]);
+  }
+
+  // Consulta separada da dos candidatos, só dos jogos do catálogo: um campo de mídia malformado não
+  // conta o jogo como inválido. O registro que não passa no schema fica sem mídia.
+  async media(gameIds: Iterable<number>) {
+    const media = new Map<number, IgdbMedia>();
+    for (const record of await this.byIds('games', IGDB_MEDIA_FIELDS, 'id', [...gameIds])) {
+      const parsed = igdbMediaSchema.safeParse(record);
+      if (parsed.success) media.set(parsed.data.id, parsed.data);
+    }
+    return media;
   }
 
   async scope(gameIds: Iterable<number>) {
