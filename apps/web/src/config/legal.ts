@@ -8,6 +8,11 @@ export const legalConfig = {
   contactEmail: 'penumbraindie@gmail.com',
   privacyHistory: [
     {
+      date: '2026-11-30',
+      change:
+        'Capturas de tela e artes da IGDB nas fichas e os vídeos do YouTube, que só carregam no clique.',
+    },
+    {
       date: '2026-11-26',
       change:
         'Exclusão da conta no perfil, com o aviso por e-mail e a contagem das exclusões só pela data.',
