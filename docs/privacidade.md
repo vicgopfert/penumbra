@@ -26,6 +26,8 @@ Todas consultadas em 24/11/2026. As cópias baixadas não ficam no repositório;
 | Neon, janela de histórico | <https://neon.com/docs/introduction/history-window> | 6 horas no plano gratuito |
 | Resend, GDPR | <https://resend.com/security/gdpr> | DPA para toda conta; dados guardados nos EUA, inclusive conteúdo e logs, qualquer que seja a região de envio; 30 dias de retenção no plano gratuito; recusa expressamente as cláusulas-padrão da ANPD |
 | IGDB, documentação da API | <https://api-docs.igdb.com/> | A API é da Twitch (termos no `docs/m0-relatorio-igdb.md`); as capas vêm de `images.igdb.com` |
+| YouTube, incorporar vídeos (consultado em 30/11/2026, B-134) | <https://support.google.com/youtube/answer/171780> | O modo de privacidade reforçada (`youtube-nocookie.com`) impede que ver o vídeo influencie a experiência no YouTube e a publicidade fora do site; o player exige o cabeçalho `Referer` (erro 153 sem ele). A página não diz nada sobre cookies |
+| YouTube, funcionalidade mínima exigida (consultado em 30/11/2026, B-134) | <https://developers.google.com/youtube/terms/required-minimum-functionality> | O player incorporado precisa se identificar pelo `Referer`; o YouTube recomenda a política `strict-origin-when-cross-origin` |
 
 ## Controlador e canal
 
@@ -108,7 +110,8 @@ Registrados também como R-26 na seção 16 da proposta técnica, com a sugestã
 - **Registros técnicos da Vercel e do Render.** O IP de quem visita fica nos EUA por legítimo interesse, hipótese que o art. 33, IX não cobre, e sem cláusula da ANPD. Isso existe em qualquer site hospedado nesses provedores e não se desliga no plano gratuito. A política declara os prazos. O plano Pro da Vercel teria DPA, mas ainda sem as cláusulas da ANPD, então não resolve.
 - **IP no limite de envio das métricas de uso (B-100).** A rota `POST /api/events` vale também para quem não tem conta, então o limite não se apoia na execução de contrato, como os da autenticação, e sim no legítimo interesse. O IP passa só pela memória do processo, no Render (EUA), por até 1 minuto, também sem mecanismo claro de transferência (decisão do autor, 25/11/2026).
 - **Vercel Hobby sem DPA.** A LGPD não exige contrato escrito com o operador, como o GDPR exige (art. 28), mas não há instrumento nenhum com a Vercel.
-- **Capas de `images.igdb.com`.** O navegador de quem visita pede cada capa aos servidores da IGDB (Twitch, Amazon, EUA), que recebem o IP. Mitigação possível, fora deste item: servir as capas pelo próprio domínio (decisão do autor, 24/11/2026).
+- **Capas de `images.igdb.com`.** O navegador de quem visita pede cada capa aos servidores da IGDB (Twitch, Amazon, EUA), que recebem o IP. Mitigação possível, fora deste item: servir as capas pelo próprio domínio (decisão do autor, 24/11/2026). **Ampliado em 30/11/2026 (B-134):** vale também para as capturas e a arte da ficha.
+- **Player do YouTube (B-134).** Só carrega no clique, pelo `youtube-nocookie.com`, e então o Google (EUA) recebe o IP, o navegador, o vídeo e a origem do site (`strict-origin-when-cross-origin`, sem a página). O que o Google faz depois segue a política dele; a documentação do modo de privacidade reforçada não diz nada sobre cookies, então a política da Penumbra não afirma nada sobre eles.
 - **ECA Digital (Lei nº 15.211/2025).** A lei vale para serviços de "acesso provável" por crianças e adolescentes, critério que não depende do que o site declara, e um site de jogos pode ser enquadrado assim. Os termos exigem 18 anos para criar conta, só por declaração e sem campo novo (decisão do autor). O catálogo já exclui o tema "Erotic" da IGDB (`indie-criteria.json`). As normas da ANPD sobre verificação de idade estavam pendentes quando a lei entrou em vigor. Ponto para o orientador.
 
 ## Decisões do autor (24/11/2026)
@@ -166,6 +169,10 @@ Em 27/11/2026, o autor apagou por SQL, no Neon, 19 contas de teste `@example.com
 
 Uma conta criada sem senha, como a do login com Google (B-68), vai precisar de outra confirmação, como um link por e-mail. A nota está registrada no B-68.
 
+## Mídia da ficha (B-134)
+
+As capturas e a arte vêm de `images.igdb.com`, como as capas, e o banco guarda só os ids. Os vídeos são do YouTube, e nada dele carrega ao abrir a ficha: o pôster é uma captura da IGDB, e o iframe de `youtube-nocookie.com` só entra no lugar dele depois do clique, sem miniatura de `i.ytimg.com`. O iframe leva `referrerPolicy="strict-origin-when-cross-origin"`, porque o player recusa tocar sem o `Referer`; o Google recebe só a origem do site, sem a página. Nenhum campo novo de dado pessoal: a tabela `GameMedia` só tem dados do catálogo. A seção "O que o seu navegador busca em outros sites" (`#terceiros`) e a de cookies foram atualizadas, com uma nova data de vigência.
+
 ## Regra de revisão
 
 Todo item que gravar dado pessoal novo, ou usar um dado de outro jeito, atualiza no mesmo PR:
@@ -181,6 +188,7 @@ O teste falha sozinho quando um campo novo aparece no schema. Um dado fora do ba
 
 | Data | Mudança |
 | --- | --- |
+| 30/11/2026 | Mídia na ficha (B-134): capturas e artes de `images.igdb.com` e o player do YouTube, que só carrega no clique; seções de terceiros e de cookies atualizadas |
 | 26/11/2026 | Exclusão da conta no perfil (B-52): aviso por e-mail, contagem das exclusões só pela data e termos atualizados |
 | 25/11/2026 | Métricas de uso (B-100): eventos anônimos sem conta, ligados à conta só com consentimento, marca de visita no `sessionStorage` e limite de envio por IP, por legítimo interesse; inventário, bases legais, balanceamento, transferência e riscos atualizados |
 | 24/11/2026 | Primeira versão da política e dos termos (B-101) |

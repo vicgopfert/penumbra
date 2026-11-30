@@ -267,7 +267,10 @@ origem"). Sobre o que vem do núcleo:
   14 jogos em comum com o Equilibrado. **Alterado em 28/11/2026 (B-113):** a frase virou a
   linha do efeito do modo, só no "ver mais" do Fora do óbvio, com a contagem da página: "6 destes
   20 jogos entraram por serem pouco conhecidos: só pelo seu gosto, ficariam de fora." (decisão do
-  autor). Na visão geral, com 5 capas e sem selo, não há contagem.
+  autor). Na visão geral, com 5 capas e sem selo, não há contagem. **Conferido em produção em
+  28/11/2026:** na conta `b76-producao-2`, "11 destes 20 jogos entraram por serem pouco
+  conhecidos…", com 11 selos e 11 `lowKnown` na resposta da API, o mesmo número da conferência
+  do B-37 nessa conta; a 390 e a 1280 px, sem rolagem horizontal.
 - **Listas `empty` e `popular`:** sem o seletor de modo, porque o modo não as muda.
 
 ## Limitação identificada (03/11/2026)

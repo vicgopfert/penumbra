@@ -98,10 +98,15 @@ export default function PrivacyPage() {
         <p>
           A {siteConfig.name} usa um único cookie, o &quot;sid&quot;, que mantém você na conta. Ele
           é essencial, só existe depois que você entra, não pode ser lido pelos scripts da página e
-          só vale para este site. Não usamos cookies de análise, de publicidade nem de terceiros. No
-          armazenamento do navegador, guardamos só uma marca, sem dado pessoal, que indica que a
-          visita já começou, para as métricas de uso contarem cada visita uma vez. Ela some quando a
-          aba é fechada.
+          só vale para este site. Não usamos cookies de análise, de publicidade nem de terceiros. O
+          player do YouTube, que só carrega quando você clica para assistir a um vídeo, segue as
+          regras do Google, inclusive sobre cookies (veja{' '}
+          <a href="#terceiros" className="underline">
+            o que o seu navegador busca em outros sites
+          </a>
+          ). No armazenamento do navegador, guardamos só uma marca, sem dado pessoal, que indica que
+          a visita já começou, para as métricas de uso contarem cada visita uma vez. Ela some quando
+          a aba é fechada.
         </p>
       </LegalSection>
 
@@ -146,10 +151,21 @@ export default function PrivacyPage() {
 
       <LegalSection id="terceiros" title="O que o seu navegador busca em outros sites">
         <p>
-          As capas dos jogos vêm direto dos servidores da IGDB (images.igdb.com), serviço da Twitch,
-          nos Estados Unidos. Para mostrar uma capa, o seu navegador pede a imagem a esses
-          servidores, que recebem o seu IP e os dados de qualquer acesso, como o navegador usado. A{' '}
-          {siteConfig.name} não manda à IGDB nenhum dado da sua conta.
+          As capas, as capturas de tela e as artes dos jogos vêm direto dos servidores da IGDB
+          (images.igdb.com), serviço da Twitch, nos Estados Unidos. Para mostrar uma imagem, o seu
+          navegador pede a imagem a esses servidores, que recebem o seu IP e os dados de qualquer
+          acesso, como o navegador usado. A {siteConfig.name} não manda à IGDB nenhum dado da sua
+          conta.
+        </p>
+        <p>
+          Os vídeos das fichas são do YouTube, serviço do Google, nos Estados Unidos. Nada do
+          YouTube carrega quando você abre a ficha: o player só aparece depois que você clica para
+          assistir. A partir desse clique, o seu navegador fala direto com o YouTube pelo player
+          youtube-nocookie.com, que recebe o seu IP, o navegador usado, o vídeo escolhido e o
+          endereço do site, sem a página. Nesse modo, segundo o Google, ver o vídeo não muda o que o
+          YouTube mostra a você nem a publicidade que você vê fora deste site; o resto segue a
+          política de privacidade do Google. A {siteConfig.name} não manda ao Google nenhum dado da
+          sua conta.
         </p>
         <p>
           Os links para lojas e sites oficiais levam a sites que a {siteConfig.name} não controla,

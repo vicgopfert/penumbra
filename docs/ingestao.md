@@ -38,6 +38,8 @@ Steam responde ao Actions, numa amostra de 200 jogos do catálogo, sem gravar na
 5. Busca na IGDB o id da Steam dos jogos aceitos e, na loja da Steam, as etiquetas da
    comunidade. Os jogos sem etiqueta aceita da Steam recebem a reserva pelas palavras-chave e
    pelo resumo (seção "Etiquetas da comunidade Steam").
+   Busca na IGDB, pelo id, as capturas, as artes e os vídeos dos jogos aceitos (seção "Mídia da
+   ficha").
 6. Calcula o IDF sobre o catálogo aceito. Os vetores TF-IDF não são gravados: a API os
    refaz a partir do IDF de `Feature` (B-31; `docs/vetorizacao-tfidf.md`).
 7. Detecta os alertas de revisão, entre eles os das coleções (seção "Coleções").
@@ -62,6 +64,7 @@ avaliações e listas de usuários apontam para ele.
 | Busca com menos de 95% dos jogos da última execução bem-sucedida | `SUCCEEDED`, mas nenhum jogo é desativado; o motivo fica no resumo |
 | Loja da Steam fora do ar antes da primeira coleta bem-sucedida (nenhum jogo do catálogo com etiquetas da Steam gravadas) | `FAILED`, nada gravado |
 | Loja da Steam fora do ar depois da primeira coleta | `SUCCEEDED`, com as etiquetas da Steam já gravadas e a reserva da IGDB para os outros jogos; o motivo fica no resumo |
+| Consulta de mídia da IGDB falhando | `SUCCEEDED`, com a mídia já gravada mantida; o motivo fica no resumo |
 
 Rodar duas vezes seguidas não duplica nada: a chave é sempre o id da IGDB. Cada execução
 reavalia tudo, mas só regrava a linha que mudou (`ON CONFLICT ... DO UPDATE ... WHERE ...
@@ -84,7 +87,8 @@ com o tempo-limite de 5 minutos mantido.
 ## Restrições de execução
 
 - **Nunca rodar a ingestão dentro do processo da API.** O pico de memória medido fica entre
-  540 e 615 MB, acima dos 512 MB do Render. A ingestão roda pela linha de comando ou no
+  540 e 615 MB, acima dos 512 MB do Render; com a mídia (B-134), por outro método, cerca de
+  170 MB a mais (seção "Mídia da ficha"). A ingestão roda pela linha de comando ou no
   GitHub Actions.
 - **A transação cobre só a gravação.** A busca e o cálculo terminam antes de ela abrir. A
   gravação do catálogo inteiro levou de 8 a 16 s no banco local, e o limite é de 5 min.
@@ -622,3 +626,71 @@ Na ingestão de produção depois do merge (workflow "Ingestão", execução 452
 
 No navegador em produção (https://penumbraindie.com.br, 390 e 1280 px, em 24/11/2026), 18 de 18
 conferências passaram, as mesmas da conferência local.
+
+## Mídia da ficha (B-134)
+
+A ficha mostra até 8 capturas, 1 arte e 2 vídeos de cada jogo, da IGDB. O banco guarda só os ids
+(`GameMedia`: jogo, tipo, posição, id externo e, nos vídeos, o nome); as imagens vêm da CDN da
+IGDB e os vídeos do YouTube, montados na web.
+
+**Consulta separada.** A mídia não entra na consulta de candidatos: vem de uma consulta pelo id, só
+dos jogos aceitos, de 500 em 500 (cerca de 48 requisições, 50 s na carga local). Desvio do "sem
+requisições novas" do backlog, aprovado no plano: cerca de 82% dos candidatos são rejeitados, e
+um campo de mídia malformado contaria o jogo como inválido, perto do teto de `maxInvalidRatio`.
+O schema da mídia é tolerante: o item sem id é descartado, e o registro inválido fica sem mídia.
+Se a consulta falhar, a execução segue, a mídia gravada fica como estava e o motivo vai para o
+resumo, como a Steam e o Wikidata.
+
+**Limites e ordem** (`config/ingestion.json`, `media`): capturas pela ordem do id na IGDB, que não
+muda entre execuções; vídeos só com id no formato do YouTube, os de nome com "trailer" primeiro;
+a arte é a primeira, pelo id, do tipo preferido, e só de cena: key art sem logo (2), artwork
+(1), key art com logo (3), arte conceitual (4) e arte histórica (15). Logos, ícones, capas e
+infográficos ficam de fora: 5.010 das artes do catálogo eram logos coloridos, ruins como fundo.
+
+### Sonda de cobertura (28/11/2026)
+
+Critérios fixados pelo autor antes de medir, às 15:48 UTC. O catálogo foi lido de um branch do
+Neon criado a partir do `production` por volta das 15:45 UTC (`b134-sonda`, apagado depois), numa
+transação só de leitura; a leitura foi pelo driver HTTP do Neon, porque a porta 5432 estava
+bloqueada na máquina da sonda. Script: `pnpm media:measure` (`src/measure-media.ts`).
+
+| Grupo | Jogos | 1+ captura | 3+ capturas | 1+ arte | 1+ vídeo |
+| --- | --- | --- | --- | --- | --- |
+| Catálogo | 23.838 | 99,3% | 96,5% | 89,7% | 68,7% |
+| Q1 (menor popularidade) | 5.960 | 98,3% | 93,8% | 81,2% | 43,5% |
+| Q2 | 5.959 | 99,1% | 95,8% | 88,2% | 61,7% |
+| Q3 | 5.960 | 99,7% | 97,6% | 92,4% | 75,6% |
+| Q4 | 5.959 | 100,0% | 98,9% | 97,3% | 94,1% |
+| Lançados | 17.829 | 99,7% | 97,3% | 88,0% | 72,2% |
+| "Em breve" | 6.009 | 98,0% | 94,3% | 94,9% | 58,5% |
+
+**Regras:**
+- galeria como bloco: 1+ captura em pelo menos 60% do catálogo e 40% do Q1, **cumprida**;
+- arte como fundo: 1+ arte em pelo menos 30% do catálogo, **cumprida** (87,3% só com a arte de
+  cena);
+- trailer: 1+ vídeo em pelo menos 15% do catálogo, **cumprida**.
+
+**Só registrado:** mediana de 6 capturas por jogo (p90 de 12); nenhum id de vídeo fora do formato
+do YouTube; 64,3% dos jogos com um vídeo de nome "trailer"; pôr os campos de mídia na consulta de
+candidatos deixaria o JSON 20% maior.
+
+**Conferência à mão:** 20 jogos, semente 134, 5 por quartil, sorteados entre os que têm mídia;
+preparada com apoio de IA e aprovada pelo autor em 29/11/2026, comparando com as páginas da
+Steam e da IGDB. Nenhum jogo com imagem ou vídeo de outro jogo (a regra reprovava com mais de 1):
+**fonte aprovada**. Os 23 vídeos da amostra estavam disponíveis pelo oEmbed do YouTube.
+
+### Ingestão local (30/11/2026)
+
+Uma ingestão completa no banco local, com o código do B-134, gravou 23.949 jogos no catálogo. A
+consulta de mídia levou 50 s e a gravação, 29 s.
+
+- **Cobertura** (consultas da seção "Mídia da ficha" do log do workflow): capturas em 99,7% dos
+  lançados e 98,0% dos "Em breve"; arte de cena em 85,8% e 91,8%; vídeo em 72,2% e 58,2%.
+- **`GameMedia`:** 189.864 linhas (145.386 capturas, 20.911 artes, 23.567 vídeos), 22 MB, nenhuma
+  linha morta; o banco local foi a 175 MB. A segunda execução sem mudança não regrava nenhuma
+  linha (e2e da ingestão, pelo `xmin`).
+- **Pico de memória**, pelo pico do conjunto de trabalho do processo no Windows, uma execução de
+  cada: 1.069 MB com a mídia e 899 MB com o código da `main`, logo depois e pelo mesmo método,
+  cerca de 170 MB a mais. Esse método não se compara às medições antigas desta página (540 a
+  615 MB). A ingestão roda no GitHub Actions, longe do limite de memória do Render.
+

@@ -10,7 +10,19 @@ describe('PrivacyPage', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: 'Política de privacidade' }),
     ).toBeInTheDocument();
-    expect(screen.getByText('Em vigor desde 26 de novembro de 2026.')).toBeInTheDocument();
+    expect(screen.getByText('Em vigor desde 30 de novembro de 2026.')).toBeInTheDocument();
+  });
+
+  it('diz que as imagens vêm da IGDB e que o YouTube só carrega no clique', () => {
+    render(<PrivacyPage />);
+
+    const thirdParties = screen.getByRole('region', {
+      name: 'O que o seu navegador busca em outros sites',
+    });
+    expect(thirdParties).toHaveTextContent('as capturas de tela e as artes dos jogos');
+    expect(thirdParties).toHaveTextContent(
+      'o player só aparece depois que você clica para assistir',
+    );
   });
 
   it('identifica o controlador e dá o contato', () => {

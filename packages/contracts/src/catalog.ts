@@ -181,11 +181,29 @@ export const GameStoreSchema = z.object({
 
 export type GameStore = z.infer<typeof GameStoreSchema>;
 
+// Ids de imagem da CDN da IGDB e de vídeo do YouTube (B-134): a web monta os endereços. As
+// capturas e os vídeos vêm na ordem da ingestão, os trailers primeiro.
+export const ImageIdSchema = z.string().regex(/^[A-Za-z0-9]+$/);
+
+export const GameVideoSchema = z.object({
+  youtubeId: z.string().regex(/^[A-Za-z0-9_-]{11}$/),
+  name: z.string().nullable(),
+});
+
+export const GameMediaSchema = z.object({
+  screenshots: z.array(ImageIdSchema),
+  artwork: ImageIdSchema.nullable(),
+  videos: z.array(GameVideoSchema),
+});
+
+export type GameVideo = z.infer<typeof GameVideoSchema>;
+export type GameMedia = z.infer<typeof GameMediaSchema>;
+
 // As etiquetas vêm da comunidade Steam, da mais votada para a menos, ou, sem nenhuma aceita lá,
 // da reserva pelas palavras-chave e pelo resumo da IGDB, em ordem alfabética (B-78). O id da Steam
 // leva à página do jogo na loja, na atribuição. As coleções vêm na ordem do arquivo de curadoria;
 // sem o campo, valem vazias: a Vercel publica a web antes de o Render publicar a API (B-58). As
-// plataformas e as lojas também (B-84).
+// plataformas e as lojas também (B-84), e a mídia (B-134).
 export const GameDetailSchema = GameSummarySchema.extend({
   summary: z.string(),
   themes: z.array(FeatureLabelSchema),
@@ -200,6 +218,7 @@ export const GameDetailSchema = GameSummarySchema.extend({
   collections: z.array(GameCollectionSchema).default([]),
   platforms: z.array(GamePlatformSchema).default([]),
   stores: z.array(GameStoreSchema).default([]),
+  media: GameMediaSchema.default({ screenshots: [], artwork: null, videos: [] }),
 });
 
 export type GameDetail = z.infer<typeof GameDetailSchema>;

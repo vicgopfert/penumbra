@@ -45,6 +45,12 @@ enum Store {
   STEAM
 }
 
+enum MediaKind {
+  SCREENSHOT
+  ARTWORK
+  VIDEO
+}
+
 enum IngestionStatus {
   RUNNING
   SUCCEEDED
@@ -279,7 +285,8 @@ model Game {
   languages           GameLanguage[]
   platforms           GamePlatform[]
   storeLinks          GameStoreLink[]
-  collections         CollectionGame[]
+  media               GameMedia[]
+  collections        CollectionGame[]
   ratings             Rating[]
   listEntries         ListEntry[]
   productEvents       ProductEvent[]
@@ -340,6 +347,19 @@ model GameStoreLink {
   game   Game   @relation(fields: [gameId], references: [id], onDelete: Cascade)
 
   @@id([gameId, store])
+}
+
+// Capturas, arte e vídeos da ficha (B-134): só os ids da IGDB e do YouTube, nunca o arquivo. O nome
+// existe só nos vídeos.
+model GameMedia {
+  gameId     String    @db.Uuid
+  kind       MediaKind
+  position   Int       @db.SmallInt
+  externalId String
+  name       String?
+  game       Game      @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@id([gameId, kind, position])
 }
 
 model GameLanguage {

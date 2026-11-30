@@ -42,6 +42,7 @@ export const sampleGameDetail = (overrides: Partial<GameDetail> = {}): GameDetai
     { slug: 'switch', name: 'Switch' },
   ],
   stores: [{ store: 'STEAM', name: 'Steam', url: 'https://store.steampowered.com/app/504230' }],
+  media: { screenshots: [], artwork: null, videos: [] },
   ...overrides,
 });
 

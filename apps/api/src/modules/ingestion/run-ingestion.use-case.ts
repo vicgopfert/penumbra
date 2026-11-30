@@ -4,6 +4,7 @@ import { canDeactivateMissing, missingCause } from './review-flags/candidate-set
 import { collectionFlags, collectionWrites } from './collections/collections';
 import type { CollectionsConfig } from './collections/collections.config';
 import type { IgdbCatalogSource } from './igdb/igdb-catalog.source';
+import { type GameMedia, mapMedia, NO_MEDIA } from './igdb/game-media';
 import { igdbGameSchema } from './igdb/igdb-game.schema';
 import { mapIgdbGame } from './igdb/igdb.mapper';
 import { storeLinks } from './igdb/store-links';
@@ -66,6 +67,12 @@ interface WikidataLookup {
 
 interface TagLookup {
   tagsOf: (game: MappedGame) => AssignedTags;
+  unavailableReason?: string;
+}
+
+interface MediaLookup {
+  // null: a consulta falhou e a mídia gravada fica como está.
+  mediaOf: (igdbId: number) => GameMedia | null;
   unavailableReason?: string;
 }
 
@@ -155,6 +162,8 @@ export class RunIngestionUseCase {
         `IGDB, ${bySource(null)} sem nenhuma`,
     );
 
+    const media = await this.gameMedia(tagged.map(({ game }) => game.igdbId));
+
     const missing = [...stored.values()].filter((g) => g.inCatalog && !fetchedIds.has(g.igdbId));
     const deactivation = await this.planDeactivation(
       missing,
@@ -177,6 +186,7 @@ export class RunIngestionUseCase {
         steamAppId: assigned.steamAppId,
         tagSource: assigned.source,
         storeLinks: storeLinks(game.websites, assigned.steamAppId),
+        media: media.mediaOf(game.igdbId),
       };
     });
     const outOfCatalog: OutOfCatalogGame[] = [
@@ -229,7 +239,12 @@ export class RunIngestionUseCase {
       popularityMax: scale?.maxCount ?? null,
       popularityMedian: scale?.medianCount ?? null,
       errorSummary:
-        [deactivation.skippedReason, countries.unavailableReason, tags.unavailableReason]
+        [
+          deactivation.skippedReason,
+          countries.unavailableReason,
+          tags.unavailableReason,
+          media.unavailableReason,
+        ]
           .filter(Boolean)
           .join('; ') || null,
     };
@@ -251,6 +266,32 @@ export class RunIngestionUseCase {
           return code === undefined ? undefined : { developer: new Set([code]), origin: new Set() };
         },
         unavailableReason: `${reason}; países do Wikidata mantidos da execução anterior`,
+      };
+    }
+  }
+
+  // Capturas, arte e vídeos da ficha. Jogo que a IGDB não devolve fica sem mídia. Se a consulta
+  // falhar, a ingestão segue e mantém a mídia gravada, com o motivo no resumo.
+  private async gameMedia(igdbIds: number[]): Promise<MediaLookup> {
+    try {
+      const start = Date.now();
+      const records = await this.source.media(igdbIds);
+      this.logger.log(
+        `Mídia: ${records.size} jogos em ${Math.round((Date.now() - start) / 1000)} s`,
+      );
+      const config = this.settings.ingestion.media;
+      return {
+        mediaOf: (igdbId) => {
+          const record = records.get(igdbId);
+          return record ? mapMedia(record, config) : NO_MEDIA;
+        },
+      };
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      this.logger.warn(`Mídia da IGDB indisponível: ${reason}`);
+      return {
+        mediaOf: () => null,
+        unavailableReason: `${reason}; mídia mantida da execução anterior`,
       };
     }
   }

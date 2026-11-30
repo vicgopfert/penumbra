@@ -8,6 +8,7 @@ import { GameLibraryControls } from '@/features/library/game-library-controls';
 import { ExitLink } from './exit-link';
 import { externalLink } from './external-link';
 import { GameCover } from './game-cover';
+import { ArtworkBand, GameGallery, GameVideos } from './game-media';
 import {
   companyNames,
   countrySource,
@@ -25,112 +26,118 @@ const catalogFilteredBy = (param: string, value: string) =>
 
 export function GameDetails({ game }: { game: GameDetail }) {
   return (
-    <article className="flex flex-col gap-8 md:flex-row md:items-start">
-      <GameCover name={game.name} coverImageId={game.coverImageId} size="big" preload />
-      <div className="min-w-0 flex-1 space-y-6">
-        <header className="space-y-2">
-          <h1 className="text-2xl font-semibold">{game.name}</h1>
-          <UpcomingBadge releaseStatus={game.releaseStatus} />
-          <p className="text-sm text-muted-foreground">{releaseLabel(game)}</p>
-        </header>
+    <>
+      {game.media.artwork && <ArtworkBand artwork={game.media.artwork} />}
+      <article className="flex flex-col gap-8 md:flex-row md:items-start">
+        <GameCover name={game.name} coverImageId={game.coverImageId} size="big" preload />
+        <div className="min-w-0 flex-1 space-y-6">
+          <header className="space-y-2">
+            <h1 className="text-2xl font-semibold">{game.name}</h1>
+            <UpcomingBadge releaseStatus={game.releaseStatus} />
+            <p className="text-sm text-muted-foreground">{releaseLabel(game)}</p>
+          </header>
 
-        {game.officialUrl ? (
-          <Button asChild>
-            <ExitLink href={game.officialUrl} event={{ game: game.slug, exit: 'OFFICIAL_SITE' }}>
-              Página oficial
-            </ExitLink>
-          </Button>
-        ) : (
-          <p className="text-sm text-muted-foreground">Link oficial não informado</p>
-        )}
+          {game.officialUrl ? (
+            <Button asChild>
+              <ExitLink href={game.officialUrl} event={{ game: game.slug, exit: 'OFFICIAL_SITE' }}>
+                Página oficial
+              </ExitLink>
+            </Button>
+          ) : (
+            <p className="text-sm text-muted-foreground">Link oficial não informado</p>
+          )}
 
-        <WhereToPlay slug={game.slug} platforms={game.platforms} stores={game.stores} />
+          <WhereToPlay slug={game.slug} platforms={game.platforms} stores={game.stores} />
 
-        <GameLibraryControls slug={game.slug} />
+          <GameLibraryControls slug={game.slug} />
 
-        <section aria-labelledby="game-summary" className="space-y-2">
-          <h2 id="game-summary" className="font-medium">
-            Resumo
-          </h2>
-          <p className="whitespace-pre-line">{game.summary}</p>
-        </section>
+          <section aria-labelledby="game-summary" className="space-y-2">
+            <h2 id="game-summary" className="font-medium">
+              Resumo
+            </h2>
+            <p className="whitespace-pre-line">{game.summary}</p>
+          </section>
 
-        <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-[auto_1fr]">
-          <Fact term="Gêneros">
-            <FeatureLinks param="genre" features={game.genres} />
-          </Fact>
-          <Fact term="Temas">
-            <FeatureLinks param="theme" features={game.themes} />
-          </Fact>
-          <Fact term="Etiquetas">
-            <FeatureLinks param="tag" features={game.tags} />
-            <TagSource game={game} />
-          </Fact>
-          {game.collections.length > 0 && (
-            <Fact term="Coleções">
-              <ul className="flex flex-wrap gap-x-3 gap-y-1">
-                {game.collections.map(({ slug, name }) => (
-                  <li key={slug}>
-                    <Link href={collectionHref(slug)} className="underline">
-                      {name}
-                    </Link>
-                  </li>
+          <GameVideos media={game.media} />
+          <GameGallery name={game.name} screenshots={game.media.screenshots} />
+
+          <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-[auto_1fr]">
+            <Fact term="Gêneros">
+              <FeatureLinks param="genre" features={game.genres} />
+            </Fact>
+            <Fact term="Temas">
+              <FeatureLinks param="theme" features={game.themes} />
+            </Fact>
+            <Fact term="Etiquetas">
+              <FeatureLinks param="tag" features={game.tags} />
+              <TagSource game={game} />
+            </Fact>
+            {game.collections.length > 0 && (
+              <Fact term="Coleções">
+                <ul className="flex flex-wrap gap-x-3 gap-y-1">
+                  {game.collections.map(({ slug, name }) => (
+                    <li key={slug}>
+                      <Link href={collectionHref(slug)} className="underline">
+                        {name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </Fact>
+            )}
+            <Fact term="Desenvolvimento">{companyNames(game.developers)}</Fact>
+            <Fact term="Publicação">{companyNames(game.publishers)}</Fact>
+            <Fact term="País do estúdio">
+              {game.studioCountry ? (
+                <>
+                  <Link
+                    href={catalogFilteredBy('country', game.studioCountry.code)}
+                    className="underline"
+                  >
+                    {game.studioCountry.name}
+                  </Link>{' '}
+                  <span className="text-sm text-muted-foreground">
+                    ({countrySource(game.studioCountry)})
+                  </span>
+                </>
+              ) : (
+                NOT_INFORMED
+              )}
+            </Fact>
+            <Fact term="Português">
+              {portugueseSupport(game.languages).map((line) => (
+                <p key={line}>{line}</p>
+              ))}
+            </Fact>
+          </dl>
+
+          {game.languages.length > 0 && (
+            <details>
+              <summary className="cursor-pointer text-sm font-medium">
+                Todos os idiomas ({game.languages.length})
+              </summary>
+              <ul className="mt-2 space-y-1 text-sm">
+                {game.languages.map((language) => (
+                  <li key={language.locale}>{languageSupport(language)}</li>
                 ))}
               </ul>
-            </Fact>
+            </details>
           )}
-          <Fact term="Desenvolvimento">{companyNames(game.developers)}</Fact>
-          <Fact term="Publicação">{companyNames(game.publishers)}</Fact>
-          <Fact term="País do estúdio">
-            {game.studioCountry ? (
-              <>
-                <Link
-                  href={catalogFilteredBy('country', game.studioCountry.code)}
-                  className="underline"
-                >
-                  {game.studioCountry.name}
-                </Link>{' '}
-                <span className="text-sm text-muted-foreground">
-                  ({countrySource(game.studioCountry)})
-                </span>
-              </>
-            ) : (
-              NOT_INFORMED
-            )}
-          </Fact>
-          <Fact term="Português">
-            {portugueseSupport(game.languages).map((line) => (
-              <p key={line}>{line}</p>
-            ))}
-          </Fact>
-        </dl>
 
-        {game.languages.length > 0 && (
-          <details>
-            <summary className="cursor-pointer text-sm font-medium">
-              Todos os idiomas ({game.languages.length})
-            </summary>
-            <ul className="mt-2 space-y-1 text-sm">
-              {game.languages.map((language) => (
-                <li key={language.locale}>{languageSupport(language)}</li>
-              ))}
-            </ul>
-          </details>
-        )}
-
-        <p className="text-sm text-muted-foreground">
-          Dados do{' '}
-          <a
-            href={`https://www.igdb.com/games/${game.slug}`}
-            {...externalLink}
-            className="underline"
-          >
-            IGDB
-          </a>
-          .
-        </p>
-      </div>
-    </article>
+          <p className="text-sm text-muted-foreground">
+            Dados do{' '}
+            <a
+              href={`https://www.igdb.com/games/${game.slug}`}
+              {...externalLink}
+              className="underline"
+            >
+              IGDB
+            </a>
+            .
+          </p>
+        </div>
+      </article>
+    </>
   );
 }
 
