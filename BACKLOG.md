@@ -406,7 +406,7 @@ Entrega: a interface inteira na identidade Penumbra antes do teste de usabilidad
 
 **Ponto de controle em 15/01/2027.** Se o B-138 não estiver pronto, cortar nesta ordem, só até recuperar o atraso: o B-142 fica só com a base da Etapa 0; o B-139 vai para depois do Portão (as coleções não estão nas tarefas do B-44); o B-141 fica só com o formulário novo, sem o painel de arte. Nunca cortar: a Fase 3, o B-44, o B-135, o B-136, o B-137, o B-138 e o B-140.
 
-- [ ] **B-135** (G, E15) Etapa 0: fundação da identidade. Acrescentado em 30/11/2026, P0 com aprovação explícita do autor. Tokens, fontes, tema escuro, marca, componentes base, cabeçalho, rodapé e estados; cada página mantém a composição atual até a etapa dela. Sem dependências
+- [x] **B-135** (G, E15) Etapa 0: fundação da identidade. **Concluído em 01/12/2026:** PR #119, conferido em produção e aprovado pelo autor. Acrescentado em 30/11/2026, P0 com aprovação explícita do autor. Tokens, fontes, tema escuro, marca, componentes base, cabeçalho, rodapé e estados; cada página mantém a composição atual até a etapa dela. Sem dependências
   - [x] Fontes pelo `next/font/local` (desvio aprovado: no lugar do `next/font/google`), com a Fraunces instanciada (`SOFT 100`, `WONK 0`) e a Hanken Grotesk no recorte latino, licenças OFL ao lado
   - [x] Tokens em `globals.css` (cor, raio, curva, animações), as variáveis do shadcn apontando para eles, `color-scheme: dark`, foco por teclado único, grão no fundo e o bloco de `prefers-reduced-motion`
   - [x] Página na largura da tela (`shell`, decisão do autor: no lugar do contêiner de 1280 px), texto corrido limitado por `measure`; títulos de página e de seção em Fraunces (`title-1`, `title-2`)
@@ -415,8 +415,10 @@ Entrega: a interface inteira na identidade Penumbra antes do teste de usabilidad
   - [x] Cabeçalho fixo com a seção atual (`aria-current`) e menu do celular (Dialog do Radix); rodapé com as seções, os links legais e a atribuição à IGDB
   - [x] Testes: os existentes passando; novos para a seção atual, o menu do celular e os selos
   - [x] `docs/identidade-visual.md`
-  - [ ] Conferência no navegador a 390, 768 e 1280 px, com e sem sessão, foco por teclado, "reduzir movimento" e capturas de antes e depois
-  - [ ] CI verde, implantado e conferido em produção; aprovado pelo autor
+  - [x] Conferência no navegador a 375, 768 e 1280 px, com e sem sessão (prévia da Vercel sem sessão; perfil e recomendações com sessão em produção), foco por teclado em âmbar, menu do celular abrindo e fechando com Esc, sem rolagem lateral, bloco de "reduzir movimento" servido com as transições de página, capturas de antes e depois
+  - [x] Ajuste da conferência: a arte de destaque da ficha ganhou altura máxima e os vídeos largura máxima, porque cresciam com a página em largura cheia (teto provisório até o B-142)
+  - [x] CI verde, implantado e conferido em produção
+  - [x] Aprovado pelo autor em 01/12/2026
 - [ ] **B-136** (M, E15) Cards de jogos, fileira e grade (variantes Capa, Linha e Destaque). Acrescentado em 30/11/2026, P0. Depende do B-135
 - [ ] **B-137** (M, E15) Página inicial. Acrescentado em 30/11/2026, P0. Depende do B-136. Mantém os critérios abertos do B-104 (medidos no B-44)
 - [ ] **B-138** (G, E15) Catálogo: filtros no painel do celular, filtros ativos em chips, grade de capas. Acrescentado em 30/11/2026, P0. Depende do B-136
