@@ -1,5 +1,6 @@
 'use client';
 
+import { RotateCw } from 'lucide-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -69,6 +70,7 @@ function SaveChoices() {
           </Link>
         ) : (
           <Button size="sm" variant="outline" onClick={() => stored && save.mutate(stored)}>
+            <RotateCw aria-hidden />
             Tentar de novo
           </Button>
         )}

@@ -3,6 +3,7 @@
 import type { Library, LibraryGame, ListType, Preferences } from '@indie/contracts';
 import Link from 'next/link';
 import { type ReactNode, type RefObject, useId, useRef } from 'react';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { GameCard } from '@/features/games/game-card';
 import type { LibraryAction } from '@/features/library/api';
@@ -227,11 +228,7 @@ function ProfileGameCard({
 }) {
   return (
     <GameCard game={game} linked={game.inCatalog} headingLevel="h3" titleId={titleId}>
-      {!game.inCatalog && (
-        <span className="inline-block rounded-md border px-2 py-0.5 text-xs font-medium">
-          Fora do catálogo
-        </span>
-      )}
+      {!game.inCatalog && <Badge>Fora do catálogo</Badge>}
       {children}
       {error && (
         <p role="alert" className="text-sm text-destructive">
@@ -257,7 +254,7 @@ function Section({
     <section aria-labelledby={`${id}-titulo`} className="space-y-3">
       {/* Focável pelo código: quando o jogo removido some, o foco vem para cá, e não para o fim da
           página. */}
-      <h2 id={`${id}-titulo`} ref={headingRef} tabIndex={-1} className="text-xl font-semibold">
+      <h2 id={`${id}-titulo`} ref={headingRef} tabIndex={-1} className="title-2">
         {title}
       </h2>
       {children}

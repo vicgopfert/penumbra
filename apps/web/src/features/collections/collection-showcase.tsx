@@ -37,7 +37,7 @@ export function CollectionShowcase({
             </Title>
             <p className="text-sm">{collection.description}</p>
             <p className="text-sm text-muted-foreground">{gameCountLabel(collection.gameCount)}</p>
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid max-w-md grid-cols-4 gap-2">
               {collection.coverImageIds.map((coverImageId, i) => (
                 <GameCover
                   key={i}

@@ -24,8 +24,8 @@ function ConfirmationReminder({ email }: { email: string }) {
   useClearAccountWhenUnauthorized(resend.error);
 
   return (
-    <section aria-label="Confirmação do e-mail" className="border-b bg-muted">
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2 text-sm">
+    <section aria-label="Confirmação do e-mail" className="border-b border-umbra-800 bg-lume-tint">
+      <div className="shell flex flex-wrap items-center gap-x-4 gap-y-2 py-2.5 text-sm">
         <p>
           Confirme o seu e-mail, <strong className="break-all">{email}</strong>, pelo link de
           confirmação.

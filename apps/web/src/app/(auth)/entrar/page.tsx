@@ -20,7 +20,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
     <Card>
       <CardHeader>
         <CardTitle>
-          <h1>Entrar</h1>
+          <h1 className="title-2">Entrar</h1>
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">

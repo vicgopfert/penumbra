@@ -26,7 +26,7 @@ export function UsageMetricsSection({ user }: { user: User }) {
 
   return (
     <section aria-labelledby={`${id}-titulo`} className="space-y-3">
-      <h2 id={`${id}-titulo`} className="text-xl font-semibold">
+      <h2 id={`${id}-titulo`} className="title-2">
         Métricas de uso
       </h2>
       <div className="flex items-start gap-3">

@@ -1,5 +1,6 @@
 'use client';
 
+import { RotateCw } from 'lucide-react';
 import {
   type DiscoveryMode,
   type PreferenceOptions,
@@ -185,12 +186,7 @@ function TryResult({
 
   return (
     <section aria-labelledby="try-result" className="space-y-6">
-      <h2
-        ref={heading}
-        id="try-result"
-        tabIndex={-1}
-        className="text-xl font-semibold outline-none"
-      >
+      <h2 ref={heading} id="try-result" tabIndex={-1} className="title-2 outline-none">
         Para você
       </h2>
       <p className="text-sm text-muted-foreground">
@@ -207,6 +203,7 @@ function TryResult({
               : errorMessage(preview.error)}
           </p>
           <Button size="sm" variant="outline" onClick={() => void preview.refetch()}>
+            <RotateCw aria-hidden />
             Tentar de novo
           </Button>
         </div>

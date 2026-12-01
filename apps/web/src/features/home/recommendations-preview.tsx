@@ -29,7 +29,7 @@ export function RecommendationsPreview() {
 
   return (
     <section aria-labelledby="home-recommendations" className="space-y-4">
-      <h2 id="home-recommendations" className="text-xl font-semibold">
+      <h2 id="home-recommendations" className="title-2">
         Para você
       </h2>
       {session.isPending ? (

@@ -1,5 +1,6 @@
 'use client';
 
+import { RotateCw } from 'lucide-react';
 import { LoadingMessage } from '@/components/loading-message';
 import { type GameSummary, ONBOARDING_RATINGS_MAX } from '@indie/contracts';
 import Link from 'next/link';
@@ -42,6 +43,7 @@ export function RatingStep({ next }: { next: string }) {
         <p>{errorMessage(games.error)}</p>
         <div className="flex flex-wrap items-center gap-4">
           <Button size="sm" variant="outline" onClick={() => void games.refetch()}>
+            <RotateCw aria-hidden />
             Tentar de novo
           </Button>
           {finish}

@@ -23,7 +23,7 @@ import {
 type ListProps = { listKey: string; page: number };
 
 function ListHeading({ title }: { title: string }) {
-  return <h1 className="text-2xl font-semibold">{title}</h1>;
+  return <h1 className="title-1">{title}</h1>;
 }
 
 export function RecommendationListView({ listKey, page }: ListProps) {

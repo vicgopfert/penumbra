@@ -13,10 +13,10 @@ const MODES_SENTENCE = `${modeNames.slice(0, -1).join(', ')} e ${modeNames.at(-1
 export function HomeHero({ signedIn }: { signedIn: boolean }) {
   return (
     <section aria-labelledby="home-headline" className="space-y-4">
-      <h1 id="home-headline" className="text-2xl font-semibold">
+      <h1 id="home-headline" className="title-1">
         {HOME_HEADLINE}
       </h1>
-      <ul className="space-y-2">
+      <ul className="measure space-y-2">
         <li>
           <strong>Com motivo.</strong> Cada recomendação diz o que o jogo tem em comum com o seu
           gosto: gêneros, temas e etiquetas.

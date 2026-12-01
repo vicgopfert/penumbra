@@ -111,7 +111,7 @@ function ListSection({
   return (
     <section aria-labelledby={headingId} className="space-y-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id={headingId} className="text-xl font-semibold">
+        <h2 id={headingId} className="title-2">
           {title}
         </h2>
         {hasMore && (

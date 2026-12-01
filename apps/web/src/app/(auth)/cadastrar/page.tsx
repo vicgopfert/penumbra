@@ -14,7 +14,7 @@ export default async function RegisterPage({ searchParams }: AuthPageProps) {
     <Card>
       <CardHeader>
         <CardTitle>
-          <h1>Criar conta</h1>
+          <h1 className="title-2">Criar conta</h1>
         </CardTitle>
       </CardHeader>
       <CardContent>

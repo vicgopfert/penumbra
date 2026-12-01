@@ -9,7 +9,7 @@ export default async function OnboardingPage({ searchParams }: AuthPageProps) {
   const next = safeRedirect((await searchParams).next, RECOMMENDATIONS_PATH);
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8">
+    <main className="shell py-8 md:py-12">
       <OnboardingView next={next} />
     </main>
   );

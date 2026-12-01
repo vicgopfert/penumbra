@@ -48,15 +48,15 @@ export default async function CollectionPage(props: CollectionPageProps) {
   if (missing) notFound();
 
   return (
-    <main className="mx-auto max-w-5xl space-y-6 px-4 py-8">
+    <main className="shell space-y-6 py-8 md:py-12">
       <Link href={COLLECTIONS_PATH} className="text-sm underline">
         Todas as coleções
       </Link>
       {collection ? (
         <>
           <header className="space-y-2">
-            <h1 className="text-2xl font-semibold">{collection.name}</h1>
-            <p>{collection.description}</p>
+            <h1 className="title-1">{collection.name}</h1>
+            <p className="measure text-mist">{collection.description}</p>
             <p className="text-sm text-muted-foreground">
               {gameCountLabel(collection.games.total)}
             </p>

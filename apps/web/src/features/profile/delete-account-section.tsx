@@ -45,7 +45,7 @@ export function DeleteAccountSection() {
 
   return (
     <section aria-labelledby={`${id}-titulo`} className="space-y-3">
-      <h2 id={`${id}-titulo`} className="text-xl font-semibold">
+      <h2 id={`${id}-titulo`} className="title-2">
         Excluir conta
       </h2>
       <p className="text-sm">

@@ -18,9 +18,9 @@ export const revalidate = 0;
 
 export default function CollectionsPage() {
   return (
-    <main className="mx-auto max-w-5xl space-y-6 px-4 py-8">
-      <h1 className="text-2xl font-semibold">Explore por cultura</h1>
-      <p>
+    <main className="shell space-y-6 py-8 md:py-12">
+      <h1 className="title-1">Explore por cultura</h1>
+      <p className="measure text-mist">
         Coleções curadas de jogos em que a cultura está no centro: mitologia, folclore, história e
         cotidiano.
       </p>
