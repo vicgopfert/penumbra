@@ -9,6 +9,7 @@ import { COLLECTIONS_LOADING } from '@/features/collections/collection-states';
 import { CollectionsPreview } from '@/features/home/collections-preview';
 import { ExamplePreview } from '@/features/home/example-preview';
 import { HomeHero } from '@/features/home/home-hero';
+import { HomeProofs } from '@/features/home/home-proofs';
 import { RecommendationsPreview } from '@/features/home/recommendations-preview';
 import { absoluteUrl } from '@/lib/site-url';
 
@@ -37,10 +38,17 @@ export default async function HomePage() {
   const signedIn = (await cookies()).has(SESSION_COOKIE);
 
   return (
-    <main className="shell space-y-10 py-8 md:py-12">
+    <main className="shell relative isolate space-y-12 py-8 md:space-y-16 md:py-12 lg:space-y-24">
       <JsonLd data={WEBSITE} />
-      <HomeHero signedIn={signedIn} />
-      {signedIn ? <RecommendationsPreview /> : <ExamplePreview />}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 -top-16 -z-10 h-160 bg-[radial-gradient(1100px_520px_at_30%_-120px,rgb(255_181_71/0.11),transparent_70%)]"
+      />
+      <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-12 md:gap-16 xl:grid-cols-[minmax(0,1fr)_minmax(0,37.5rem)] xl:pt-8">
+        <HomeHero signedIn={signedIn} />
+        {signedIn ? <RecommendationsPreview /> : <ExamplePreview />}
+      </div>
+      <HomeProofs />
       <section aria-labelledby="explore-by-culture" className="space-y-4">
         <h2 id="explore-by-culture" className="title-2">
           Explore por cultura

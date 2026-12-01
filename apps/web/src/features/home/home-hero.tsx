@@ -1,35 +1,27 @@
-import { DISCOVERY_MODE_TEXTS } from '@/features/recommendations/modes';
 import { AccountCall } from './account-call';
 import { CatalogButton, TryButton, TryNote } from './home-calls';
 
 export const HOME_HEADLINE =
   'Descubra indies parecidos com os que você gosta, sabendo por quê e escolhendo o quanto fugir do óbvio';
 
-const modeNames = DISCOVERY_MODE_TEXTS.map(({ name }) => name);
-const MODES_SENTENCE = `${modeNames.slice(0, -1).join(', ')} e ${modeNames.at(-1)}`;
+// O título fica inteiro para o leitor de tela e para a busca; na tela, a primeira oração vem no
+// tamanho cheio, e o resto desce para a Fraunces menor, com o "fugir do óbvio" aceso.
+const [HEADLINE_LEAD, HEADLINE_REST] = splitAfterFirstComma(HOME_HEADLINE);
+const HIGHLIGHT = 'fugir do óbvio';
 
-// O topo cabe sem rolar a 390 px: sem imagem, com as chamadas logo depois das provas. Com o cookie
-// da sessão, a chamada principal depende da conta e é decidida no navegador.
+// O topo cabe sem rolar a 390 px: só texto e chamadas, sem imagem. Com o cookie da sessão, a
+// chamada principal depende da conta e é decidida no navegador.
 export function HomeHero({ signedIn }: { signedIn: boolean }) {
   return (
-    <section aria-labelledby="home-headline" className="space-y-4">
-      <h1 id="home-headline" className="title-1">
-        {HOME_HEADLINE}
+    <section aria-labelledby="home-headline" className="space-y-6">
+      <p className="eyebrow text-mist">Descoberta de jogos independentes</p>
+      <h1 id="home-headline" className="font-display tracking-[-0.02em]">
+        <span className="title-display block">{HEADLINE_LEAD}</span>{' '}
+        <span className="mt-3.5 block text-[clamp(1.25rem,1.03rem+0.9vw,1.75rem)] leading-[1.3] font-medium text-mist">
+          <Highlighted text={HEADLINE_REST} highlight={HIGHLIGHT} />
+        </span>
       </h1>
-      <ul className="measure space-y-2">
-        <li>
-          <strong>Com motivo.</strong> Cada recomendação diz o que o jogo tem em comum com o seu
-          gosto: gêneros, temas e etiquetas.
-        </li>
-        <li>
-          <strong>Você escolhe o quanto fugir do óbvio.</strong> Três modos: {MODES_SENTENCE}.
-        </li>
-        <li>
-          <strong>Tem português? Onde jogar?</strong> A ficha de cada jogo responde, com as
-          plataformas e as lojas.
-        </li>
-      </ul>
-      <div className="space-y-2">
+      <div className="space-y-3 pt-2">
         <div className="flex flex-wrap gap-3">
           {signedIn ? <AccountCall /> : <TryButton />}
           <CatalogButton />
@@ -38,4 +30,21 @@ export function HomeHero({ signedIn }: { signedIn: boolean }) {
       </div>
     </section>
   );
+}
+
+function Highlighted({ text, highlight }: { text: string; highlight: string }) {
+  const at = text.lastIndexOf(highlight);
+  if (at < 0) return text;
+  return (
+    <>
+      {text.slice(0, at)}
+      <span className="whitespace-nowrap text-lume">{highlight}</span>
+      {text.slice(at + highlight.length)}
+    </>
+  );
+}
+
+function splitAfterFirstComma(text: string): [string, string] {
+  const at = text.indexOf(',');
+  return at < 0 ? [text, ''] : [text.slice(0, at + 1), text.slice(at + 1).trim()];
 }
