@@ -17,9 +17,10 @@ export function ArtworkBand({ artwork }: { artwork: string }) {
     <img
       src={igdbImageUrl(artwork, 'screenshot_big')}
       srcSet={igdbWideSrcSet(artwork)}
-      sizes="(min-width: 1024px) 992px, 100vw"
+      sizes="100vw"
       alt=""
-      className="aspect-21/9 w-full rounded-md bg-muted object-cover"
+      // Teto provisório com o site em largura cheia; a ficha nova (B-142) redesenha a faixa.
+      className="aspect-21/9 max-h-[min(26rem,45vh)] w-full rounded-md bg-muted object-cover"
     />
   );
 }
@@ -35,7 +36,7 @@ export function GameVideos({ media }: { media: GameMedia }) {
         {media.videos.length === 1 ? 'Vídeo' : 'Vídeos'}
       </h2>
       <p className="text-sm text-muted-foreground">O vídeo abre no player do YouTube.</p>
-      <ul className="space-y-4">
+      <ul className="max-w-3xl space-y-4">
         {media.videos.map((video, index) => (
           <li key={video.youtubeId}>
             <VideoPlayer video={video} poster={index === 0 ? poster : null} />
