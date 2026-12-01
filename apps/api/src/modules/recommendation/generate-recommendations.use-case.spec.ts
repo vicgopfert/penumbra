@@ -452,14 +452,33 @@ describe('GenerateRecommendationsUseCase', () => {
         sizes,
       );
 
-    it.each([DiscoveryMode.POPULAR, DiscoveryMode.BALANCED, DiscoveryMode.DISCOVERY])(
-      'é a visão geral de uma conta com os jogos em favoritos e os mesmos gostos, com a mesma semente (%s)',
-      async (mode) => {
+    // Com a principal de 20, a base de teste não sobrava jogo para as prateleiras, e a versão
+    // anterior deste teste comparava prateleiras vazias. Uma principal pequena deixa prateleiras de
+    // verdade para comparar.
+    it.each(
+      [DiscoveryMode.POPULAR, DiscoveryMode.BALANCED, DiscoveryMode.DISCOVERY].flatMap((mode) =>
+        [6, 3].map((mainSize) => [mode, mainSize] as const),
+      ),
+    )(
+      'é a visão geral de uma conta com os jogos em favoritos e os mesmos gostos, com a mesma semente (%s, principal de %i)',
+      async (mode, mainSize) => {
+        const config = withLists({
+          overviewMainSize: mainSize,
+          overviewShelfSize: 2,
+          shelfMinItems: 1,
+        });
         for (const slug of SHELF_LIBRARY) list(slug, ListType.FAVORITE, 1_000);
         repository.state.preferenceFeatureIds.push(...preferences);
-        const account = await useCase(shelfIndex(), wide).overview('u-1', mode);
+        const account = await useCase(shelfIndex(), config).overview('u-1', mode);
+        const previewed = await useCase(shelfIndex(), config).preview(
+          { gameIds: favorites, featureIds: preferences },
+          mode,
+          'u-1',
+          { mainSize, shelves: sizes.shelves },
+        );
 
-        expect(await preview('u-1', mode)).toEqual({
+        expect(previewed.shelves).toHaveLength(sizes.shelves);
+        expect(previewed).toEqual({
           ...account,
           shelves: account.shelves.slice(0, sizes.shelves),
         });
