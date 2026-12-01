@@ -1,7 +1,6 @@
 import { TrackedList } from '@/features/metrics/tracked-list';
 import { getSimilarGames } from './api';
 import { CoverRow } from './cover-row';
-import { SimilarGameCaption } from './similar-game-caption';
 
 // Carregada à parte da ficha, dentro de um Suspense. Sem jogos, com o índice indisponível, com
 // qualquer erro ou passado o tempo-limite, a ficha fica sem a seção.
@@ -23,7 +22,7 @@ export async function SimilarGames({ slug }: { slug: string }) {
         page="GAME"
         games={items.map(({ game }) => game.slug)}
       >
-        <CoverRow items={items} columns={6} caption={SimilarGameCaption} />
+        <CoverRow items={items} columns={6} showReason showBadges />
       </TrackedList>
     </section>
   );

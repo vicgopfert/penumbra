@@ -12,6 +12,14 @@ describe('RecommendationCard', () => {
     expect(screen.getAllByRole('link')).toHaveLength(1);
   });
 
+  it('o sobretítulo e os termos em selos são só visuais; o leitor de tela lê a frase', () => {
+    render(<RecommendationCard recommendation={sampleRecommendation()} />);
+
+    const terms = screen.getByText('Recomendado por', { exact: true });
+    expect(terms.closest('[aria-hidden="true"]')).toContainElement(screen.getByText('Fantasia'));
+    expect(screen.getByText('Recomendado por: Plataforma, Fantasia')).toHaveClass('sr-only');
+  });
+
   it('sem motivo, mostra só o jogo', () => {
     render(<RecommendationCard recommendation={sampleRecommendation({ reason: null })} />);
 

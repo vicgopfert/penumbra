@@ -1,0 +1,150 @@
+import type { FeatureLabel, GameSummary } from '@indie/contracts';
+import { Lightbulb, Shapes } from 'lucide-react';
+import Link from 'next/link';
+import { useId } from 'react';
+import { Skeleton } from '@/components/ui/skeleton';
+import { LowKnownBadge } from '@/features/recommendations/low-known-badge';
+import { cn } from '@/lib/utils';
+import { COVER_FRAME, CoverGlow } from './cover-light';
+import { GameCover } from './game-cover';
+import { UpcomingBadge } from './upcoming-badge';
+
+// Com ponteiro, a faixa sobe sobre a base da capa no hover e no foco, no fundo de umbra-950 a 88%
+// ou mais sob o texto; no toque, o motivo é uma linha abaixo do ano, sempre visível. relative põe a
+// faixa na camada da capa, que é posicionada, para ela ficar por cima mesmo sem o deslocamento
+// (com menos movimento).
+const RAISED_BAND = cn(
+  'can-hover:relative can-hover:pointer-events-none can-hover:col-start-1 can-hover:row-start-1 can-hover:mt-0 can-hover:mb-1.5 can-hover:self-end can-hover:rounded-b-md can-hover:px-3 can-hover:pt-10 can-hover:pb-3',
+  'can-hover:bg-[linear-gradient(to_top,rgb(8_8_13/0.92),rgb(8_8_13/0.88)_calc(100%-2.5rem),transparent)] can-hover:text-light',
+  'can-hover:opacity-0 can-hover:transition-[opacity,translate] can-hover:duration-160 can-hover:ease-standard can-hover:group-hover:opacity-100 can-hover:group-focus-visible:opacity-100',
+  'can-hover:motion-safe:translate-y-0.5 can-hover:motion-safe:group-hover:-translate-y-1 can-hover:motion-safe:group-focus-visible:-translate-y-1',
+);
+
+// A capa acende no hover e no foco do link inteiro.
+const LIFT =
+  'motion-safe:group-hover:-translate-y-1 motion-safe:group-focus-visible:-translate-y-1';
+const GLOW = 'group-hover:opacity-100 group-focus-visible:opacity-100';
+
+// Em capa estreita, o selo que não cabe numa linha (8 px de folga de cada lado) quebra em duas e
+// troca a pílula por rounded-md. A medida é a da capa (@container), não a da tela, para valer em
+// qualquer fileira ou grade. Os limites são a largura de cada selo mais os 16 px: "Em breve" tem
+// 90,7 px e "Pouco conhecido" 131,9 px. Quebrado, "Pouco conhecido" ainda pede capa de 112 px (a
+// palavra "conhecido", o ícone e o respiro): só a fileira de 6, de 640 a cerca de 820 px, fica abaixo
+// disso, e ela só mostra os semelhantes, que não têm esse selo.
+const UPCOMING_WRAP =
+  'max-w-full @max-[106.7px]:h-auto @max-[106.7px]:min-h-6 @max-[106.7px]:rounded-md @max-[106.7px]:py-1 @max-[106.7px]:leading-tight @max-[106.7px]:whitespace-normal';
+const LOW_KNOWN_WRAP =
+  'max-w-full @max-[148px]:h-auto @max-[148px]:min-h-6 @max-[148px]:rounded-md @max-[148px]:py-1 @max-[148px]:leading-tight @max-[148px]:whitespace-normal';
+
+// A variante Capa: o link inteiro tem o nome do jogo como nome acessível, e o ano, o gênero, os
+// selos e o motivo entram como descrição.
+export function GameTile({
+  game,
+  reason,
+  lowKnown = false,
+  badges = true,
+  eager = false,
+}: {
+  game: GameSummary;
+  reason?: readonly FeatureLabel[] | undefined;
+  lowKnown?: boolean | undefined;
+  badges?: boolean;
+  eager?: boolean;
+}) {
+  const id = useId();
+  const meta = [game.firstReleaseDate?.slice(0, 4), game.genres[0]?.name]
+    .filter(Boolean)
+    .join(' · ');
+  const upcoming = badges && game.releaseStatus === 'UPCOMING';
+  const showLowKnown = badges && lowKnown;
+  const hasBadges = upcoming || showLowKnown;
+  const hasReason = !!reason && reason.length > 0;
+  const describedBy = [
+    meta && `${id}-meta`,
+    hasBadges && `${id}-badges`,
+    hasReason && `${id}-reason`,
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  return (
+    <Link
+      href={`/jogos/${game.slug}`}
+      aria-label={game.name}
+      aria-describedby={describedBy || undefined}
+      className="group grid grid-cols-1 gap-y-1 rounded-md"
+    >
+      <div className={cn(COVER_FRAME, '@container col-start-1 row-start-1 mb-1.5', LIFT)}>
+        <CoverGlow glowOn={GLOW} />
+        <div className="relative overflow-hidden rounded-md">
+          <GameCover name={game.name} coverImageId={game.coverImageId} size="fluid" eager={eager} />
+          {game.coverImageId && (
+            <span
+              aria-hidden="true"
+              className="absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,rgb(8_8_13/0.75))]"
+            />
+          )}
+        </div>
+        {hasBadges && (
+          <span
+            id={`${id}-badges`}
+            className="absolute top-2 right-2 left-2 flex flex-col items-start gap-1"
+          >
+            {upcoming && (
+              <UpcomingBadge releaseStatus={game.releaseStatus} className={UPCOMING_WRAP} />
+            )}{' '}
+            {showLowKnown && <LowKnownBadge className={LOW_KNOWN_WRAP} />}
+          </span>
+        )}
+      </div>
+      <span className="line-clamp-2 text-sm leading-snug font-semibold text-light">
+        {game.name}
+      </span>
+      {meta && (
+        <span id={`${id}-meta`} className="text-xs text-ash tabular-nums">
+          {meta}
+        </span>
+      )}
+      {hasReason ? (
+        <span
+          id={`${id}-reason`}
+          className={cn('mt-1 text-xs leading-snug text-mist', RAISED_BAND)}
+        >
+          <span className="inline-flex items-center gap-1 font-semibold text-lume-bright can-hover:flex can-hover:gap-1.5">
+            <Lightbulb aria-hidden className="size-3.5 shrink-0" />
+            <span>
+              Em comum<span className="can-hover:sr-only">:</span>
+            </span>
+          </span>{' '}
+          <span className="can-hover:mt-1 can-hover:line-clamp-3">
+            {reason.map(({ name }) => name).join(', ')}
+          </span>
+        </span>
+      ) : (
+        game.genres.length > 0 && (
+          <span
+            aria-hidden="true"
+            className={cn(
+              'hidden text-xs leading-snug can-hover:flex can-hover:gap-1.5',
+              RAISED_BAND,
+            )}
+          >
+            <Shapes className="mt-px size-3.5 shrink-0 text-lume-bright" />
+            <span className="line-clamp-2">{game.genres.map(({ name }) => name).join(' · ')}</span>
+          </span>
+        )
+      )}
+    </Link>
+  );
+}
+
+// No formato da Capa: capa em 264:374, nome e ano.
+export function GameTileSkeleton() {
+  return (
+    <div className="grid gap-y-1">
+      <Skeleton className="mb-1.5 aspect-264/374 w-full" />
+      <Skeleton className="h-4 w-4/5" />
+      <Skeleton className="h-3 w-1/2" />
+    </div>
+  );
+}

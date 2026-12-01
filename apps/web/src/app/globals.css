@@ -5,6 +5,10 @@
 /* Tema só escuro: as classes dark: que vierem do shadcn não reagem à preferência do sistema. */
 @custom-variant dark (&:is(.dark *));
 
+/* Telas com ponteiro que paira (a mesma condição do hover: do Tailwind). Sem ela, no toque, o que
+   aparece no hover fica sempre visível. */
+@custom-variant can-hover (@media (hover: hover));
+
 /* Identidade Penumbra: a interface é a sombra, os jogos são a luz. Regras e decisões em
    docs/identidade-visual.md. Tema só escuro (decisão do autor, 30/11/2026). */
 
@@ -44,6 +48,9 @@
 
   --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-fraunces), Georgia, serif;
+
+  /* A margem lateral do shell: px-gutter, -mx-gutter (o que sangra até a borda da tela). */
+  --spacing-gutter: clamp(1rem, 4vw, 4rem);
 
   --radius-xs: 4px;
   --radius-sm: 6px;
@@ -182,7 +189,7 @@
   text-wrap: balance;
 }
 
-@utility overline {
+@utility eyebrow {
   font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.2;
@@ -201,7 +208,7 @@
 @utility shell {
   width: 100%;
   margin-inline: auto;
-  padding-inline: clamp(1rem, 4vw, 4rem);
+  padding-inline: var(--spacing-gutter);
 }
 
 /* Quem pede menos movimento não vê deslocamento, rolagem automática nem varredura; o

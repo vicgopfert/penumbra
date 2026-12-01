@@ -129,8 +129,8 @@ describe('RecommendationsView', () => {
       within(section('Em breve no seu gosto')).getByRole('link', { name: 'Lavaloop' }),
     ).toHaveAttribute('href', '/jogos/lavaloop');
     expect(within(section('Para você')).getByRole('link', { name: 'Celeste' })).toHaveAttribute(
-      'title',
-      'Celeste',
+      'href',
+      '/jogos/celeste',
     );
     expect(screen.queryByRole('heading', { level: 3 })).not.toBeInTheDocument();
 
@@ -145,7 +145,7 @@ describe('RecommendationsView', () => {
     expect(screen.getByRole('link', { name: 'Ver mais: Porque você curte Terror' })).toBeVisible();
   });
 
-  it('nas prateleiras, mostra só as capas, com o nome no link e no title', async () => {
+  it('nas prateleiras, mostra as capas com o nome no link e abaixo da capa, sem selos nem motivo', async () => {
     const covers = ['Darkwood', 'Inside', 'Limbo', 'Signalis', 'Sem Capa'].map((name, i) =>
       sampleRecommendation({
         game: sampleGame({
@@ -173,13 +173,14 @@ describe('RecommendationsView', () => {
 
     const shelf = await screen.findByRole('region', { name: 'Porque você curte Terror' });
     const links = within(shelf).getAllByRole('link', { name: /^(?!Ver mais)/ });
-    expect(links.map((a) => a.getAttribute('title'))).toEqual([
+    expect(links.map((a) => a.getAttribute('aria-label'))).toEqual([
       'Darkwood',
       'Inside',
       'Limbo',
       'Signalis',
       'Sem Capa',
     ]);
+    expect(links[0]).toHaveTextContent('Darkwood');
     expect(within(shelf).queryByRole('heading', { level: 3 })).not.toBeInTheDocument();
     expect(within(shelf).queryByText('Pouco conhecido')).not.toBeInTheDocument();
     expect(within(shelf).queryByText(/Recomendado por/)).not.toBeInTheDocument();
