@@ -35,6 +35,14 @@ seu gosto, `ember`).
 | 30/11/2026 | A página ocupa a largura da tela, com margens fluidas (16 px a 64 px), no lugar do contêiner de 1280 px da proposta | Pedido do autor: o site preenche a tela em vez de ficar centralizado com faixas vazias. Texto corrido continua limitado a cerca de 65 caracteres por linha (`measure`) |
 | 30/11/2026 | Ícones do Lucide (`lucide-react`, já instalado), só de contorno | Hoje o site é quase todo texto; os ícones entram onde a pessoa procura algo com os olhos |
 | 30/11/2026 | Nenhuma biblioteca de animação | CSS, um observador de entrada e o `<ViewTransition>` do React 19.3 cobrem o que a identidade pede |
+| 01/12/2026 | Nos cards, os tamanhos da escala do documento (selo de 24 px, textos de 12 e 14 px), a subida de 4 px e o brilho da proposta, no lugar dos valores da prancha (selo de 22 px, subida de 6 px) | A prancha é a referência visual; a escala e a proposta são as regras |
+| 01/12/2026 | Fileira com colunas de no máximo 18rem, alinhadas à esquerda | Em tela larga, cinco capas esticadas ficariam com mais de 300 px cada |
+| 01/12/2026 | As fileiras das recomendações continuam sem motivo e sem selos | É o item (1) do B-106; adiantar agora contaminaria a comparação de cliques antes e depois que ele pede |
+| 01/12/2026 | A Linha mostra a data completa ("Lançado em 25 de jan. de 2018"), não só o ano da prancha | A data prevista importa para "Em breve", e os testes usam o texto |
+| 01/12/2026 | "Capa vira ficha" (`<ViewTransition>`) fica para o B-142 | Pede ligar a opção experimental do Next e mexer na ficha |
+| 01/12/2026 | Na Linha e no Destaque, a capa é um segundo link para a ficha, fora do Tab e do leitor de tela | O nome continua o único link acessível, e a capa, o maior alvo do card, também abre a ficha |
+| 01/12/2026 | Toda capa mantém a proporção 264:374, inclusive a da ficha | A IGDB entrega as capas em 3:4; sem a proporção fixa, a altura saía do arquivo |
+| 01/12/2026 | O sobretítulo é `eyebrow`, não `overline` | No Tailwind, `overline` é o traço sobre o texto, e as duas classes se somavam |
 
 ## Cor
 
@@ -107,7 +115,8 @@ link dentro de texto.
 
 - Base de 4 px, nos passos da escala do Tailwind: 4, 8, 12, 16, 24, 32, 48, 64, 96 e 128 px.
 - `shell`: largura da tela, com margens de `clamp(1rem, 4vw, 4rem)`. Cabeçalho, rodapé e páginas
-  usam o mesmo `shell`, para a borda esquerda ser uma só.
+  usam o mesmo `shell`, para a borda esquerda ser uma só. A margem é o token `gutter`
+  (`px-gutter`, `-mx-gutter`), que o que sangra até a borda da tela usa para sair do `shell`.
 - Espaço entre seções: 48 px no celular, 64 px no tablet, 96 px no desktop.
 - Alvos de toque de 44 px no mínimo.
 - Larguras de conferência: 390, 768 e 1280 px.
@@ -153,10 +162,73 @@ entra em cada etapa. Na série 1.x do Lucide, `Filter` passou a `Funnel`, `Alert
 | Botão | `components/ui/button.tsx` | Pílula. `default` é o principal (âmbar), `outline` o secundário, `ghost`, `link`, `destructive`. 44 px (`default`, `sm`, `icon`), 52 px (`lg`). Pressionado encolhe para 98% |
 | Campo | `components/ui/input.tsx` | 48 px, borda `field-border`, foco com borda âmbar e anel a 25%, erro em vermelho |
 | Alerta | `components/ui/alert.tsx` | `default`, `destructive`, `success`, `info`, com o ícone da função (`icon={null}` tira) |
-| Selo | `components/ui/badge.tsx` | `lume`, `moon`, `neutral`; 24 px; sempre com texto |
+| Selo | `components/ui/badge.tsx` | `lume`, `moon`, `neutral`; 24 px; sempre com texto. Sobre a Capa estreita, quebra em duas linhas com `rounded-md` (seção "Cards de jogo") |
 | Esqueleto | `components/ui/skeleton.tsx` | Formato do conteúdo, com a faixa de luz que varre |
 | Eclipse, carregamento, logotipo | `components/brand/` | O carregamento é o disco de sombra passando sobre o de luz |
 | Navegação | `components/navigation/` | Seção atual pela rota no navegador (`usePathname`), sem cookie no servidor, por causa do cache das páginas públicas (B-102); menu abaixo de 1024 px (celular e tablet) no Dialog do Radix |
+
+## Cards de jogo
+
+Uma família de variantes sobre os dados do `GameSummary`, mais o motivo e o "pouco conhecido" das
+recomendações. Os arquivos estão em `features/games/` e, os que dependem do motivo, em
+`features/recommendations/`.
+
+**Aceso** (`cover-light.tsx`). O mesmo em todas as variantes: a capa sobe 4 px (só com movimento
+permitido) e ganha o contorno âmbar a 40% e o brilho `0 12px 32px` a 35%, numa camada à parte da qual
+só a opacidade anima. Cada variante diz o que acende a capa.
+
+### Capa (`GameTile`)
+
+- Capa 264:374 com `rounded-md` e vinheta na base; selos no canto superior esquerdo.
+- Abaixo, sempre visíveis: o nome em Hanken 14/600, em até duas linhas, e "2014 · Aventura" em `ash`,
+  com algarismos tabulares.
+- O link inteiro tem o nome como nome acessível; o ano, os selos e o motivo entram por
+  `aria-describedby`.
+- Hover e foco: o aceso, e uma faixa sobe na base com `Lightbulb` e "Em comum" e os termos (sem
+  motivo, os gêneros). Sob o texto da faixa, `umbra-950` a 88% ou mais.
+- Toque (`can-hover`, a variante de `@media (hover: hover)`): o motivo vira uma linha abaixo do ano,
+  sempre visível; é o mesmo nó, que muda de lugar na grade do card.
+- Selos em capa estreita: a moldura da capa é um `@container`, e o selo que não cabe numa linha (8 px
+  de folga de cada lado) quebra em duas e troca a pílula por `rounded-md`. "Em breve" quebra abaixo
+  de 106,7 px de capa, "Pouco conhecido" abaixo de 148 px.
+- **Limite:** quebrado, "Pouco conhecido" ainda pede capa de 112 px. A fileira de 6 fica abaixo disso
+  entre 640 e cerca de 820 px, por isso **a fileira de 6 não recebe o selo "Pouco conhecido"**. Hoje
+  ela só mostra os semelhantes da ficha, que não têm esse selo; um item que levar o selo aos
+  semelhantes precisa rever esse limite.
+
+### Fileira (`CoverRow`) e grade (`CoverGrid`)
+
+- Fileira: no celular, rola na horizontal com encaixe até a borda da tela, com capas de 40% da
+  largura (a terceira aparece cortada); a partir de 640 px, grade de 5 ou 6 colunas de no máximo
+  18rem, alinhadas à esquerda. `showReason` mostra o "Em comum" e `showBadges` os selos.
+- Grade: `auto-fill` com colunas de no mínimo 148 px e intervalo de 12, 16 e 20 px. No catálogo
+  (denso), 2 colunas no celular e 5 a 1280 px ao lado dos filtros; na coleção (`density="roomy"`),
+  160 px a partir de 768 px, com 4 colunas a 768 px e 6 a 1280 px. As 6 primeiras capas carregam de
+  início, porque uma delas costuma ser o LCP.
+- Esqueletos no formato da Capa (`GameTileSkeleton`, `CoverGridSkeleton`).
+
+### Linha (`GameCard`)
+
+- Painel `umbra-850`, `rounded-lg`, filete de luz no topo, capa de 96 × 136 px.
+- Nome em `text-lg` semibold com os selos ao lado (`badges`); data completa com `CalendarDays` e
+  gêneros com `Shapes` (`GameMeta`).
+- "Recomendado por" (`ReasonTerms`): sobretítulo e termos em selos âmbar, só visuais; o leitor de
+  tela lê a frase "Recomendado por: …".
+- As ações (notas, listas) chegam como filhos, no fim do painel, alinhadas à esquerda.
+- A capa é um segundo link para a ficha (`CardCoverLink`), com `tabIndex={-1}` e `aria-hidden`; acende
+  no hover dela e no foco por teclado do nome. Sem link (jogo fora do catálogo), nem nome nem capa
+  abrem a ficha.
+
+### Destaque (`FeaturedGameCard`)
+
+- Para o primeiro jogo de "Para você" (posicionado no B-140). Painel `rounded-xl` com a própria capa
+  pequena ao fundo, ampliada, desfocada e a 50%, sob um véu de `umbra-900` que vai de 55% atrás da
+  capa a 80% onde o texto começa.
+- Sob o texto, mesmo com uma capa toda branca, o fundo não passa de 38/255 em nenhum canal. Medido
+  no navegador com uma capa clara e uma escura, a 375, 768 e 1280 px: nome 13,7:1 ou mais,
+  metadados (`mist`) 7,0:1, sobretítulo (`ash`) 5,0:1, selos e termos 9,5:1.
+- Capa de 96, 144 e 176 px, com o texto sempre ao lado; nome em Fraunces (`title-2`), selos acima do
+  nome, data e gêneros, e "Recomendado por". Aceso e link da capa como na Linha.
 
 ## Movimento
 

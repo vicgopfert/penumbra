@@ -419,13 +419,25 @@ Entrega: a interface inteira na identidade Penumbra antes do teste de usabilidad
   - [x] Ajuste da conferência: a arte de destaque da ficha ganhou altura máxima e os vídeos largura máxima, porque cresciam com a página em largura cheia (teto provisório até o B-142)
   - [x] CI verde, implantado e conferido em produção
   - [x] Aprovado pelo autor em 01/12/2026
-- [ ] **B-136** (M, E15) Cards de jogos, fileira e grade (variantes Capa, Linha e Destaque). Acrescentado em 30/11/2026, P0. Depende do B-135
+- [ ] **B-136** (M, E15) Cards de jogos, fileira e grade (variantes Capa, Linha e Destaque). Acrescentado em 30/11/2026, P0. Depende do B-135. Plano aprovado pelo autor em 01/12/2026
+  - [x] Capa (`GameTile`): nome, ano e gênero sempre visíveis; aceso no hover e no foco, com a faixa do "Em comum" (ou dos gêneros); no toque, o motivo como linha abaixo do ano; o nome acessível continua o nome do jogo, e o ano, os selos e o motivo entram como descrição
+  - [x] Fileira (`CoverRow`) refeita sobre a Capa: rolagem até a borda da tela no celular, grade de colunas de no máximo 18rem a partir de 640 px; as legendas saem para `showReason` e `showBadges`. As fileiras das recomendações continuam sem motivo e sem selos, por causa do B-106 (decisão do autor)
+  - [x] Grade (`CoverGrid`) no catálogo e na coleção, só a troca da lista (decisão do autor); a coleção com colunas de 160 px a partir de 768 px; as 6 primeiras capas carregam de início; `loading.tsx` do catálogo em grade
+  - [x] Linha (`GameCard`): painel com capa de 96 px, selos ao lado do nome, data completa e gêneros com ícones, "Recomendado por" em selos (a frase continua para o leitor de tela); a capa é um segundo link para a ficha, fora do Tab e do leitor de tela
+  - [x] Destaque (`FeaturedGameCard`) para o B-140 posicionar: a própria capa como luz ambiente, com contraste do texto de 5,0:1 ou mais medido com capa clara e escura
+  - [x] Correções da conferência: a faixa da Capa por cima da capa com "reduzir movimento"; a proporção 264:374 em todas as capas, inclusive na ficha (a IGDB entrega 3:4); o sobretítulo `overline` renomeado `eyebrow`; o selo que não cabe numa Capa estreita quebra em duas linhas (`@container`)
+  - [x] Testes: os existentes passando (dois trocam o `title` da capa, que saiu, pelo nome visível); novos para a Capa, a grade, a Linha e o Destaque
+  - [x] Lighthouse do catálogo, antes e depois (5 rodadas, local): celular 86 → 85, LCP 3,69 → 2,89 s; desktop 99 → 99, LCP 0,96 → 0,85 s; CLS 0,009 → 0
+  - [x] `docs/identidade-visual.md`: seção "Cards de jogo" e as decisões desta etapa
+  - [x] Conferência no navegador a 375, 768 e 1280 px (e 640, 660 e 800 para os selos), com e sem sessão, teclado, "reduzir movimento", toque emulado e sem rolagem lateral
+  - [ ] CI verde, implantado e conferido em produção
+  - [ ] Aprovado pelo autor
 - [ ] **B-137** (M, E15) Página inicial. Acrescentado em 30/11/2026, P0. Depende do B-136. Mantém os critérios abertos do B-104 (medidos no B-44)
-- [ ] **B-138** (G, E15) Catálogo: filtros no painel do celular, filtros ativos em chips, grade de capas. Acrescentado em 30/11/2026, P0. Depende do B-136
-- [ ] **B-139** (M, E15) Coleções. Acrescentado em 30/11/2026, P0. Depende do B-136
+- [ ] **B-138** (G, E15) Catálogo: topo, filtros no painel do celular, filtros ativos em chips e paginação. A grade de capas entrou no B-136 (decisão do autor, 01/12/2026). Acrescentado em 30/11/2026, P0. Depende do B-136
+- [ ] **B-139** (M, E15) Coleções: vitrine com os cards em portal, topo da página da coleção e paginação. A grade de capas da página da coleção entrou no B-136 (decisão do autor, 01/12/2026). Acrescentado em 30/11/2026, P0. Depende do B-136
 - [ ] **B-140** (M, E15) Recomendações e o seletor de modo como "dial de luz". Acrescentado em 30/11/2026, P0. Depende do B-136
 - [ ] **B-141** (M, E15) Login e autenticação. Acrescentado em 30/11/2026, P0. Depende do B-135
-- [ ] **B-142** (M, E15) Ficha, partida a frio e experimentar, as telas do B-44 fora das seis áreas. Acrescentado em 30/11/2026, P0. Depende do B-136
+- [ ] **B-142** (M, E15) Ficha, partida a frio e experimentar, as telas do B-44 fora das seis áreas. Acrescentado em 30/11/2026, P0. Depende do B-136. Inclui o "capa vira ficha" com o `<ViewTransition>` (adiado do B-136 por decisão do autor, 01/12/2026): pede ligar a opção experimental do Next e dar à capa da ficha o mesmo nome de transição por jogo; hoje só existe a regra de "reduzir movimento" do B-135
 
 ## Fase 3 — Confiança e reação
 
