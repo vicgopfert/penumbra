@@ -25,6 +25,17 @@ const LIFT =
   'motion-safe:group-hover:-translate-y-1 motion-safe:group-focus-visible:-translate-y-1';
 const GLOW = 'group-hover:opacity-100 group-focus-visible:opacity-100';
 
+// Em capa estreita, o selo que não cabe numa linha (8 px de folga de cada lado) quebra em duas e
+// troca a pílula por rounded-md. A medida é a da capa (@container), não a da tela, para valer em
+// qualquer fileira ou grade. Os limites são a largura de cada selo mais os 16 px: "Em breve" tem
+// 90,7 px e "Pouco conhecido" 131,9 px. Quebrado, "Pouco conhecido" ainda pede capa de 112 px (a
+// palavra "conhecido", o ícone e o respiro): só a fileira de 6, de 640 a cerca de 820 px, fica abaixo
+// disso, e ela só mostra os semelhantes, que não têm esse selo.
+const UPCOMING_WRAP =
+  'max-w-full @max-[106.7px]:h-auto @max-[106.7px]:min-h-6 @max-[106.7px]:rounded-md @max-[106.7px]:py-1 @max-[106.7px]:leading-tight @max-[106.7px]:whitespace-normal';
+const LOW_KNOWN_WRAP =
+  'max-w-full @max-[148px]:h-auto @max-[148px]:min-h-6 @max-[148px]:rounded-md @max-[148px]:py-1 @max-[148px]:leading-tight @max-[148px]:whitespace-normal';
+
 // A variante Capa: o link inteiro tem o nome do jogo como nome acessível, e o ano, o gênero, os
 // selos e o motivo entram como descrição.
 export function GameTile({
@@ -63,7 +74,7 @@ export function GameTile({
       aria-describedby={describedBy || undefined}
       className="group grid grid-cols-1 gap-y-1 rounded-md"
     >
-      <div className={cn(COVER_FRAME, 'col-start-1 row-start-1 mb-1.5', LIFT)}>
+      <div className={cn(COVER_FRAME, '@container col-start-1 row-start-1 mb-1.5', LIFT)}>
         <CoverGlow glowOn={GLOW} />
         <div className="relative overflow-hidden rounded-md">
           <GameCover name={game.name} coverImageId={game.coverImageId} size="fluid" eager={eager} />
@@ -77,10 +88,12 @@ export function GameTile({
         {hasBadges && (
           <span
             id={`${id}-badges`}
-            className="absolute top-2 left-2 flex flex-col items-start gap-1"
+            className="absolute top-2 right-2 left-2 flex flex-col items-start gap-1"
           >
-            {upcoming && <UpcomingBadge releaseStatus={game.releaseStatus} />}{' '}
-            {showLowKnown && <LowKnownBadge />}
+            {upcoming && (
+              <UpcomingBadge releaseStatus={game.releaseStatus} className={UPCOMING_WRAP} />
+            )}{' '}
+            {showLowKnown && <LowKnownBadge className={LOW_KNOWN_WRAP} />}
           </span>
         )}
       </div>
