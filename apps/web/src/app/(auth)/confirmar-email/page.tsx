@@ -9,7 +9,7 @@ export default function ConfirmEmailPage() {
     <Card>
       <CardHeader>
         <CardTitle>
-          <h1>Confirmar e-mail</h1>
+          <h1 className="title-2">Confirmar e-mail</h1>
         </CardTitle>
       </CardHeader>
       <CardContent>

@@ -18,7 +18,7 @@ export function OnboardingView({ next }: { next: string }) {
   return (
     <SessionGate
       next={onboardingHref(next)}
-      heading={<h1 className="text-2xl font-semibold">{HEADINGS.preferences}</h1>}
+      heading={<h1 className="title-1">{HEADINGS.preferences}</h1>}
       invite="para escolher seus gostos."
     >
       {() => <Onboarding next={next} />}
@@ -42,7 +42,7 @@ function Onboarding({ next }: { next: string }) {
   return (
     <div className="space-y-6">
       <p className="text-sm text-muted-foreground">Etapa {step === 'preferences' ? 1 : 2} de 2</p>
-      <h1 ref={heading} tabIndex={-1} className="text-2xl font-semibold outline-none">
+      <h1 ref={heading} tabIndex={-1} className="title-1 outline-none">
         {HEADINGS[step]}
       </h1>
       {step === 'preferences' ? (

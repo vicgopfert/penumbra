@@ -1,5 +1,6 @@
 'use client';
 
+import { RotateCw } from 'lucide-react';
 import { LoadingMessage } from '@/components/loading-message';
 import {
   PREFERENCES_MIN,
@@ -33,6 +34,7 @@ export function PreferencesStep({ next, onSaved }: { next: string; onSaved: () =
           variant="outline"
           onClick={() => void Promise.all([options.refetch(), current.refetch()])}
         >
+          <RotateCw aria-hidden />
           Tentar de novo
         </Button>
       </div>

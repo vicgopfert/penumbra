@@ -1,9 +1,12 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
+import { BrandDefs } from '@/components/brand/eclipse';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
+import { displayFont, sansFont } from '@/config/fonts';
 import { siteConfig } from '@/config/site';
 import { EmailConfirmationBanner } from '@/features/auth/email-confirmation-banner';
+import { cn } from '@/lib/utils';
 import { Providers } from './providers';
 import './globals.css';
 
@@ -14,10 +17,17 @@ export const metadata: Metadata = {
   description: siteConfig.description,
 };
 
+// A barra do navegador no celular acompanha o fundo do site.
+export const viewport: Viewport = {
+  themeColor: '#0d0d14',
+  colorScheme: 'dark',
+};
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="pt-BR">
-      <body>
+    <html lang="pt-BR" className={cn(displayFont.variable, sansFont.variable)}>
+      <body className="flex min-h-dvh flex-col">
+        <BrandDefs />
         <Providers>
           <SiteHeader />
           <EmailConfirmationBanner />

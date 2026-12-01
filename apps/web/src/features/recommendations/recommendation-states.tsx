@@ -1,5 +1,6 @@
 'use client';
 
+import { RotateCw } from 'lucide-react';
 import type { DiscoveryMode, Recommendation, RecommendationOverview } from '@indie/contracts';
 import Link from 'next/link';
 import { LoadingMessage } from '@/components/loading-message';
@@ -37,6 +38,7 @@ export function RecommendationsError({
       <AlertDescription>
         <p>{errorMessage(error)}</p>
         <Button size="sm" variant="outline" disabled={retrying} onClick={onRetry}>
+          <RotateCw aria-hidden />
           Tentar de novo
         </Button>
       </AlertDescription>

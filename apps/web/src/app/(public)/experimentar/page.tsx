@@ -18,8 +18,8 @@ export const revalidate = 0;
 export default async function TryPage() {
   const options = await getTryOptionsOrNull();
   return (
-    <main className="mx-auto max-w-5xl space-y-6 px-4 py-8">
-      <h1 className="text-2xl font-semibold">Experimente sem conta</h1>
+    <main className="shell space-y-6 py-8 md:py-12">
+      <h1 className="title-1">Experimente sem conta</h1>
       <p>
         Escolha de 3 a 10 jogos de que você gosta ou gostos (gêneros, temas e etiquetas). Nada é
         gravado: a lista é montada só para esta visita.

@@ -10,7 +10,7 @@ export default function ResetPasswordPage() {
     <Card>
       <CardHeader>
         <CardTitle>
-          <h1>Redefinir senha</h1>
+          <h1 className="title-2">Redefinir senha</h1>
         </CardTitle>
       </CardHeader>
       <CardContent>

@@ -19,9 +19,9 @@ export function LegalPage({
   children: ReactNode;
 }) {
   return (
-    <main className="mx-auto max-w-3xl space-y-8 px-4 py-8">
+    <main className="shell space-y-8 py-8 md:py-12 *:measure">
       <header className="space-y-1">
-        <h1 className="text-2xl font-semibold">{title}</h1>
+        <h1 className="title-1">{title}</h1>
         <p className="text-sm text-muted-foreground">
           Em vigor desde {formatLegalDate(history[0].date)}.
         </p>
@@ -51,7 +51,7 @@ export function LegalSection({
 }) {
   return (
     <section aria-labelledby={id} className="space-y-3">
-      <h2 id={id} className="text-xl font-semibold">
+      <h2 id={id} className="title-2">
         {title}
       </h2>
       {children}

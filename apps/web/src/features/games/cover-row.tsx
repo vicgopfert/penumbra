@@ -5,7 +5,12 @@ import { GAME_SLUG_ATTRIBUTE } from '@/features/metrics/game-slug-attribute';
 import { cn } from '@/lib/utils';
 import { GameCover } from './game-cover';
 
-const COLUMNS = { 5: 'sm:grid-cols-5', 6: 'sm:grid-cols-6' } as const;
+// Com a página na largura da tela, cada capa fica com no máximo 12 rem (192 px), alinhada à esquerda,
+// até a etapa dos cards (B-136) redesenhar as fileiras.
+const COLUMNS = {
+  5: 'sm:grid-cols-[repeat(5,minmax(0,12rem))]',
+  6: 'sm:grid-cols-[repeat(6,minmax(0,12rem))]',
+} as const;
 
 // Só as capas: o nome vai no link para leitores de tela e no title para quem passa o mouse; a
 // legenda, quando houver, vem abaixo da capa, fora do link. Abaixo de 640 px, a fileira rola na

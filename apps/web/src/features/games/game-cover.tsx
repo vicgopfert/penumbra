@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { Eclipse } from '@/components/brand/eclipse';
 import { type IgdbImageSize, igdbImageUrl } from '@/lib/igdb';
 import { cn } from '@/lib/utils';
 
@@ -28,11 +29,12 @@ export function GameCover({
         aria-hidden="true"
         style={fluid ? undefined : { width, height }}
         className={cn(
-          'flex shrink-0 items-center justify-center rounded-md bg-muted p-2 text-center text-xs text-muted-foreground',
+          'relative flex shrink-0 items-end overflow-hidden rounded-md bg-[radial-gradient(120%_60%_at_70%_15%,rgb(255_181_71/0.10),transparent),linear-gradient(180deg,var(--color-umbra-800),var(--color-umbra-900))] p-3 text-left text-sm leading-snug font-semibold text-light shadow-[inset_0_0_0_1px_var(--color-line)] [--eclipse-shadow:var(--color-umbra-800)]',
           fluid && 'aspect-264/374 w-full',
         )}
       >
-        {name}
+        <Eclipse className="absolute top-3 right-3 size-6 opacity-50" />
+        <span className="line-clamp-4">{name}</span>
       </div>
     );
   }
@@ -45,7 +47,7 @@ export function GameCover({
       preload={preload}
       unoptimized
       className={cn(
-        'shrink-0 rounded-md bg-muted object-cover',
+        'shrink-0 rounded-md bg-umbra-800 object-cover',
         fluid && 'aspect-264/374 h-auto w-full',
       )}
     />

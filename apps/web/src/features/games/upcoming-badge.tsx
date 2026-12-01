@@ -1,8 +1,14 @@
 import type { GameSummary } from '@indie/contracts';
+import { Sunrise } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 
+// O que está chegando à luz: âmbar, com o sol nascendo.
 export function UpcomingBadge({ releaseStatus }: Pick<GameSummary, 'releaseStatus'>) {
   if (releaseStatus !== 'UPCOMING') return null;
   return (
-    <span className="inline-block rounded-md border px-2 py-0.5 text-xs font-medium">Em breve</span>
+    <Badge tone="lume">
+      <Sunrise aria-hidden />
+      Em breve
+    </Badge>
   );
 }

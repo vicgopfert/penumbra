@@ -1,7 +1,12 @@
+import { Eclipse } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+
+// O que está fora do holofote: luar, com o eclipse.
 export function LowKnownBadge() {
   return (
-    <span className="inline-block rounded-md border px-2 py-0.5 text-xs font-medium">
+    <Badge tone="moon">
+      <Eclipse aria-hidden />
       Pouco conhecido
-    </span>
+    </Badge>
   );
 }

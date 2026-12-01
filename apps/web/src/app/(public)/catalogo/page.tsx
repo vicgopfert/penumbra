@@ -47,8 +47,8 @@ export default async function CatalogPage({
   );
 
   return (
-    <main className="mx-auto max-w-5xl space-y-6 px-4 py-8">
-      <h1 className="text-2xl font-semibold">Catálogo</h1>
+    <main className="shell space-y-6 py-8 md:py-12">
+      <h1 className="title-1">Catálogo</h1>
       <Suspense fallback={null}>
         <CollectionLinks collections={collections} />
       </Suspense>

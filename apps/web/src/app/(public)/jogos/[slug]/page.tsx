@@ -51,7 +51,7 @@ export default async function GamePage({ params }: GamePageProps) {
   if (missing) notFound();
 
   return (
-    <main className="mx-auto max-w-5xl space-y-6 px-4 py-8">
+    <main className="shell space-y-6 py-8 md:py-12">
       <Link href={CATALOG_PATH} className="text-sm underline">
         Voltar ao catálogo
       </Link>

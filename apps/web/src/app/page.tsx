@@ -37,12 +37,12 @@ export default async function HomePage() {
   const signedIn = (await cookies()).has(SESSION_COOKIE);
 
   return (
-    <main className="mx-auto max-w-5xl space-y-10 px-4 py-8">
+    <main className="shell space-y-10 py-8 md:py-12">
       <JsonLd data={WEBSITE} />
       <HomeHero signedIn={signedIn} />
       {signedIn ? <RecommendationsPreview /> : <ExamplePreview />}
       <section aria-labelledby="explore-by-culture" className="space-y-4">
-        <h2 id="explore-by-culture" className="text-xl font-semibold">
+        <h2 id="explore-by-culture" className="title-2">
           Explore por cultura
         </h2>
         <p>Coleções curadas em que a cultura está no centro.</p>

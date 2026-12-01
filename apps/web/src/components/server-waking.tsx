@@ -1,8 +1,11 @@
 'use client';
 
+import { RotateCw } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { EclipseLoader } from '@/components/brand/eclipse-loader';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { buttonVariants } from '@/components/ui/button';
 
 export const WAKING_RETRY_MS = 10_000;
 export const WAKING_MAX_RETRIES = 6;
@@ -37,7 +40,10 @@ export function ServerWaking({
   return (
     <>
       {noindex && <meta name="robots" content="noindex" />}
-      <Alert variant={waiting ? 'default' : 'destructive'}>
+      <Alert
+        variant={waiting ? 'info' : 'destructive'}
+        icon={waiting ? <EclipseLoader className="size-5" /> : undefined}
+      >
         <AlertTitle>{title}</AlertTitle>
         <AlertDescription>
           {waiting ? (
@@ -48,7 +54,8 @@ export function ServerWaking({
             <>
               <p>O servidor não respondeu; tente de novo em instantes.</p>
               {/* Recarrega a página inteira: uma navegação para a mesma URL poderia reusar o resultado. */}
-              <a href={retryHref} className="underline">
+              <a href={retryHref} className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+                <RotateCw aria-hidden />
                 Tentar de novo
               </a>
             </>

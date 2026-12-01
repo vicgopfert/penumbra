@@ -9,8 +9,8 @@ export const metadata: Metadata = { title: 'Conta excluída', robots: { index: f
 
 export default function AccountDeletedPage() {
   return (
-    <main className="mx-auto max-w-3xl space-y-4 px-4 py-8">
-      <h1 className="text-2xl font-semibold">Conta excluída</h1>
+    <main className="shell space-y-4 py-8 md:py-12 *:measure">
+      <h1 className="title-1">Conta excluída</h1>
       <p>
         A sua conta na {siteConfig.name} foi excluída, com a biblioteca, os gostos, as sessões e as
         métricas de uso ligadas a ela. Não dá para desfazer.

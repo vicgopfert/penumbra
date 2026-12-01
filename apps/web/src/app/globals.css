@@ -2,16 +2,84 @@
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 
+/* Tema só escuro: as classes dark: que vierem do shadcn não reagem à preferência do sistema. */
 @custom-variant dark (&:is(.dark *));
 
+/* Identidade Penumbra: a interface é a sombra, os jogos são a luz. Regras e decisões em
+   docs/identidade-visual.md. Tema só escuro (decisão do autor, 30/11/2026). */
+
+@theme {
+  /* Sombra: neutros com um leve tom azul-violeta. */
+  --color-umbra-950: #08080d;
+  --color-umbra-900: #0d0d14;
+  --color-umbra-850: #14141d;
+  --color-umbra-800: #1c1c28;
+  --color-umbra-700: #262634;
+  --color-line: #34344a;
+  --color-field-border: #6a6a88;
+
+  /* Luz: texto. */
+  --color-light: #f3eee6;
+  --color-mist: #aeaabd;
+  --color-ash: #918ea6;
+
+  /* Acentos: luz quente (ação, foco, destaque) e luz fria (fora do óbvio, pouco conhecido). */
+  --color-lume: #ffb547;
+  --color-lume-bright: #ffc874;
+  --color-lume-deep: #f0a23a;
+  --color-on-lume: #1a1206;
+  --color-lume-tint: #2f251b;
+  --color-ember: #ff8a6e;
+  --color-moon: #a9b1ff;
+  --color-moon-bright: #c3c9ff;
+  --color-moon-tint: #232435;
+
+  /* Funcionais, com a tinta (a cor a 14% sobre o fundo) para selos e alertas. */
+  --color-danger: #ff6b6b;
+  --color-danger-bright: #ff9a9a;
+  --color-danger-tint: #2f1a20;
+  --color-success: #5ed6a0;
+  --color-success-bright: #8de6bd;
+  --color-success-tint: #182928;
+
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
+
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-2xl: 24px;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  --animate-eclipse-pass: eclipse-pass 2.4s var(--ease-standard) infinite;
+  --animate-light-sweep: light-sweep 1.6s ease-in-out infinite;
+
+  @keyframes eclipse-pass {
+    0% {
+      transform: translateX(-130%);
+    }
+    100% {
+      transform: translateX(130%);
+    }
+  }
+
+  @keyframes light-sweep {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(100%);
+    }
+  }
+}
+
+/* As variáveis do shadcn apontam para a paleta: os componentes existentes mudam de cor sem editar
+   as classes deles. */
 @theme inline {
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -30,95 +98,127 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
-
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  color-scheme: dark;
+  --background: var(--color-umbra-900);
+  --foreground: var(--color-light);
+  --card: var(--color-umbra-850);
+  --card-foreground: var(--color-light);
+  --popover: var(--color-umbra-800);
+  --popover-foreground: var(--color-light);
+  --primary: var(--color-lume);
+  --primary-foreground: var(--color-on-lume);
+  --secondary: var(--color-umbra-800);
+  --secondary-foreground: var(--color-light);
+  --muted: var(--color-umbra-800);
+  --muted-foreground: var(--color-mist);
+  --accent: var(--color-umbra-700);
+  --accent-foreground: var(--color-light);
+  --destructive: var(--color-danger);
+  --border: var(--color-line);
+  --input: var(--color-field-border);
+  --ring: var(--color-lume);
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* O grão fica no fundo, nunca sobre as capas: dá textura de filme e esconde as faixas que
+     degradês escuros formam em muitas telas. */
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background font-sans text-foreground antialiased;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .07 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--color-lume) 32%, transparent);
+    color: var(--color-light);
+  }
+
+  /* Um só foco por teclado em todo o site. Os campos têm o anel próprio (components/ui/input.tsx). */
+  :where(a, button, summary, select, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-lume);
+    outline-offset: 2px;
+  }
+
+  :where(input[type='checkbox'], input[type='radio']) {
+    accent-color: var(--color-lume);
+  }
+}
+
+/* Tipos (escala em docs/identidade-visual.md): crescem com a tela entre 390 e 1280 px. */
+@utility title-display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2.5rem, 1.624rem + 3.596vw, 4.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+@utility title-1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2rem, 1.562rem + 1.798vw, 3rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+@utility title-2 {
+  font-family: var(--font-display);
+  font-weight: 560;
+  font-size: clamp(1.5rem, 1.336rem + 0.674vw, 1.875rem);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+@utility overline {
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ash);
+}
+
+/* Texto corrido com no máximo cerca de 65 caracteres por linha. */
+@utility measure {
+  max-width: 68ch;
+}
+
+/* A página ocupa a largura da tela (decisão do autor, 30/11/2026), com margens que crescem com ela:
+   16 px no celular, 24 px no tablet e até 64 px nas telas largas. */
+@utility shell {
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 4rem);
+}
+
+/* Quem pede menos movimento não vê deslocamento, rolagem automática nem varredura; o
+   <ViewTransition> do React não respeita a preferência sozinho. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

@@ -9,7 +9,7 @@ export function ExamplePreview() {
   const { slug, name } = HOME_EXAMPLE_SOURCE;
   return (
     <section aria-labelledby="home-example" className="space-y-4">
-      <h2 id="home-example" className="text-xl font-semibold">
+      <h2 id="home-example" className="title-2">
         Um exemplo real
       </h2>
       <p>

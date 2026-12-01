@@ -32,7 +32,7 @@ export function GameDetails({ game }: { game: GameDetail }) {
         <GameCover name={game.name} coverImageId={game.coverImageId} size="big" preload />
         <div className="min-w-0 flex-1 space-y-6">
           <header className="space-y-2">
-            <h1 className="text-2xl font-semibold">{game.name}</h1>
+            <h1 className="title-1">{game.name}</h1>
             <UpcomingBadge releaseStatus={game.releaseStatus} />
             <p className="text-sm text-muted-foreground">{releaseLabel(game)}</p>
           </header>
@@ -55,7 +55,7 @@ export function GameDetails({ game }: { game: GameDetail }) {
             <h2 id="game-summary" className="font-medium">
               Resumo
             </h2>
-            <p className="whitespace-pre-line">{game.summary}</p>
+            <p className="measure whitespace-pre-line">{game.summary}</p>
           </section>
 
           <GameVideos media={game.media} />

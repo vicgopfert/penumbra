@@ -121,6 +121,7 @@ Se a porta 5432 estiver ocupada (outro PostgreSQL instalado, por exemplo), o
 | [`BACKLOG.md`](./BACKLOG.md) | Checklist de acompanhamento dos itens e marcos |
 | [`docs/proposta-tecnica.md`](./docs/proposta-tecnica.md) | Referência oficial durante a implementação: arquitetura, segurança, modelagem, diagramas, backlog detalhado, cronograma e riscos |
 | [`docs/proposta-conceitual.md`](./docs/proposta-conceitual.md) | Problema, pesquisas de campo, justificativa e proposta de valor |
+| [`docs/identidade-visual.md`](./docs/identidade-visual.md) | Identidade visual: tokens, tipos, componentes, movimento e acessibilidade |
 
 ## Dados
 

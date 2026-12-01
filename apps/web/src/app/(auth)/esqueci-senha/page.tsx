@@ -11,7 +11,7 @@ export default function ForgotPasswordPage() {
     <Card>
       <CardHeader>
         <CardTitle>
-          <h1>Esqueci minha senha</h1>
+          <h1 className="title-2">Esqueci minha senha</h1>
         </CardTitle>
       </CardHeader>
       <CardContent>
