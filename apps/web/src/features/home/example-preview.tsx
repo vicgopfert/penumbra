@@ -1,5 +1,4 @@
 import { CoverRow } from '@/features/games/cover-row';
-import { SimilarGameCaption } from '@/features/games/similar-game-caption';
 import { TryButton } from './home-calls';
 import { HOME_EXAMPLE_GAMES, HOME_EXAMPLE_SOURCE } from './home-example';
 import { HomeClickArea, HomeLink } from './home-links';
@@ -17,7 +16,7 @@ export function ExamplePreview() {
         montada com o seu gosto.
       </p>
       <HomeClickArea homeTarget="EXAMPLE_GAME">
-        <CoverRow items={HOME_EXAMPLE_GAMES} caption={SimilarGameCaption} />
+        <CoverRow items={HOME_EXAMPLE_GAMES} showReason showBadges />
       </HomeClickArea>
       <p className="text-sm">
         <HomeLink href={`/jogos/${slug}`} homeTarget="EXAMPLE_SOURCE" className="underline">

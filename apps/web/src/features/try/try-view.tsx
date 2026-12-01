@@ -19,7 +19,6 @@ import { track } from '@/features/metrics/tracker';
 import { ChoiceGroup, TagGroup } from '@/features/onboarding/taste-groups';
 import { listKind, listTitle } from '@/features/recommendations/lists';
 import { ModeSelector } from '@/features/recommendations/mode-selector';
-import { RecommendationCaption } from '@/features/recommendations/recommendation-caption';
 import { RecommendationGrid } from '@/features/recommendations/recommendation-grid';
 import { ApiRequestError, errorMessage } from '@/lib/api-client';
 import { previewRecommendations } from './api';
@@ -226,7 +225,7 @@ function TryResult({
                 page="TRY"
                 games={slugsOf(shelf.items)}
               >
-                <CoverRow items={shelf.items} caption={RecommendationCaption} />
+                <CoverRow items={shelf.items} showBadges />
               </TrackedList>
             </section>
           ))}

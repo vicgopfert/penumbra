@@ -9,7 +9,6 @@ import { TrackedList } from '@/features/metrics/tracked-list';
 import { useRecommendationOverview } from '@/features/recommendations/hooks';
 import { RECOMMENDATIONS_PATH } from '@/features/recommendations/lists';
 import { DISCOVERY_MODE_TEXTS } from '@/features/recommendations/modes';
-import { RecommendationCaption } from '@/features/recommendations/recommendation-caption';
 import {
   BasisNote,
   EmptyProfile,
@@ -78,7 +77,7 @@ function AccountRecommendations({ mode }: { mode: DiscoveryMode }) {
       )}
       {main.items.length > 0 ? (
         <TrackedList list="MAIN" mode={overview.data.mode} page="HOME" games={slugsOf(main.items)}>
-          <CoverRow items={main.items} caption={RecommendationCaption} />
+          <CoverRow items={main.items} showBadges />
         </TrackedList>
       ) : (
         <p>{NO_MAIN_ITEMS}</p>

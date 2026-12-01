@@ -1,51 +1,54 @@
-import type { GameSummary } from '@indie/contracts';
-import Link from 'next/link';
-import type { ReactNode } from 'react';
+import type { GameSummary, RecommendationReason } from '@indie/contracts';
 import { GAME_SLUG_ATTRIBUTE } from '@/features/metrics/game-slug-attribute';
 import { cn } from '@/lib/utils';
-import { GameCover } from './game-cover';
+import { GameTile } from './game-tile';
 
-// Com a página na largura da tela, cada capa fica com no máximo 12 rem (192 px), alinhada à esquerda,
-// até a etapa dos cards (B-136) redesenhar as fileiras.
+// Em tela larga, cada capa para em 18 rem e a fileira fica alinhada à esquerda.
 const COLUMNS = {
-  5: 'sm:grid-cols-[repeat(5,minmax(0,12rem))]',
-  6: 'sm:grid-cols-[repeat(6,minmax(0,12rem))]',
+  5: 'sm:grid-cols-[repeat(5,minmax(0,18rem))]',
+  6: 'sm:grid-cols-[repeat(6,minmax(0,18rem))]',
 } as const;
 
-// Só as capas: o nome vai no link para leitores de tela e no title para quem passa o mouse; a
-// legenda, quando houver, vem abaixo da capa, fora do link. Abaixo de 640 px, a fileira rola na
-// horizontal em vez de encolher as capas.
-export function CoverRow<Item extends { game: GameSummary }>({
+type CoverRowItem = {
+  game: GameSummary;
+  reason?: RecommendationReason | null;
+  lowKnown?: boolean;
+};
+
+// Abaixo de 640 px, a fileira rola na horizontal até a borda da tela, com a terceira capa cortada
+// para mostrar que continua; a partir daí, é uma grade de N colunas. showReason mostra o "Em comum"
+// e showBadges os selos de cada item.
+export function CoverRow({
   items,
   columns = 5,
-  caption,
+  showReason = false,
+  showBadges = false,
 }: {
-  items: readonly Item[];
+  items: readonly CoverRowItem[];
   columns?: keyof typeof COLUMNS;
-  caption?: (item: Item) => ReactNode;
+  showReason?: boolean;
+  showBadges?: boolean;
 }) {
   return (
     <ul
       className={cn(
-        'flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 sm:grid sm:overflow-visible sm:pb-0',
+        '-mx-gutter flex snap-x snap-mandatory scroll-px-gutter gap-3 overflow-x-auto px-gutter pt-1 pb-3',
+        'sm:mx-0 sm:grid sm:gap-4 sm:overflow-visible sm:p-0 lg:gap-5',
         COLUMNS[columns],
       )}
     >
-      {items.map((item) => (
+      {items.map(({ game, reason, lowKnown }) => (
         <li
-          key={item.game.slug}
-          {...{ [GAME_SLUG_ATTRIBUTE]: item.game.slug }}
-          className="w-24 shrink-0 snap-start space-y-1 sm:w-auto"
+          key={game.slug}
+          {...{ [GAME_SLUG_ATTRIBUTE]: game.slug }}
+          className="w-[40%] shrink-0 snap-start sm:w-auto"
         >
-          <Link
-            href={`/jogos/${item.game.slug}`}
-            aria-label={item.game.name}
-            title={item.game.name}
-            className="block rounded-md hover:opacity-90"
-          >
-            <GameCover name={item.game.name} coverImageId={item.game.coverImageId} size="fluid" />
-          </Link>
-          {caption?.(item)}
+          <GameTile
+            game={game}
+            reason={showReason ? reason?.features : undefined}
+            lowKnown={lowKnown}
+            badges={showBadges}
+          />
         </li>
       ))}
     </ul>

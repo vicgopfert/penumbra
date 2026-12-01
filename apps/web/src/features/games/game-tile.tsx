@@ -1,0 +1,138 @@
+import type { FeatureLabel, GameSummary } from '@indie/contracts';
+import { Lightbulb, Shapes } from 'lucide-react';
+import Link from 'next/link';
+import { useId } from 'react';
+import { Skeleton } from '@/components/ui/skeleton';
+import { LowKnownBadge } from '@/features/recommendations/low-known-badge';
+import { cn } from '@/lib/utils';
+import { GameCover } from './game-cover';
+import { UpcomingBadge } from './upcoming-badge';
+
+// Com ponteiro, a faixa sobe sobre a base da capa no hover e no foco, no fundo de umbra-950 a 88%
+// ou mais sob o texto; no toque, o motivo é uma linha abaixo do ano, sempre visível.
+const RAISED_BAND = cn(
+  'can-hover:pointer-events-none can-hover:col-start-1 can-hover:row-start-1 can-hover:mt-0 can-hover:mb-1.5 can-hover:self-end can-hover:rounded-b-md can-hover:px-3 can-hover:pt-10 can-hover:pb-3',
+  'can-hover:bg-[linear-gradient(to_top,rgb(8_8_13/0.92),rgb(8_8_13/0.88)_calc(100%-2.5rem),transparent)] can-hover:text-light',
+  'can-hover:opacity-0 can-hover:transition-[opacity,translate] can-hover:duration-160 can-hover:ease-standard can-hover:group-hover:opacity-100 can-hover:group-focus-visible:opacity-100',
+  'can-hover:motion-safe:translate-y-0.5 can-hover:motion-safe:group-hover:-translate-y-1 can-hover:motion-safe:group-focus-visible:-translate-y-1',
+);
+
+const LIFT =
+  'transition-[translate] duration-160 ease-standard motion-safe:group-hover:-translate-y-1 motion-safe:group-focus-visible:-translate-y-1';
+
+const LIT = 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100';
+
+// A variante Capa: o link inteiro tem o nome do jogo como nome acessível, e o ano, o gênero, os
+// selos e o motivo entram como descrição.
+export function GameTile({
+  game,
+  reason,
+  lowKnown = false,
+  badges = true,
+}: {
+  game: GameSummary;
+  reason?: readonly FeatureLabel[] | undefined;
+  lowKnown?: boolean | undefined;
+  badges?: boolean;
+}) {
+  const id = useId();
+  const meta = [game.firstReleaseDate?.slice(0, 4), game.genres[0]?.name]
+    .filter(Boolean)
+    .join(' · ');
+  const upcoming = badges && game.releaseStatus === 'UPCOMING';
+  const showLowKnown = badges && lowKnown;
+  const hasBadges = upcoming || showLowKnown;
+  const hasReason = !!reason && reason.length > 0;
+  const describedBy = [
+    meta && `${id}-meta`,
+    hasBadges && `${id}-badges`,
+    hasReason && `${id}-reason`,
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  return (
+    <Link
+      href={`/jogos/${game.slug}`}
+      aria-label={game.name}
+      aria-describedby={describedBy || undefined}
+      className="group grid grid-cols-1 gap-y-1 rounded-md"
+    >
+      <div className={cn('relative col-start-1 row-start-1 mb-1.5', LIFT)}>
+        <span
+          aria-hidden="true"
+          className={cn(
+            'absolute inset-0 rounded-md shadow-[0_0_0_1px_rgb(255_181_71/0.4),0_12px_32px_rgb(255_181_71/0.35)] transition-opacity duration-160 ease-standard',
+            LIT,
+          )}
+        />
+        <div className="relative overflow-hidden rounded-md">
+          <GameCover name={game.name} coverImageId={game.coverImageId} size="fluid" />
+          {game.coverImageId && (
+            <span
+              aria-hidden="true"
+              className="absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,rgb(8_8_13/0.75))]"
+            />
+          )}
+        </div>
+        {hasBadges && (
+          <span
+            id={`${id}-badges`}
+            className="absolute top-2 left-2 flex flex-col items-start gap-1"
+          >
+            {upcoming && <UpcomingBadge releaseStatus={game.releaseStatus} />}{' '}
+            {showLowKnown && <LowKnownBadge />}
+          </span>
+        )}
+      </div>
+      <span className="line-clamp-2 text-sm leading-snug font-semibold text-light">
+        {game.name}
+      </span>
+      {meta && (
+        <span id={`${id}-meta`} className="text-xs text-ash tabular-nums">
+          {meta}
+        </span>
+      )}
+      {hasReason ? (
+        <span
+          id={`${id}-reason`}
+          className={cn('mt-1 text-xs leading-snug text-mist', RAISED_BAND)}
+        >
+          <span className="inline-flex items-center gap-1 font-semibold text-lume-bright can-hover:flex can-hover:gap-1.5">
+            <Lightbulb aria-hidden className="size-3.5 shrink-0" />
+            <span>
+              Em comum<span className="can-hover:sr-only">:</span>
+            </span>
+          </span>{' '}
+          <span className="can-hover:mt-1 can-hover:line-clamp-3">
+            {reason.map(({ name }) => name).join(', ')}
+          </span>
+        </span>
+      ) : (
+        game.genres.length > 0 && (
+          <span
+            aria-hidden="true"
+            className={cn(
+              'hidden text-xs leading-snug can-hover:flex can-hover:gap-1.5',
+              RAISED_BAND,
+            )}
+          >
+            <Shapes className="mt-px size-3.5 shrink-0 text-lume-bright" />
+            <span className="line-clamp-2">{game.genres.map(({ name }) => name).join(' · ')}</span>
+          </span>
+        )
+      )}
+    </Link>
+  );
+}
+
+// No formato da Capa: capa em 264:374, nome e ano.
+export function GameTileSkeleton() {
+  return (
+    <div className="grid gap-y-1">
+      <Skeleton className="mb-1.5 aspect-264/374 w-full" />
+      <Skeleton className="h-4 w-4/5" />
+      <Skeleton className="h-3 w-1/2" />
+    </div>
+  );
+}
