@@ -16,7 +16,7 @@ import {
   InvalidFilters,
   NoGamesFound,
 } from '@/features/catalog/catalog-states';
-import { GameCard } from '@/features/games/game-card';
+import { CoverGrid } from '@/features/games/cover-grid';
 import {
   CATALOG_PATH,
   type CatalogSearchParams,
@@ -82,13 +82,7 @@ async function loadCatalog(query: GameSearchQuery) {
         </p>
         {page.items.length > 0 ? (
           <>
-            <ul className="space-y-6">
-              {page.items.map((game) => (
-                <li key={game.slug}>
-                  <GameCard game={game} />
-                </li>
-              ))}
-            </ul>
+            <CoverGrid games={page.items} />
             <CatalogPagination query={query} totalPages={page.totalPages} />
           </>
         ) : (

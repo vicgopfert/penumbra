@@ -9,9 +9,11 @@ import { GameCover } from './game-cover';
 import { UpcomingBadge } from './upcoming-badge';
 
 // Com ponteiro, a faixa sobe sobre a base da capa no hover e no foco, no fundo de umbra-950 a 88%
-// ou mais sob o texto; no toque, o motivo é uma linha abaixo do ano, sempre visível.
+// ou mais sob o texto; no toque, o motivo é uma linha abaixo do ano, sempre visível. relative põe a
+// faixa na camada da capa, que é posicionada, para ela ficar por cima mesmo sem o deslocamento
+// (com menos movimento).
 const RAISED_BAND = cn(
-  'can-hover:pointer-events-none can-hover:col-start-1 can-hover:row-start-1 can-hover:mt-0 can-hover:mb-1.5 can-hover:self-end can-hover:rounded-b-md can-hover:px-3 can-hover:pt-10 can-hover:pb-3',
+  'can-hover:relative can-hover:pointer-events-none can-hover:col-start-1 can-hover:row-start-1 can-hover:mt-0 can-hover:mb-1.5 can-hover:self-end can-hover:rounded-b-md can-hover:px-3 can-hover:pt-10 can-hover:pb-3',
   'can-hover:bg-[linear-gradient(to_top,rgb(8_8_13/0.92),rgb(8_8_13/0.88)_calc(100%-2.5rem),transparent)] can-hover:text-light',
   'can-hover:opacity-0 can-hover:transition-[opacity,translate] can-hover:duration-160 can-hover:ease-standard can-hover:group-hover:opacity-100 can-hover:group-focus-visible:opacity-100',
   'can-hover:motion-safe:translate-y-0.5 can-hover:motion-safe:group-hover:-translate-y-1 can-hover:motion-safe:group-focus-visible:-translate-y-1',
@@ -29,11 +31,13 @@ export function GameTile({
   reason,
   lowKnown = false,
   badges = true,
+  eager = false,
 }: {
   game: GameSummary;
   reason?: readonly FeatureLabel[] | undefined;
   lowKnown?: boolean | undefined;
   badges?: boolean;
+  eager?: boolean;
 }) {
   const id = useId();
   const meta = [game.firstReleaseDate?.slice(0, 4), game.genres[0]?.name]
@@ -67,7 +71,7 @@ export function GameTile({
           )}
         />
         <div className="relative overflow-hidden rounded-md">
-          <GameCover name={game.name} coverImageId={game.coverImageId} size="fluid" />
+          <GameCover name={game.name} coverImageId={game.coverImageId} size="fluid" eager={eager} />
           {game.coverImageId && (
             <span
               aria-hidden="true"

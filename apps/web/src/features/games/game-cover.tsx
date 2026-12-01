@@ -11,16 +11,19 @@ const SIZES = {
 } satisfies Record<string, { width: number; height: number; image: IgdbImageSize; fluid: boolean }>;
 
 // O nome do jogo sempre aparece ao lado ou no link, então a capa é decorativa para leitores de tela.
+// eager carrega já de início as capas da primeira fileira de uma grade, que podem ser o LCP.
 export function GameCover({
   name,
   coverImageId,
   size,
   preload = false,
+  eager = false,
 }: {
   name: string;
   coverImageId: string;
   size: keyof typeof SIZES;
   preload?: boolean;
+  eager?: boolean;
 }) {
   const { width, height, image, fluid } = SIZES[size];
   if (!coverImageId) {
@@ -45,6 +48,7 @@ export function GameCover({
       width={width}
       height={height}
       preload={preload}
+      loading={eager ? 'eager' : undefined}
       unoptimized
       className={cn(
         'shrink-0 rounded-md bg-umbra-800 object-cover',

@@ -14,7 +14,7 @@ import {
   gameCountLabel,
   parseCollectionPage,
 } from '@/features/collections/paths';
-import { GameCard } from '@/features/games/game-card';
+import { CoverGrid } from '@/features/games/cover-grid';
 import { isNotFound } from '@/lib/api-client';
 
 type CollectionPageProps = {
@@ -81,13 +81,7 @@ function CollectionGames({
 
   return (
     <>
-      <ul className="space-y-6">
-        {items.map((game) => (
-          <li key={game.slug}>
-            <GameCard game={game} />
-          </li>
-        ))}
-      </ul>
+      <CoverGrid games={items} density="roomy" />
       {totalPages > 1 && (
         <Pagination
           label={`Página ${page} de ${totalPages}`}
