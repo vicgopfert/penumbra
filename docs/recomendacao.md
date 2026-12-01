@@ -1586,3 +1586,56 @@ cartões com o motivo e 2 prateleiras, a troca de modo, os eventos só com as qu
 ver tudo" pelo cadastro até as recomendações, com o favorito sem nota e os gostos, a conta pronta sem
 mudança, a prévia presa com o aviso de servidor acordando e o 429 dentro das 21 primeiras prévias do
 minuto. O tempo em produção, pela metodologia do B-33, fica para depois do merge.
+
+**p95 em produção (30/11/2026, 19:12 a 19:26 UTC).** Pela metodologia do B-33, com o critério
+fixado antes de medir: p95 das prévias fora do cache, pela Vercel, abaixo de 1 s nos três modos. Por
+modo e caminho, 5 prévias de aquecimento e 30 fora do cache, com combinações sorteadas sem repetir
+(semente 105, entre os 240 jogos mais populares e as opções de gostos); à parte, 10 prévias
+repetidas, do cache. Uma prévia a cada 3,2 s, por causa do limite por IP. Tempo medido pelo
+cliente, mediana (p95):
+
+| Caminho | Modo | Fora do cache | Do cache |
+| --- | --- | --- | --- |
+| Pela Vercel | Mais conhecidos | 486 ms (1.026) | 184 ms (285) |
+| Pela Vercel | Só pelo seu gosto | 556 ms (1.373) | 189 ms (514) |
+| Pela Vercel | Fora do óbvio | 451 ms (1.451) | 185 ms (550) |
+| Direto no Render | Mais conhecidos | 408 ms (1.317) | 145 ms (382) |
+| Direto no Render | Só pelo seu gosto | 311 ms (795) | 140 ms (147) |
+| Direto no Render | Fora do óbvio | 387 ms (1.500) | 138 ms (147) |
+
+**Pelo critério: reprovado.** Uma das 180 prévias fora do cache, pela Vercel, no modo Só pelo seu
+gosto, voltou com 520. A resposta do cache, de 140 a 190 ms, é quase só rede; fora do cache, a
+mediana fica de 300 a 400 ms acima disso, cerca de 10 vezes o tempo local (33 ms), na instância
+gratuita de 0,1 de CPU. O tempo no servidor (`durationMs` do log do Render) não foi lido: o log só
+o autor vê. A decisão sobre o resultado fica com o autor.
+
+**Calcular só o que a prévia mostra (opção b, decisão do autor, 30/11/2026), descartado.** Com a
+instância gratuita mantida (B-103), a primeira tentativa foi fazer a prévia montar só a principal e
+as 2 primeiras prateleiras: as listas montadas só quando lidas, cada uma ordenada só até 40
+posições (a principal mais o maior entre ela e as prateleiras mostradas, o que mantém o começo de
+cada lista igual ao da conta) e a visão geral parando depois das prateleiras mostradas. Medida no
+local, nas mesmas 500 combinações (`pnpm preview:measure`, duas execuções de cada lado):
+
+| | Fora do cache, mediana | p95 |
+| --- | --- | --- |
+| Antes | 32 a 33 ms | 44 a 46 ms |
+| Com a opção (b) | 31 a 32 ms | 42 a 43 ms |
+
+Cerca de 3% de ganho. O perfil de CPU da medição (`node --cpu-prof`) mostrou o tempo nas passadas
+lineares sobre todos os candidatos, que a prévia faz de qualquer jeito para montar o que mostra: a
+semelhança dos favoritos com o catálogo, para "Porque você gostou de" (`rankLiked`, 12,6% da
+medição), a separação das prateleiras de interesse que a principal intercala (`poolsOf`, 10,7%), a
+pontuação do perfil (`scoreCandidates`, 8,3%) e as seleções (`top` e `topIndices`, cerca de 11%). O
+corte de profundidade só poupa a ordenação final, que já era barata. Pelo ganho pequeno, o autor
+descartou a mudança no código.
+
+**Limitação registrada (decisão do autor, 30/11/2026).** O p95 da prévia em produção fica acima de
+1 s (1,0 a 1,5 s fora do cache, pela Vercel) na instância gratuita de 0,1 de CPU, mantida por
+limitação financeira do autor (B-103); o B-105 foi concluído com essa ressalva, também registrada
+no RNF-03. Reescrever as passadas lineares do núcleo fica como possibilidade futura, sem item.
+
+**Teste de identidade corrigido.** A versão anterior do teste que compara a prévia com a visão geral
+de uma conta com o mesmo estado usava a principal de 20, e na base de teste não sobrava jogo para as
+prateleiras: ela comparava prateleiras vazias. O teste passou a rodar com a principal de 6 e de 3,
+prateleiras de 2 e mínimo de 1, e confere que a prévia mostra as 2 prateleiras, iguais às da conta,
+nos três modos.
