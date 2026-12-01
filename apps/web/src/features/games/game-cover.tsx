@@ -3,9 +3,10 @@ import { Eclipse } from '@/components/brand/eclipse';
 import { type IgdbImageSize, igdbImageUrl } from '@/lib/igdb';
 import { cn } from '@/lib/utils';
 
-// fluid ocupa a largura do elemento pai, na proporção da capa.
+// fluid ocupa a largura do elemento pai. A proporção 264:374 vale para todas: a capa pequena da IGDB
+// vem em 3:4, e sem ela a altura sairia do arquivo, e não do tamanho pedido.
 const SIZES = {
-  small: { width: 90, height: 128, image: 'cover_small_2x', fluid: false },
+  small: { width: 96, height: 136, image: 'cover_small_2x', fluid: false },
   big: { width: 264, height: 374, image: 'cover_big_2x', fluid: false },
   fluid: { width: 264, height: 374, image: 'cover_big_2x', fluid: true },
 } satisfies Record<string, { width: number; height: number; image: IgdbImageSize; fluid: boolean }>;
@@ -51,8 +52,8 @@ export function GameCover({
       loading={eager ? 'eager' : undefined}
       unoptimized
       className={cn(
-        'shrink-0 rounded-md bg-umbra-800 object-cover',
-        fluid && 'aspect-264/374 h-auto w-full',
+        'aspect-264/374 shrink-0 rounded-md bg-umbra-800 object-cover',
+        fluid && 'h-auto w-full',
       )}
     />
   );

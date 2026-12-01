@@ -5,6 +5,7 @@ import { useId } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { LowKnownBadge } from '@/features/recommendations/low-known-badge';
 import { cn } from '@/lib/utils';
+import { COVER_FRAME, CoverGlow } from './cover-light';
 import { GameCover } from './game-cover';
 import { UpcomingBadge } from './upcoming-badge';
 
@@ -19,10 +20,10 @@ const RAISED_BAND = cn(
   'can-hover:motion-safe:translate-y-0.5 can-hover:motion-safe:group-hover:-translate-y-1 can-hover:motion-safe:group-focus-visible:-translate-y-1',
 );
 
+// A capa acende no hover e no foco do link inteiro.
 const LIFT =
-  'transition-[translate] duration-160 ease-standard motion-safe:group-hover:-translate-y-1 motion-safe:group-focus-visible:-translate-y-1';
-
-const LIT = 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100';
+  'motion-safe:group-hover:-translate-y-1 motion-safe:group-focus-visible:-translate-y-1';
+const GLOW = 'group-hover:opacity-100 group-focus-visible:opacity-100';
 
 // A variante Capa: o link inteiro tem o nome do jogo como nome acessível, e o ano, o gênero, os
 // selos e o motivo entram como descrição.
@@ -62,14 +63,8 @@ export function GameTile({
       aria-describedby={describedBy || undefined}
       className="group grid grid-cols-1 gap-y-1 rounded-md"
     >
-      <div className={cn('relative col-start-1 row-start-1 mb-1.5', LIFT)}>
-        <span
-          aria-hidden="true"
-          className={cn(
-            'absolute inset-0 rounded-md shadow-[0_0_0_1px_rgb(255_181_71/0.4),0_12px_32px_rgb(255_181_71/0.35)] transition-opacity duration-160 ease-standard',
-            LIT,
-          )}
-        />
+      <div className={cn(COVER_FRAME, 'col-start-1 row-start-1 mb-1.5', LIFT)}>
+        <CoverGlow glowOn={GLOW} />
         <div className="relative overflow-hidden rounded-md">
           <GameCover name={game.name} coverImageId={game.coverImageId} size="fluid" eager={eager} />
           {game.coverImageId && (

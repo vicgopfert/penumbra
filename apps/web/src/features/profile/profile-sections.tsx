@@ -227,8 +227,13 @@ function ProfileGameCard({
   children: ReactNode;
 }) {
   return (
-    <GameCard game={game} linked={game.inCatalog} headingLevel="h3" titleId={titleId}>
-      {!game.inCatalog && <Badge>Fora do catálogo</Badge>}
+    <GameCard
+      game={game}
+      linked={game.inCatalog}
+      headingLevel="h3"
+      titleId={titleId}
+      badges={!game.inCatalog && <Badge>Fora do catálogo</Badge>}
+    >
       {children}
       {error && (
         <p role="alert" className="text-sm text-destructive">

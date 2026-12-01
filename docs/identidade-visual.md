@@ -97,7 +97,7 @@ fonte de reserva ajustada, para a troca não deslocar o layout.
 | `text-base` | Hanken | 16 px | 400 | 1,6 | Texto corrido |
 | `text-sm` | Hanken | 14 px | 400 | 1,5 | Metadados, descrições |
 | `text-xs` | Hanken | 12 px | 500 | 1,4 | Selos, contagens |
-| `overline` | Hanken | 12 px | 600, maiúsculas, +0,08 em | 1,2 | Rótulo acima de título |
+| `eyebrow` | Hanken | 12 px | 600, maiúsculas, +0,08 em | 1,2 | Sobretítulo (rótulo acima de título); não `overline`, que no Tailwind é o traço sobre o texto |
 
 Regras: texto corrido com `measure` (68ch); Fraunces nunca abaixo de 20 px (o nome do jogo nos cards
 fica em Hanken); números com `tabular-nums`; ênfase por peso ou pela cor `lume`, e sublinhado só para

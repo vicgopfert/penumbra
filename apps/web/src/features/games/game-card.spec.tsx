@@ -46,6 +46,36 @@ describe('GameCard', () => {
     expect(screen.getAllByText('Celeste')).toHaveLength(2);
   });
 
+  it('os selos recebidos ficam no cabeçalho, ao lado do nome, e os filhos no fim do painel', () => {
+    render(
+      <GameCard game={sampleGame()} badges={<span>Fora do catálogo</span>}>
+        <button type="button">Tirar de Favoritos</button>
+      </GameCard>,
+    );
+
+    const heading = screen.getByRole('heading', { level: 2, name: 'Celeste' });
+    expect(heading.parentElement).toContainElement(screen.getByText('Fora do catálogo'));
+    expect(screen.getByRole('article').lastElementChild?.lastElementChild).toBe(
+      screen.getByRole('button', { name: 'Tirar de Favoritos' }),
+    );
+  });
+
+  it('a capa abre a mesma ficha, fora do Tab e do leitor de tela', () => {
+    const { container } = render(<GameCard game={sampleGame()} />);
+
+    expect(screen.getAllByRole('link')).toHaveLength(1);
+    const cover = container.querySelector('a[aria-hidden="true"]');
+    expect(cover).toHaveAttribute('href', '/jogos/celeste');
+    expect(cover).toHaveAttribute('tabindex', '-1');
+    expect(cover).toContainElement(container.querySelector('img'));
+  });
+
+  it('sem link, nem o nome nem a capa abrem a ficha', () => {
+    const { container } = render(<GameCard game={sampleGame()} linked={false} />);
+
+    expect(container.querySelector('a')).not.toBeInTheDocument();
+  });
+
   it('sem link, o nome aparece como texto; o nível do título pode descer', () => {
     render(<GameCard game={sampleGame()} linked={false} headingLevel="h3" />);
 
