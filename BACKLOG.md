@@ -6,6 +6,7 @@ Checklist de acompanhamento. Detalhes completos de cada item (critério de concl
 **Marcos:** M0 (semana 2) · M1 (semana 12) · M2 (semana 16) · M3 (semana 18, 21/02/2027) · Congelamento para a escrita (semana 23, 28/03/2027) · Banca (data a confirmar com o orientador, até 24/04/2027). **Alterado em 24/11/2026 (decisão do autor):** eram Congelamento (semana 20), M3 (semana 22) e Banca (semana 24); o congelamento do modelo foi revogado, e o marco "Congelamento" passa a ser o congelamento para a escrita dos resultados do TCC, depois da rodada 4 da avaliação offline e do B-44.
 **Prioridade (11/11/2026, decisão do autor):** a partir desta data, toda funcionalidade nova entra como P1 por padrão e só vai para P0 com aprovação explícita do autor. Os itens P0 acrescentados em 11/11/2026 somam cerca de 90 h no ponto médio e aproximam o plano do limite da capacidade (recálculo na seção 13 de `docs/proposta-tecnica.md`, "Capacidade"). **D1 (24/11/2026, decisão do autor):** os itens marcados P0 no plano de evolução do produto aprovado pelo autor em 24/11/2026 (B-99 a B-114 e as promoções do B-52 e do B-54) estão aprovados como P0, pela mesma regra.
 **Organização:** por sprint, na ordem da tabela de sprints da seção 13 de `docs/proposta-tecnica.md`. A sigla depois do esforço é o épico do item. **Alterado em 24/11/2026 (decisão do autor):** as sprints S1 a S10 ficam como histórico; a parte aberta segue as fases do plano de evolução do produto aprovado pelo autor em 24/11/2026 (seção 14 de `docs/proposta-tecnica.md`), seguidas de P1, P2 e P3 fora das fases.
+**Redesign (30/11/2026, decisão do autor):** o redesign da identidade visual (épico E15, B-135 a B-143) entra como P0 do B-135 ao B-142 e P1 no B-143, com aprovação explícita do autor (regra de prioridade). Ele não substitui a Fase 3: as duas são intercaladas na ordem da seção "Fase R", abaixo, com um ponto de controle em 15/01/2027. A direção visual aprovada está em `docs/identidade-visual.md`; as notas "o visual definitivo fica com a designer" dos itens abaixo passam a valer como "segue `docs/identidade-visual.md`".
 
 Marque `[x]` ao concluir um item (quando o CI estiver verde, o teste da regra principal existir, o Swagger estiver atualizado se houver endpoint novo, e a mudança estiver implantada), e o épico quando todos os itens dele estiverem concluídos.
 
@@ -26,6 +27,7 @@ Marque `[x]` ao concluir um item (quando o CI estiver verde, o teste da regra pr
 - [ ] **E12** Retorno (acrescentado em 24/11/2026)
 - [ ] **E13** Estúdios e neutralidade (acrescentado em 24/11/2026)
 - [ ] **E14** Medição e base técnica (acrescentado em 24/11/2026)
+- [ ] **E15** Identidade visual e redesign (acrescentado em 30/11/2026)
 
 ## S1 — Fundação e viabilidade dos dados (semanas 1–2)
 
@@ -378,6 +380,51 @@ Entrega: o visitante entende a proposta e vê uma recomendação com motivo sem 
   - [ ] Incluir as capturas, as artes e os trailers na origem dos dados (B-134)
   - [ ] Página pública com cada regra nova da seção 12 da proposta técnica que estiver implementada e com a lista de exceções do critério
 
+## Fase R — Identidade visual e redesign (a partir de 30/11/2026)
+
+Entrega: a interface inteira na identidade Penumbra antes do teste de usabilidade, para o B-44 medir a interface que vai à banca. Esforço estimado: cerca de 90 h (B-135 a B-142), numa faixa de 65 a 120 h. Plano aprovado pelo autor em 30/11/2026: uma etapa por vez, cada uma apresentada e aprovada antes da seguinte; qualidade visual e fidelidade à direção aprovada são critérios de conclusão, além do código.
+
+**Ordem de execução, intercalada com a Fase 3 (decisão do autor, 30/11/2026).** Mantém a ordem do redesign aprovada pelo autor e a ordem interna da Fase 3 (dados antes das regras; motivo e ações depois). As partes visuais da Fase 3 (B-106 a B-112) vêm depois da fundação e dos cards, para já nascerem com os componentes novos:
+
+1. B-135 — Etapa 0: fundação
+2. B-136 — Cards de jogos, fileira e grade
+3. B-137 — Página inicial
+4. B-25 — "Como funciona", primeira versão, já na identidade nova
+5. B-138 — Catálogo
+6. B-108 — Análises da Steam
+7. B-110 — Situação "jogável agora"
+8. B-111 — Anúncios parados
+9. B-139 — Coleções
+10. B-140 — Recomendações
+11. B-112 — Lista principal só com jogáveis
+12. B-109 — Piso de qualidade e rodada 4
+13. B-106 — Motivo na visão geral
+14. B-107 — Ações no card
+15. B-141 — Login e autenticação
+16. B-142 — Ficha, partida a frio e experimentar
+17. Portão: B-44 e B-45
+
+**Ponto de controle em 15/01/2027.** Se o B-138 não estiver pronto, cortar nesta ordem, só até recuperar o atraso: o B-142 fica só com a base da Etapa 0; o B-139 vai para depois do Portão (as coleções não estão nas tarefas do B-44); o B-141 fica só com o formulário novo, sem o painel de arte. Nunca cortar: a Fase 3, o B-44, o B-135, o B-136, o B-137, o B-138 e o B-140.
+
+- [ ] **B-135** (G, E15) Etapa 0: fundação da identidade. Acrescentado em 30/11/2026, P0 com aprovação explícita do autor. Tokens, fontes, tema escuro, marca, componentes base, cabeçalho, rodapé e estados; cada página mantém a composição atual até a etapa dela. Sem dependências
+  - [x] Fontes pelo `next/font/local` (desvio aprovado: no lugar do `next/font/google`), com a Fraunces instanciada (`SOFT 100`, `WONK 0`) e a Hanken Grotesk no recorte latino, licenças OFL ao lado
+  - [x] Tokens em `globals.css` (cor, raio, curva, animações), as variáveis do shadcn apontando para eles, `color-scheme: dark`, foco por teclado único, grão no fundo e o bloco de `prefers-reduced-motion`
+  - [x] Página na largura da tela (`shell`, decisão do autor: no lugar do contêiner de 1280 px), texto corrido limitado por `measure`; títulos de página e de seção em Fraunces (`title-1`, `title-2`)
+  - [x] Marca: eclipse, logotipo, carregamento, `icon.svg`, `apple-icon.png` e `opengraph-image.png`
+  - [x] Componentes base: botão, campo, alerta (com sucesso e informação), card, selo, esqueleto, paginação; selos "Em breve", "Pouco conhecido" e "Fora do catálogo" com ícone; capa ausente desenhada; "Tentar de novo" com ícone
+  - [x] Cabeçalho fixo com a seção atual (`aria-current`) e menu do celular (Dialog do Radix); rodapé com as seções, os links legais e a atribuição à IGDB
+  - [x] Testes: os existentes passando; novos para a seção atual, o menu do celular e os selos
+  - [x] `docs/identidade-visual.md`
+  - [ ] Conferência no navegador a 390, 768 e 1280 px, com e sem sessão, foco por teclado, "reduzir movimento" e capturas de antes e depois
+  - [ ] CI verde, implantado e conferido em produção; aprovado pelo autor
+- [ ] **B-136** (M, E15) Cards de jogos, fileira e grade (variantes Capa, Linha e Destaque). Acrescentado em 30/11/2026, P0. Depende do B-135
+- [ ] **B-137** (M, E15) Página inicial. Acrescentado em 30/11/2026, P0. Depende do B-136. Mantém os critérios abertos do B-104 (medidos no B-44)
+- [ ] **B-138** (G, E15) Catálogo: filtros no painel do celular, filtros ativos em chips, grade de capas. Acrescentado em 30/11/2026, P0. Depende do B-136
+- [ ] **B-139** (M, E15) Coleções. Acrescentado em 30/11/2026, P0. Depende do B-136
+- [ ] **B-140** (M, E15) Recomendações e o seletor de modo como "dial de luz". Acrescentado em 30/11/2026, P0. Depende do B-136
+- [ ] **B-141** (M, E15) Login e autenticação. Acrescentado em 30/11/2026, P0. Depende do B-135
+- [ ] **B-142** (M, E15) Ficha, partida a frio e experimentar, as telas do B-44 fora das seis áreas. Acrescentado em 30/11/2026, P0. Depende do B-136
+
 ## Fase 3 — Confiança e reação
 
 Entrega: toda recomendação tem motivo visível, evidência de qualidade e situação correta, e a pessoa corrige a lista na hora. Esforço estimado: cerca de 44 h. Dados antes das regras que os usam; o motivo e as ações vêm depois, para mostrar a qualidade e a situação já corretas.
@@ -562,6 +609,7 @@ Entrega: dois ensaios realizados, texto entregue, slides revisados. Os itens aba
 
 **Alterado em 24/11/2026 (decisão do autor):** os P1 do plano de evolução estão nas fases 4 e 5; ficam aqui o P1 que não entrou em nenhuma fase e os itens absorvidos, que não são apagados.
 
+- [ ] **B-143** (P, E15) Perfil, páginas legais e 404 na identidade nova. Acrescentado em 30/11/2026, P1 (decisão do autor): já ficam coerentes com a Etapa 0 (B-135); a composição própria vem depois do Portão
 - [ ] **B-53** (M) Edição de nome e troca de senha — **Alterado em 24/11/2026 (decisão do autor):** continua P1, fora das fases: o plano de evolução não o colocou em nenhuma fase
   - [ ] A troca do e-mail da conta, fora do escopo do B-98, pode entrar aqui, com nova confirmação do endereço novo (decisão do autor, 21/11/2026). Até lá, quem digitou o e-mail errado no cadastro cria uma conta nova
 - [ ] **B-49** (P) Registro de cliques de saída — **Alterado em 24/11/2026 (decisão do autor):** absorvido pelo B-100, que registra os cliques de saída junto com os outros eventos de produto
@@ -707,3 +755,5 @@ Ver seção 15 de `docs/proposta-tecnica.md` para a ordem e as condições de en
 ## Ordem de corte, se atrasar (24/11/2026)
 
 **Alterado em 24/11/2026 (decisão do autor):** substitui a regra "Se o atraso passar de uma sprint" de 11/11/2026. Cortar, de cima para baixo, só até recuperar o atraso: B-126 → B-119 → B-118 (com o B-117) → B-120 → B-121 → B-125. Depois deles, os passos 3, 5, 6 e 7 do plano de corte da seção 16 do documento: Swagger sem exemplos; partida a frio sem a etapa de avaliação; perfil só leitura; catálogo reduzido por data de lançamento. **Nunca cortar:** as fases 0 a 3, o B-44, contas e sessão, ingestão com critério indie e vetores, catálogo e ficha, avaliações, partida a frio mínima, recomendações com motivo e modos, avaliação offline, testes críticos, implantação e contingência local.
+
+**Acrescentado em 30/11/2026 (decisão do autor):** antes do Portão, o redesign tem a própria ordem de corte, no ponto de controle de 15/01/2027 (seção "Fase R"): B-142 só com a base → B-139 depois do Portão → B-141 sem o painel de arte. A Fase 3 e o B-44 continuam fora de qualquer corte.
