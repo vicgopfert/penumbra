@@ -117,4 +117,18 @@ Total: 160 de 160 conferências na rodada final. Na primeira rodada completa, 15
 
 ## Conferência em produção
 
-Depois do merge.
+Depois do merge do PR #109 (`main` em `8ed2925`, Vercel pronta em 28/11/2026, às 17:08 UTC), com os critérios fixados antes de medir (`~/indie-discovery-b114/criterios.md`):
+
+- **`check-b114.mjs` com `--sample=200`, em 28/11/2026, às 17:19 UTC:** 143 de 144 conferências.
+  - **Sitemap:** 23.957 URLs (as 23.942 fichas, igual ao `total` da API, as 10 coleções e as 5 páginas fixas), sem repetição, sem páginas da conta nem filtros, todas com o endereço de produção; 1,76 MB de XML, servido em 3,7 s.
+  - **215 URLs visitadas** (200 fichas sorteadas com a semente `b114`, as coleções e as páginas fixas) em 33 s, com 2 pedidos em paralelo (mediana 264 ms, p95 398 ms): todas com status 200, sem `noindex` e com o *canonical* certo. Nenhuma com o aviso de servidor acordando.
+  - **As 10 fichas da amostra,** com o *user agent* de um navegador e com o do Googlebot: as mesmas conferências do JSON-LD, do título e da descrição da conferência local, todas certas. Página inicial com o `WebSite` e o *canonical*; catálogo filtrado com o *canonical* em `/catalogo`; ficha inexistente com 404 e sem JSON-LD.
+  - **A falha** foi da expectativa do script, e não do site: ele ainda procurava `Disallow: /internal/`, a linha que saiu do `robots.txt` com a rota de revalidação, na correção do B-102 que entrou no mesmo merge. O script foi corrigido, e a conferência não foi repetida.
+  - **Fichas fora do sorteio:** `03-dot-04`, `10-hours-before-sunrise` e `100-cats-lost-in-italy`, reservadas para a medição da expiração do B-102 (decisão do autor), para nenhuma visita renovar a cópia delas.
+- **Tamanho de `GET /api/sitemap`** (regra do arquivo único, limite de 1,5 MB): 448.174 bytes (0,43 MB), medido em 01/12/2026, às 00:58 UTC. Arquivo único, sem índice.
+- **Schema Markup Validator nas 10 fichas da regra** (critério de conclusão): o item `VideoGame` com 0 erros e 0 avisos nas 10. A amostra saiu do sitemap de produção lido em 30/11/2026, às 00:18 UTC (23.973 fichas), sem exclusão, porque a medição do B-102 já tinha terminado:
+  - sorteadas: `heavy-metal-death-can`, `penko-park`, `heartworm`, `awesome-pea`, `bean-beasts`, `pipe-push-paradise` e `celestial-lumina`;
+  - casos-limite: `candy-box` (sem idiomas), `ultrabugs` ("Em breve" sem data) e `fickle-card-legend` (sem desenvolvedora).
+
+  A validação foi feita pelo autor no navegador, em 30/11/2026, pela opção "Fetch URL": o validador bloqueou os pedidos automáticos com captcha e status 429, e o bloqueio continuava em 30/11, às 13:07 UTC.
+- **Conferência adicional, que não conta para a regra:** a amostra de 10 fichas da conferência de 28/11, sorteada do sitemap daquele dia sem as três fichas do B-102, passou no validador pelos pedidos automáticos em 30/11/2026, entre 00:18:24 e 00:18:35 UTC, também com o `VideoGame` com 0 erros e 0 avisos nas 10. Ela não conta porque a regra pede a amostra do sitemap lido no dia da validação.
