@@ -432,7 +432,7 @@ Entrega: a interface inteira na identidade Penumbra antes do teste de usabilidad
   - [x] Conferência no navegador a 375, 768 e 1280 px (e 640, 660 e 800 para os selos), com e sem sessão, teclado, "reduzir movimento", toque emulado e sem rolagem lateral
   - [x] CI verde, implantado e conferido em produção (páginas públicas a 375, 768 e 1280 px; com a sessão do autor, recomendações, "ver mais" e perfil. A fileira "Para você" da home não aparece para a conta do autor, sem `onboardingCompletedAt`, pela regra anterior ao B-136; foi conferida localmente)
   - [x] Aprovado pelo autor em 01/12/2026
-- [ ] **B-137** (M, E15) Página inicial. Acrescentado em 30/11/2026, P0. Depende do B-136. Mantém os critérios abertos do B-104 (medidos no B-44). Plano aprovado pelo autor em 01/12/2026
+- [x] **B-137** (M, E15) Página inicial. **Concluído em 02/12/2026:** PR #121, conferido em produção e aprovado pelo autor. Acrescentado em 30/11/2026, P0. Depende do B-136. Mantém os critérios abertos do B-104 (medidos no B-44). Plano aprovado pelo autor em 01/12/2026
   - [x] Topo: o título em duas partes (a primeira oração em `title-display`, o resto menor, com "fugir do óbvio" aceso), as mesmas chamadas, e a prévia ao lado na mesma caixa com e sem sessão
   - [x] Prévia sem sessão: a constelação do exemplo de Celeste, com as linhas e o termo que só cada jogo tem; com sessão, "Para você" com o primeiro jogo maior e aceso. Fileira no celular, capas em volta de 768 a 1535 px e órbita a partir de 1536 px (tamanhos e ângulos revistos a pedido do autor)
   - [x] Selos só com o ícone em capa de menos de 112 px (o texto no `title` e na descrição do link), o que encerra o limite da fileira de 6 registrado no B-136
@@ -444,8 +444,8 @@ Entrega: a interface inteira na identidade Penumbra antes do teste de usabilidad
   - [x] Lighthouse da página inicial, 4 rodadas alternadas de 5 execuções de cada lado (local): celular, nota 90 → 89, TBT 221 → 222 ms, CLS 0 → 0,007, LCP 3,08 → 3,24 s (+155 ms, p ≈ 0,003, nas 4 rodadas, com o mesmo elemento de LCP, que não anima); desktop sem diferença. Diferença registrada no PR, com a hipótese da simulação do Lighthouse, a conferir em produção (decisão do autor)
   - [x] `docs/identidade-visual.md`: seção "Página inicial", o movimento, a regra dos selos só com ícone e as decisões desta etapa
   - [x] Conferência no navegador a 375, 768, 1280, 1440 e 1920 px, com e sem sessão, teclado, "reduzir movimento", toque emulado, volta pelo "voltar" com a página rolada até as coleções, aba de rede (a luz não é baixada no celular) e sem rolagem lateral
-  - [ ] CI verde, implantado e conferido em produção
-  - [ ] Aprovado pelo autor
+  - [x] CI verde, implantado e conferido em produção (sem sessão e com a sessão do autor, a 375, 768, 1280 e 1920 px: sem rolagem lateral, volta pelo "voltar" na posição exata e sem nada sumindo, teclado, "reduzir movimento", luz só com mouse. O "Para você" em órbita não aparece para a conta do autor, sem `onboardingCompletedAt`, pela regra anterior ao B-137; foi conferido localmente. Lighthouse do celular em produção, 20 execuções: nota 91, LCP 2,60 s, TBT 219 ms, CLS 0)
+  - [x] Aprovado pelo autor em 02/12/2026
 - [ ] **B-138** (G, E15) Catálogo: topo, filtros no painel do celular, filtros ativos em chips e paginação. A grade de capas entrou no B-136 (decisão do autor, 01/12/2026). Acrescentado em 30/11/2026, P0. Depende do B-136
 - [ ] **B-139** (M, E15) Coleções: vitrine com os cards em portal, topo da página da coleção e paginação. A grade de capas da página da coleção entrou no B-136 (decisão do autor, 01/12/2026). Acrescentado em 30/11/2026, P0. Depende do B-136
 - [ ] **B-140** (M, E15) Recomendações e o seletor de modo como "dial de luz". Acrescentado em 30/11/2026, P0. Depende do B-136
