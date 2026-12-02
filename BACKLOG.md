@@ -352,7 +352,7 @@ Entrega: o visitante entende a proposta e vê uma recomendação com motivo sem 
 - [ ] **B-113** (P, E10) Nomes e explicação dos modos. Acrescentado em 24/11/2026, P0 com aprovação explícita do autor (D1). "Equilibrado: só pela afinidade" promete o equilíbrio entre conhecidos e desconhecidos que 46,7% pediram, mas o modo ignora a popularidade. Rótulos que dizem o que o modo faz, com uma frase sob o seletor e o efeito na lista ("6 de 20 pouco conhecidos"). Os valores da API não mudam. Sem dependências. **D5 (24/11/2026, decisão do autor):** os modos passam a se chamar "Mais conhecidos", "Só pelo seu gosto" e "Fora do óbvio"; os enums da API (`popular`, `balanced`, `discovery`) não mudam — **Alterado em 28/11/2026 (decisões do autor):** uma frase sob cada botão ("Seu gosto, puxando para os jogos que mais gente conhece.", "Só a afinidade com o seu gosto; a popularidade não conta." e "Seu gosto, puxando para os jogos que pouca gente conhece."); o efeito só no "ver mais" do Fora do óbvio, contado na página com o `lowKnown` que a API já manda ("6 destes 20 jogos entraram por serem pouco conhecidos…"), sem contagem na visão geral; nomes e frases em `apps/web/src/features/recommendations/modes.ts`; política com os nomes novos, sem nova vigência; documentos de medição com os nomes antigos (`docs/recomendacao.md`)
   - [x] Rótulos da D5 no seletor, com a frase e o efeito na lista — conferido em produção em 28/11/2026 (PR #110): 22 de 22 conferências a 390 e a 1280 px, com a contagem do "ver mais" igual aos selos e ao `lowKnown` da API
   - [ ] No B-44, os jogadores descrevem a diferença entre os modos com as próprias palavras — fica aberto até o teste de usabilidade (decisão do autor)
-  - [ ] Textos iguais no "Como funciona" (B-25) — cumprido pelo B-25, que usa os textos de `modes.ts` (decisão do autor)
+  - [x] Textos iguais no "Como funciona" (B-25) — cumprido pelo B-25, que usa os textos de `modes.ts` (decisão do autor); cumprido em 02/12/2026
 - [x] **B-134** (G, E3) Mídia na ficha do jogo: capturas, arte de destaque e trailer (F-61). **Concluído em 30/11/2026:** PR #114, conferido em produção (`docs/ingestao.md`, seção "Mídia da ficha (B-134)"). Acrescentado em 24/11/2026, P0 com aprovação explícita do autor (regra de prioridade de 11/11/2026). Hoje a ficha (B-24) mostra só a capa, e ela não ajuda o jogador a se interessar pelo jogo. A IGDB, que já é a fonte do catálogo, tem `screenshots` e `artworks` (pelo `image_id`, servidos pela mesma CDN da capa, nos tamanhos `t_screenshot_med`, `t_screenshot_big`, `t_screenshot_huge`, `t_720p` e `t_1080p`) e `videos` (o id do vídeo no YouTube e o `name`, que diz se é trailer, gameplay etc.). Nada vai para armazenamento na nuvem: o banco guarda só os ids, e a URL é montada para a CDN da IGDB ou para o YouTube. **Por que antes do Portão:** a ficha precisa estar completa antes do teste de usabilidade (B-44), na primeira quinzena de fevereiro de 2027; o congelamento para a escrita é na semana 23 (28/03/2027). **Por que não mexe na recomendação:** é só exibição, de uma fonte que já existe; o vetor, as prateleiras e o motivo não mudam. **Esforço G, cerca de 16 h:** sonda com regras e conferência à mão (3 h); ingestão com migration, gravação por diferença e nova medição de memória e banco (5 h); contrato e rota (2 h); ficha com galeria acessível e trailer sob clique (4 h); política de privacidade e conferências no navegador (2 h). Fica em M só se a sonda tirar o trailer e a arte. Depende do B-13 e do B-24, feitos
   - [x] **Sonda de cobertura, só leitura, com as regras de decisão escritas antes de medir:** no catálogo de produção, a fração de jogos com pelo menos 1 e com pelo menos 3 capturas, com pelo menos 1 arte e com pelo menos 1 vídeo, separada por quartil de popularidade e por lançado ou "Em breve". Medição e regras em `docs/ingestao.md`. **Regras propostas, a aprovar pelo autor antes da medição:**
     - galeria como bloco da ficha se pelo menos 60% do catálogo tem 1 captura ou mais e pelo menos 40% no quartil de menor popularidade; abaixo disso, ela vira um extra discreto (um link "Ver imagens" que abre a galeria), para a ficha do jogo pequeno não parecer vazia
@@ -366,19 +366,23 @@ Entrega: o visitante entende a proposta e vê uma recomendação com motivo sem 
   - [x] **Ficha:** arte como fundo de destaque, quando houver; galeria com miniaturas carregadas sob demanda e ampliação acessível pelo teclado; trailer com miniatura e iframe carregado só no clique (`youtube-nocookie.com`). Imagens direto da CDN, sem o otimizador da Vercel. Sem mídia, a ficha fica como hoje. O frontend não tem CSP hoje (conferido em 24/11/2026: o `next.config.ts` só define o `Referrer-Policy` de duas páginas); se ganhar uma antes, ela precisa permitir o `frame-src` de `https://www.youtube-nocookie.com`. A atribuição à IGDB continua cobrindo as imagens. **Desvio aprovado no plano:** o trailer não usa a miniatura do YouTube (`i.ytimg.com` contataria o Google ao abrir a página); o pôster é a primeira captura da IGDB
   - [x] **Política de privacidade atualizada antes do deploy** (regra do B-101): o navegador passa a buscar mais imagens na CDN da IGDB, e o clique no trailer carrega o player do YouTube (Google, EUA), que recebe o IP mesmo pelo `youtube-nocookie.com`. Atualizar a seção "O que o seu navegador busca em outros sites", o histórico em `apps/web/src/config/legal.ts`, o `docs/privacidade.md` e o R-26. Carregar o iframe só no clique evita contato com o YouTube de quem não quer ver o trailer (acrescentado em 24/11/2026) — **Feito em 30/11/2026:** no ar com o merge do PR #114, "Em vigor desde 30 de novembro de 2026"
   - [x] Conferido no navegador, local e em produção, a 390 e a 1280 px, com e sem mídia, e com a CDN da IGDB bloqueada: a ficha continua funcionando — **Feito em 30/11/2026:** 20 de 20 conferências no local e 20 de 20 em produção (`check-b134.mjs`, fora do repositório), depois da primeira ingestão com a mídia
-- [ ] **B-25** (P, E3) Página "Como funciona" (lista grandes empresas, estúdios controlados e exceções manuais com motivo e fonte) — **Alterado em 24/11/2026 (decisão do autor):** continua P0; a primeira versão vai na Fase 2 e é atualizada com os itens das fases seguintes
-  - [ ] Se o B-75 (P1) entrar: listar também os estilos e as palavras-chave de cada um
-  - [ ] Explicar como os jogos semelhantes da ficha são escolhidos (cosseno, sem popularidade, motivo em comum)
-  - [ ] Explicar de onde vêm as plataformas e os links de loja (IGDB e id da Steam) e a ordem alfabética das lojas
-  - [ ] Explicar que o preço e a demo vêm da Steam, atualizados uma vez por dia — alterado em 24/11/2026: condicionado ao B-86 (P2) e ao B-90 (P1)
-  - [ ] Explicar que o sorteio escolhe entre os N primeiros de cada lista, sem repetir — alterado em 24/11/2026: condicionado ao B-92 (P3)
-  - [ ] Explicar de onde vêm os dados do estúdio e como o país dele é definido — alterado em 24/11/2026: quando o B-94 existir
-  - [ ] Regra de neutralidade escrita: nada que um estúdio faça muda pontuação ou ordem; as inclusões manuais ficam listadas com motivo e fonte, também as do B-125, quando ele existir (acrescentado em 24/11/2026)
-  - [ ] Explicar o que cada modo faz, com os nomes da D5 (B-113) — com os nomes e as frases de `apps/web/src/features/recommendations/modes.ts`, para os textos não divergirem (acrescentado em 28/11/2026)
-  - [ ] Explicar o piso de qualidade e a joia (B-109)
-  - [ ] Explicar de onde vêm a situação, as datas e as análises (B-108, B-110)
-  - [ ] Incluir as capturas, as artes e os trailers na origem dos dados (B-134)
-  - [ ] Página pública com cada regra nova da seção 12 da proposta técnica que estiver implementada e com a lista de exceções do critério
+- [ ] **B-25** (P, E3) Página "Como funciona" (lista grandes empresas, estúdios controlados e exceções manuais com motivo e fonte) — **Alterado em 24/11/2026 (decisão do autor):** continua P0; a primeira versão vai na Fase 2 e é atualizada com os itens das fases seguintes. **Plano aprovado pelo autor em 02/12/2026:** a primeira versão fecha o B-25, e cada regra que ainda não existe passa para o item que a cria (decisão 6): preço e demo no B-86 e no B-90, sorteio no B-92, dados do estúdio no B-94, piso e joia no B-109 (que já tinha o subitem), situação, datas e análises no B-108 e no B-110, inclusões do canal no B-125 (que já tinha o subitem). O subitem dos estilos sai sem destino, porque o B-75 foi substituído pelo B-78
+  - [x] Página `/como-funciona`, estática, com as listas e os números lidos no build dos mesmos arquivos da API (`apps/api/config/indie-criteria.json` e `recommendation.json`), por um esquema só dos campos públicos: os ids da IGDB, as justificativas, os textos de política e as notas de pesquisa dos estúdios não chegam ao HTML nem ao navegador (conferido no build)
+  - [x] O critério indie, as grandes empresas, os estúdios controlados e as exceções, com motivo, data e fonte (a lista de exceções do critério)
+  - [x] Explicar como os jogos semelhantes da ficha são escolhidos (cosseno, sem popularidade, motivo em comum)
+  - [x] Explicar de onde vêm as plataformas e os links de loja (IGDB e id da Steam) e a ordem alfabética das lojas
+  - [x] Regra de neutralidade escrita: nada que um estúdio faça muda pontuação ou ordem; as inclusões manuais ficam listadas com motivo e fonte (as do B-125 entram com ele)
+  - [x] Explicar o que cada modo faz, com os nomes e as frases de `apps/web/src/features/recommendations/modes.ts`, para os textos não divergirem
+  - [x] Incluir as capturas, as artes e os trailers na origem dos dados (B-134)
+  - [x] Página pública com cada regra da seção 12 da proposta técnica que está implementada: perfil, afinidade, modos, motivo, "pouco conhecido", prateleiras, desempate e perfil vazio, com os números num "Os números" que se abre
+  - [x] Link "Como funciona" no rodapé e o caminho no sitemap (B-114); o link a partir do painel "Com motivo." da página inicial fica para depois (decisão do autor)
+  - [x] Testes: a página (seções, sumário, listas, exceções com fonte e modos com os textos de `modes.ts`), o esquema público (nada interno passa) e o rodapé e o sitemap com o caminho novo
+  - [x] `docs/identidade-visual.md`: seção "Página de texto", que o B-142 reaproveita em termos e privacidade
+  - [x] Lighthouse local, 2 rodadas de 5 execuções alternadas com a política de privacidade (a outra página de texto): celular 81 a 87 contra 87 a 88, LCP 3,1 contra 2,9 s, TBT 360 a 410 contra 325 ms; desktop 100 nas duas; CLS 0. A diferença vem do volume (59 estúdios e 53 empresas); as classes das células ficaram na tabela, uma vez só, o que tirou 37% do HTML
+  - [x] Conferência no navegador a 375, 768, 1280 e 1920 px, com e sem sessão, com as listas fechadas e abertas: sem rolagem lateral, teclado (sumário, `<details>` e fontes), sumário marcando a seção atual e "reduzir movimento"
+  - [ ] Conferir na prévia da Vercel que o build encontra os arquivos de `apps/api/config` (decisão do autor)
+  - [ ] CI verde, implantado e conferido em produção
+  - [ ] Aprovado pelo autor
 
 ## Fase R — Identidade visual e redesign (a partir de 30/11/2026)
 
@@ -461,11 +465,13 @@ Entrega: toda recomendação tem motivo visível, evidência de qualidade e situ
   - [ ] RNF-02 mantido: nenhuma requisição de usuário chama IGDB ou Steam
   - [ ] Atribuição visível onde o número aparece
   - [ ] Testes do mapeamento, da escala e do cálculo de `q_j`
+  - [ ] "Como funciona" atualizado (B-25): de onde vêm as análises (subitem passado do B-25 em 02/12/2026, decisão do autor)
 - [ ] **B-110** (M, E10) Situação "jogável agora": acesso antecipado e precisão da data. Acrescentado em 24/11/2026, P0 com aprovação explícita do autor (D1). A situação vem só da data (`igdb.mapper.ts`), então jogos em acesso antecipado aparecem como "Em breve"; a data de muitos "Em breve" tem só precisão de ano ou trimestre e é gravada como dia exato (registrado no B-95). Medir primeiro o `game_status` da IGDB (hoje lido só para cancelados) e a indicação de acesso antecipado da Steam nos jogos com id dela, com a regra escrita antes. Nova situação `EARLY_ACCESS` e selo "Acesso antecipado". Pedir `release_dates` com `date_format` e gravar a precisão; a ficha mostra "2027" ou "1º tri. 2027" em vez de um dia inventado. Sem dependências; o B-54 mantém atualizado
   - [ ] Medição com 20 casos conferidos à mão, como no B-84
   - [ ] Friday Night Funkin' e Voices of the Void, que aparecem como "Em breve" (observado em produção em 24/11/2026), aparecem como acesso antecipado
   - [ ] Filtro de situação do catálogo com o valor novo
   - [ ] Ficha com a data na precisão gravada; testes do mapeamento
+  - [ ] "Como funciona" atualizado (B-25): de onde vêm a situação e as datas (subitem passado do B-25 em 02/12/2026, decisão do autor)
 - [ ] **B-111** (P, E10) Anúncios parados fora das recomendações. Acrescentado em 24/11/2026, P0 com aprovação explícita do autor (D1). Anúncio sem data fica para sempre: The Last Night continua no catálogo como "Em breve", sem data (observado em produção em 24/11/2026). Medir a distribuição de "Em breve" sem data pela última atualização na IGDB (`updated_at`) e pela idade do registro. Com a regra fixada depois de ver a distribuição e antes de aplicar, o jogo parado sai das recomendações e ganha o selo "Sem previsão" no catálogo, sem perder a ficha. Depende do B-110 (mesma consulta)
   - [ ] Distribuição e lista dos afetados registradas e revisadas pelo autor
   - [ ] Limite em `config/`, com justificativa
@@ -544,6 +550,7 @@ Entrega: preferências que valem em tudo, perfil editável e um motivo semanal p
   - [ ] Contrato da ficha e dos cartões com `hasDemo`; Swagger com exemplo
   - [ ] Selo "Demo" na ficha e nos cartões; botão "Jogar a demo na Steam" no "Onde jogar". O visual definitivo fica com a designer
   - [ ] Testes: jogo com demo, sem demo, sem id da Steam, e demo removida entre duas rodadas
+  - [ ] "Como funciona" atualizado (B-25): a demo vem da Steam, atualizada uma vez por dia (subitem passado do B-25 em 02/12/2026, decisão do autor)
 - [ ] **B-89** (P, E4) Convite para a lista de desejos da Steam (F-39). Acrescentado em 11/11/2026 (decisão do autor). Depende do B-84. É a ligação mais direta da plataforma com o benefício para os estúdios; não depende do vínculo da Steam (B-66) e funciona para qualquer pessoa. Substitui a adição direta à lista de desejos da Steam pela plataforma, descartada por ser inviável (seção 4 da proposta técnica) — **Alterado em 24/11/2026 (decisão do autor):** P0 → P1, na Fase 4. Baixo custo e valor direto para o estúdio; o clique passa a ser medido como saída do tipo "lista de desejos" pelo B-100
   - [ ] Convite na ficha depois de marcar "quero jogar" num jogo com id da Steam, com link para a página do jogo na loja
   - [ ] Sem o convite para jogos sem id da Steam, com nota ou em "concluídos"
@@ -602,6 +609,7 @@ Entrega: melhorias de algoritmo medidas contra uma régua humana, gosto dito com
     - estúdio sem nenhum dado opcional;
     - país pela IGDB, pelos jogos que concordam, e "não informado" quando discordam;
     - busca por nome.
+  - [ ] "Como funciona" atualizado (B-25): de onde vêm os dados do estúdio e como o país dele é definido (subitem passado do B-25 em 02/12/2026, decisão do autor)
 - [ ] **B-125** (M, E13) Canal do estúdio v0: inclusão e correção (F-59). Acrescentado em 24/11/2026, P1 (plano de evolução, decisão do autor). O jogo sem sinal de interesse fica de fora por construção (o POPAPOM foi excluído assim, `docs/m0-relatorio-igdb.md`), e o estúdio não tem como pedir inclusão nem corrigir dado. Página "Para estúdios": o critério público; como corrigir os dados na IGDB, a fonte; formulário com o link da IGDB e um contato, que vai para uma fila e avisa o autor por e-mail. A inclusão aprovada vira exceção manual pública do critério, com motivo e fonte, e só inclui, nunca dá peso. "Reportar erro" na ficha, para jogador e estúdio. Depende do B-101; o B-94 ajuda
   - [ ] Inclusão aprovada entra na ingestão seguinte e aparece no "Como funciona"
   - [ ] Nenhuma exceção sem motivo e fonte
@@ -683,6 +691,7 @@ Ver seção 15 de `docs/proposta-tecnica.md` para a ordem e as condições de en
   - [ ] Contrato de `GET /games/:slug` com `price`; Swagger com exemplo
   - [ ] Preço ao lado do botão da Steam no "Onde jogar". O visual definitivo fica com a designer
   - [ ] Testes: jogo pago, com desconto, gratuito, "Em breve", sem id da Steam e loja fora do ar (mantém o último preço gravado, com a data da coleta)
+  - [ ] "Como funciona" atualizado (B-25): o preço vem da Steam, atualizado uma vez por dia (subitem passado do B-25 em 02/12/2026, decisão do autor)
 - [ ] **B-87** (P, E6) Rodada diária de preços. Acrescentado em 11/11/2026 (decisão do autor). Depende do B-86 — **Alterado em 24/11/2026 (decisão do autor):** P0 → P2, com o B-86, pelo mesmo motivo
   - [ ] Modo `precos` no workflow "Ingestão", só com a rodada de preços
   - [ ] Agendada uma vez por dia depois das 15h de Brasília, no mesmo grupo de concorrência do banco de produção, para nunca rodar junto com a ingestão
@@ -729,6 +738,7 @@ Ver seção 15 de `docs/proposta-tecnica.md` para a ordem e as condições de en
     - e2e do modo sorteio com "Quero jogar" e a volta da ficha.
   - [ ] Tempo da rota medido em produção pela metodologia do B-33, registrado em `docs/recomendacao.md`
   - [ ] Com o B-96, o sorteio recebe os filtros ativos e sorteia entre os primeiros da lista filtrada
+  - [ ] "Como funciona" atualizado (B-25): o sorteio escolhe entre os N primeiros de cada lista, sem repetir (subitem passado do B-25 em 02/12/2026, decisão do autor)
 - [ ] **B-93** (P, E3) Sortear no catálogo com os filtros atuais (F-43). Acrescentado em 11/11/2026 (decisão do autor) — **Alterado em 24/11/2026 (decisão do autor):** P1 → P3, pelo mesmo motivo do B-92
   - [ ] Rota que sorteia um jogo entre os que passam nos filtros de `GET /api/games`, sem login. Contrato e Swagger
   - [ ] Botão "Sortear" na página do catálogo, que abre a ficha do sorteado
