@@ -3,13 +3,14 @@ import { describe, expect, it } from 'vitest';
 import { SiteFooter } from './site-footer';
 
 describe('SiteFooter', () => {
-  it('traz os links da política de privacidade e dos termos de uso', () => {
+  it('traz os links do como funciona, da política de privacidade e dos termos de uso', () => {
     render(<SiteFooter />);
 
     const links = within(screen.getByRole('navigation', { name: 'Rodapé' }))
       .getAllByRole('link')
       .map((link) => [link.textContent, link.getAttribute('href')]);
     expect(links).toEqual([
+      ['Como funciona', '/como-funciona'],
       ['Privacidade', '/privacidade'],
       ['Termos de uso', '/termos'],
     ]);
