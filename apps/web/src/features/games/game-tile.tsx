@@ -25,31 +25,44 @@ const LIFT =
   'motion-safe:group-hover:-translate-y-1 motion-safe:group-focus-visible:-translate-y-1';
 const GLOW = 'group-hover:opacity-100 group-focus-visible:opacity-100';
 
-// Em capa estreita, o selo que não cabe numa linha (8 px de folga de cada lado) quebra em duas e
-// troca a pílula por rounded-md. A medida é a da capa (@container), não a da tela, para valer em
-// qualquer fileira ou grade. Os limites são a largura de cada selo mais os 16 px: "Em breve" tem
-// 90,7 px e "Pouco conhecido" 131,9 px. Quebrado, "Pouco conhecido" ainda pede capa de 112 px (a
-// palavra "conhecido", o ícone e o respiro): só a fileira de 6, de 640 a cerca de 820 px, fica abaixo
-// disso, e ela só mostra os semelhantes, que não têm esse selo.
-const UPCOMING_WRAP =
-  'max-w-full @max-[106.7px]:h-auto @max-[106.7px]:min-h-6 @max-[106.7px]:rounded-md @max-[106.7px]:py-1 @max-[106.7px]:leading-tight @max-[106.7px]:whitespace-normal';
-const LOW_KNOWN_WRAP =
-  'max-w-full @max-[148px]:h-auto @max-[148px]:min-h-6 @max-[148px]:rounded-md @max-[148px]:py-1 @max-[148px]:leading-tight @max-[148px]:whitespace-normal';
+// Em capa estreita, o selo se ajusta pela largura da capa (@container), e não da tela, para valer
+// em qualquer fileira ou grade. Abaixo de 112 px, fica só o ícone, num círculo de 24 px com o mesmo
+// fundo e a mesma cor (o texto vai no title e continua na descrição do link). De 112 px até a largura
+// em que cabe numa linha (o selo mais 16 px de folga: 106,7 px para "Em breve", 148 px para "Pouco
+// conhecido"), quebra em duas linhas e troca a pílula por rounded-md.
+const ICON_ONLY =
+  '@max-[112px]:size-6 @max-[112px]:min-h-0 @max-[112px]:justify-center @max-[112px]:gap-0 @max-[112px]:rounded-full @max-[112px]:p-0';
+const ICON_ONLY_LABEL = '@max-[112px]:sr-only';
+const UPCOMING_WRAP = cn(
+  'max-w-full @max-[106.7px]:h-auto @max-[106.7px]:min-h-6 @max-[106.7px]:rounded-md @max-[106.7px]:py-1 @max-[106.7px]:leading-tight @max-[106.7px]:whitespace-normal',
+  ICON_ONLY,
+);
+const LOW_KNOWN_WRAP = cn(
+  'max-w-full @max-[148px]:h-auto @max-[148px]:min-h-6 @max-[148px]:rounded-md @max-[148px]:py-1 @max-[148px]:leading-tight @max-[148px]:whitespace-normal',
+  ICON_ONLY,
+);
 
 // A variante Capa: o link inteiro tem o nome do jogo como nome acessível, e o ano, o gênero, os
-// selos e o motivo entram como descrição.
+// selos e o motivo entram como descrição. lit deixa a capa acesa em repouso (o destaque do "Para
+// você" da página inicial); textClassName ajusta a largura do nome e do ano numa capa estreita, e metaClassName, só a do ano.
 export function GameTile({
   game,
   reason,
   lowKnown = false,
   badges = true,
   eager = false,
+  lit = false,
+  textClassName,
+  metaClassName,
 }: {
   game: GameSummary;
   reason?: readonly FeatureLabel[] | undefined;
   lowKnown?: boolean | undefined;
   badges?: boolean;
   eager?: boolean;
+  lit?: boolean;
+  textClassName?: string | undefined;
+  metaClassName?: string | undefined;
 }) {
   const id = useId();
   const meta = [game.firstReleaseDate?.slice(0, 4), game.genres[0]?.name]
@@ -75,7 +88,7 @@ export function GameTile({
       className="group grid grid-cols-1 gap-y-1 rounded-md"
     >
       <div className={cn(COVER_FRAME, '@container col-start-1 row-start-1 mb-1.5', LIFT)}>
-        <CoverGlow glowOn={GLOW} />
+        <CoverGlow glowOn={cn(lit && 'opacity-80', GLOW)} />
         <div className="relative overflow-hidden rounded-md">
           <GameCover name={game.name} coverImageId={game.coverImageId} size="fluid" eager={eager} />
           {game.coverImageId && (
@@ -91,17 +104,28 @@ export function GameTile({
             className="absolute top-2 right-2 left-2 flex flex-col items-start gap-1"
           >
             {upcoming && (
-              <UpcomingBadge releaseStatus={game.releaseStatus} className={UPCOMING_WRAP} />
+              <UpcomingBadge
+                releaseStatus={game.releaseStatus}
+                className={UPCOMING_WRAP}
+                labelClassName={ICON_ONLY_LABEL}
+              />
             )}{' '}
-            {showLowKnown && <LowKnownBadge className={LOW_KNOWN_WRAP} />}
+            {showLowKnown && (
+              <LowKnownBadge className={LOW_KNOWN_WRAP} labelClassName={ICON_ONLY_LABEL} />
+            )}
           </span>
         )}
       </div>
-      <span className="line-clamp-2 text-sm leading-snug font-semibold text-light">
+      <span
+        className={cn('line-clamp-2 text-sm leading-snug font-semibold text-light', textClassName)}
+      >
         {game.name}
       </span>
       {meta && (
-        <span id={`${id}-meta`} className="text-xs text-ash tabular-nums">
+        <span
+          id={`${id}-meta`}
+          className={cn('text-xs text-ash tabular-nums', textClassName, metaClassName)}
+        >
           {meta}
         </span>
       )}

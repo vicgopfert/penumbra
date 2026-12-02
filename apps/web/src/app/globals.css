@@ -211,6 +211,101 @@
   padding-inline: var(--spacing-gutter);
 }
 
+/* Entrada escalonada (identidade, "Movimento"): cada item surge com opacidade e 8 px de subida, 40 ms
+   depois do anterior, até 8 escalonados; o resto entra junto. Só por animação, então vale na primeira
+   pintura, sem JavaScript, e não atrasa os hovers. enter-stagger escalona os filhos (--enter-from é o
+   número do primeiro), enter-item anima um elemento só (--enter-i) e enter-fade só esmaece
+   (--enter-delay). Abaixo da dobra, o <Reveal> marca data-reveal: pending esconde o grupo, e shown o
+   faz entrar. */
+@keyframes enter-rise {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+@keyframes enter-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@utility enter-item {
+  animation: enter-rise 480ms var(--ease-out-soft) backwards;
+  animation-delay: calc(min(var(--enter-i, 0), 8) * 40ms);
+}
+
+@utility enter-fade {
+  animation: enter-fade 480ms var(--ease-out-soft) backwards;
+  animation-delay: var(--enter-delay, 0ms);
+}
+
+@utility enter-stagger {
+  & > * {
+    animation: enter-rise 480ms var(--ease-out-soft) backwards;
+    animation-delay: calc(min(var(--enter-i, 8), 8) * 40ms);
+  }
+  & > :nth-child(1) {
+    --enter-i: calc(var(--enter-from, 0) + 0);
+  }
+  & > :nth-child(2) {
+    --enter-i: calc(var(--enter-from, 0) + 1);
+  }
+  & > :nth-child(3) {
+    --enter-i: calc(var(--enter-from, 0) + 2);
+  }
+  & > :nth-child(4) {
+    --enter-i: calc(var(--enter-from, 0) + 3);
+  }
+  & > :nth-child(5) {
+    --enter-i: calc(var(--enter-from, 0) + 4);
+  }
+  & > :nth-child(6) {
+    --enter-i: calc(var(--enter-from, 0) + 5);
+  }
+  & > :nth-child(7) {
+    --enter-i: calc(var(--enter-from, 0) + 6);
+  }
+  & > :nth-child(8) {
+    --enter-i: calc(var(--enter-from, 0) + 7);
+  }
+}
+
+[data-reveal='pending'] > * {
+  opacity: 0;
+}
+
+[data-reveal='shown'] {
+  & > * {
+    animation: enter-rise 480ms var(--ease-out-soft) backwards;
+    animation-delay: calc(min(var(--enter-i, 8), 8) * 40ms);
+  }
+  & > :nth-child(1) {
+    --enter-i: calc(var(--enter-from, 0) + 0);
+  }
+  & > :nth-child(2) {
+    --enter-i: calc(var(--enter-from, 0) + 1);
+  }
+  & > :nth-child(3) {
+    --enter-i: calc(var(--enter-from, 0) + 2);
+  }
+  & > :nth-child(4) {
+    --enter-i: calc(var(--enter-from, 0) + 3);
+  }
+  & > :nth-child(5) {
+    --enter-i: calc(var(--enter-from, 0) + 4);
+  }
+  & > :nth-child(6) {
+    --enter-i: calc(var(--enter-from, 0) + 5);
+  }
+  & > :nth-child(7) {
+    --enter-i: calc(var(--enter-from, 0) + 6);
+  }
+  & > :nth-child(8) {
+    --enter-i: calc(var(--enter-from, 0) + 7);
+  }
+}
+
 /* Quem pede menos movimento não vê deslocamento, rolagem automática nem varredura; o
    <ViewTransition> do React não respeita a preferência sozinho. */
 @media (prefers-reduced-motion: reduce) {
@@ -221,6 +316,13 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .enter-item,
+  .enter-fade,
+  .enter-stagger > *,
+  [data-reveal] > * {
+    animation: none !important;
   }
 
   ::view-transition-group(*),

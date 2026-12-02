@@ -17,13 +17,19 @@ export function HomeLink({
 // Para os links de uma prévia inteira, como as capas do exemplo ou as coleções.
 export function HomeClickArea({
   homeTarget,
+  className,
   children,
 }: {
   homeTarget: HomeTarget;
+  className?: string;
   children: ReactNode;
 }) {
   const onClick = (event: MouseEvent) => {
     if ((event.target as Element).closest('a')) track({ kind: 'HOME_CLICK', target: homeTarget });
   };
-  return <div onClickCapture={onClick}>{children}</div>;
+  return (
+    <div onClickCapture={onClick} className={className}>
+      {children}
+    </div>
+  );
 }

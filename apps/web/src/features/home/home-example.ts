@@ -3,8 +3,9 @@ import type { SimilarGame } from '@indie/contracts';
 // Exemplo fixo da página inicial (B-104): os 5 primeiros semelhantes da ficha de Celeste, lidos em
 // produção (GET /api/games/celeste/similar) em 30/11/2026 às 14:24 UTC, depois da ingestão do dia.
 // É uma foto dessa data: depois de uma ingestão, a ficha pode mostrar outros jogos ou outro motivo.
-// Fixo para a página não depender da API acordada.
-export const HOME_EXAMPLE_SOURCE = { slug: 'celeste', name: 'Celeste' };
+// Fixo para a página não depender da API acordada. A capa de Celeste foi lida em produção
+// (GET /api/games/celeste) em 01/12/2026.
+export const HOME_EXAMPLE_SOURCE = { slug: 'celeste', name: 'Celeste', coverImageId: 'cob9dh' };
 
 export const HOME_EXAMPLE_GAMES: SimilarGame[] = [
   {

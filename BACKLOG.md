@@ -419,7 +419,7 @@ Entrega: a interface inteira na identidade Penumbra antes do teste de usabilidad
   - [x] Ajuste da conferência: a arte de destaque da ficha ganhou altura máxima e os vídeos largura máxima, porque cresciam com a página em largura cheia (teto provisório até o B-142)
   - [x] CI verde, implantado e conferido em produção
   - [x] Aprovado pelo autor em 01/12/2026
-- [ ] **B-136** (M, E15) Cards de jogos, fileira e grade (variantes Capa, Linha e Destaque). Acrescentado em 30/11/2026, P0. Depende do B-135. Plano aprovado pelo autor em 01/12/2026
+- [x] **B-136** (M, E15) Cards de jogos, fileira e grade (variantes Capa, Linha e Destaque). **Concluído em 01/12/2026:** PR #120, conferido em produção e aprovado pelo autor. Acrescentado em 30/11/2026, P0. Depende do B-135. Plano aprovado pelo autor em 01/12/2026
   - [x] Capa (`GameTile`): nome, ano e gênero sempre visíveis; aceso no hover e no foco, com a faixa do "Em comum" (ou dos gêneros); no toque, o motivo como linha abaixo do ano; o nome acessível continua o nome do jogo, e o ano, os selos e o motivo entram como descrição
   - [x] Fileira (`CoverRow`) refeita sobre a Capa: rolagem até a borda da tela no celular, grade de colunas de no máximo 18rem a partir de 640 px; as legendas saem para `showReason` e `showBadges`. As fileiras das recomendações continuam sem motivo e sem selos, por causa do B-106 (decisão do autor)
   - [x] Grade (`CoverGrid`) no catálogo e na coleção, só a troca da lista (decisão do autor); a coleção com colunas de 160 px a partir de 768 px; as 6 primeiras capas carregam de início; `loading.tsx` do catálogo em grade
@@ -430,9 +430,22 @@ Entrega: a interface inteira na identidade Penumbra antes do teste de usabilidad
   - [x] Lighthouse do catálogo, antes e depois (5 rodadas, local): celular 86 → 85, LCP 3,69 → 2,89 s; desktop 99 → 99, LCP 0,96 → 0,85 s; CLS 0,009 → 0
   - [x] `docs/identidade-visual.md`: seção "Cards de jogo" e as decisões desta etapa
   - [x] Conferência no navegador a 375, 768 e 1280 px (e 640, 660 e 800 para os selos), com e sem sessão, teclado, "reduzir movimento", toque emulado e sem rolagem lateral
+  - [x] CI verde, implantado e conferido em produção (páginas públicas a 375, 768 e 1280 px; com a sessão do autor, recomendações, "ver mais" e perfil. A fileira "Para você" da home não aparece para a conta do autor, sem `onboardingCompletedAt`, pela regra anterior ao B-136; foi conferida localmente)
+  - [x] Aprovado pelo autor em 01/12/2026
+- [ ] **B-137** (M, E15) Página inicial. Acrescentado em 30/11/2026, P0. Depende do B-136. Mantém os critérios abertos do B-104 (medidos no B-44). Plano aprovado pelo autor em 01/12/2026
+  - [x] Topo: o título em duas partes (a primeira oração em `title-display`, o resto menor, com "fugir do óbvio" aceso), as mesmas chamadas, e a prévia ao lado na mesma caixa com e sem sessão
+  - [x] Prévia sem sessão: a constelação do exemplo de Celeste, com as linhas e o termo que só cada jogo tem; com sessão, "Para você" com o primeiro jogo maior e aceso. Fileira no celular, capas em volta de 768 a 1535 px e órbita a partir de 1536 px (tamanhos e ângulos revistos a pedido do autor)
+  - [x] Selos só com o ícone em capa de menos de 112 px (o texto no `title` e na descrição do link), o que encerra o limite da fileira de 6 registrado no B-136
+  - [x] As três provas em painéis com ilustração
+  - [x] Coleções em cards de portal (`CollectionPortalCard`, que o B-139 reaproveita), com a pilha crescendo com o card a partir de 336 px; os nomes mais longos conferidos na vitrine de desenvolvimento, sem encostar nas capas
+  - [x] Fecho: "Nem todo grande jogo está sob os holofotes.", com "Experimentar" sem sessão e "Explorar o catálogo" com sessão (decisão do autor)
+  - [x] Movimento: entrada escalonada do topo a cada montagem, entrada abaixo da dobra (`<Reveal>`) sem sumir nada na volta pelo "voltar", luz no cursor só com mouse e sem "reduzir movimento", carregada à parte (`next/dynamic`) depois que o navegador fica ocioso
+  - [x] Testes: os existentes passando (o da página inicial procura as provas na seção delas, que saiu do topo; o "Experimentar" já era procurado dentro do topo, então o link repetido no fecho não quebra nada); novos para a constelação, as provas e o `<Reveal>`
+  - [x] Lighthouse da página inicial, 4 rodadas alternadas de 5 execuções de cada lado (local): celular, nota 90 → 89, TBT 221 → 222 ms, CLS 0 → 0,007, LCP 3,08 → 3,24 s (+155 ms, p ≈ 0,003, nas 4 rodadas, com o mesmo elemento de LCP, que não anima); desktop sem diferença. Diferença registrada no PR, com a hipótese da simulação do Lighthouse, a conferir em produção (decisão do autor)
+  - [x] `docs/identidade-visual.md`: seção "Página inicial", o movimento, a regra dos selos só com ícone e as decisões desta etapa
+  - [x] Conferência no navegador a 375, 768, 1280, 1440 e 1920 px, com e sem sessão, teclado, "reduzir movimento", toque emulado, volta pelo "voltar" com a página rolada até as coleções, aba de rede (a luz não é baixada no celular) e sem rolagem lateral
   - [ ] CI verde, implantado e conferido em produção
   - [ ] Aprovado pelo autor
-- [ ] **B-137** (M, E15) Página inicial. Acrescentado em 30/11/2026, P0. Depende do B-136. Mantém os critérios abertos do B-104 (medidos no B-44)
 - [ ] **B-138** (G, E15) Catálogo: topo, filtros no painel do celular, filtros ativos em chips e paginação. A grade de capas entrou no B-136 (decisão do autor, 01/12/2026). Acrescentado em 30/11/2026, P0. Depende do B-136
 - [ ] **B-139** (M, E15) Coleções: vitrine com os cards em portal, topo da página da coleção e paginação. A grade de capas da página da coleção entrou no B-136 (decisão do autor, 01/12/2026). Acrescentado em 30/11/2026, P0. Depende do B-136
 - [ ] **B-140** (M, E15) Recomendações e o seletor de modo como "dial de luz". Acrescentado em 30/11/2026, P0. Depende do B-136

@@ -43,6 +43,12 @@ seu gosto, `ember`).
 | 01/12/2026 | Na Linha e no Destaque, a capa é um segundo link para a ficha, fora do Tab e do leitor de tela | O nome continua o único link acessível, e a capa, o maior alvo do card, também abre a ficha |
 | 01/12/2026 | Toda capa mantém a proporção 264:374, inclusive a da ficha | A IGDB entrega as capas em 3:4; sem a proporção fixa, a altura saía do arquivo |
 | 01/12/2026 | O sobretítulo é `eyebrow`, não `overline` | No Tailwind, `overline` é o traço sobre o texto, e as duas classes se somavam |
+| 01/12/2026 | Em capa de menos de 112 px, os selos ficam só com o ícone | Quebrado em duas linhas, "Pouco conhecido" pedia 112 px, e as capas em volta da prévia da página inicial ficam abaixo disso; o texto continua no `title` e na descrição do link |
+| 01/12/2026 | A prévia da página inicial usa a mesma caixa com e sem sessão, e a órbita só começa em 1536 px | Entrar ou sair da conta não muda o lugar do título; abaixo de 1536 px, a coluna ao lado do texto é estreita demais para capas, nomes e pílulas em volta sem se tocarem |
+| 01/12/2026 | Na órbita, as capas diminuíram e os ângulos foram ajustados por uma busca que confere as sobreposições | Pedido do autor: a primeira versão, maior, desalinhava o topo e deixava pílulas sobre a capa do centro |
+| 02/12/2026 | O card de portal cresce com a largura só a partir de 336 px | Até essa largura (o celular e as 2 colunas a 768 px) ficam as medidas da prancha; acima, a pilha de 84 px ficava pequena no card de 1920 px |
+| 02/12/2026 | O fecho repete a chamada principal sem sessão e, com sessão, chama para o catálogo ("Explorar o catálogo") | Decisão do autor: com sessão, a chamada da conta já está no topo |
+| 02/12/2026 | A entrada da página inicial acontece a cada vez que ela monta, e a luz no cursor só existe com mouse | Decisão do autor. O código da luz é carregado à parte (`next/dynamic`), depois que o navegador fica ocioso, e nem é baixado no celular ou com "reduzir movimento" |
 
 ## Cor
 
@@ -162,7 +168,7 @@ entra em cada etapa. Na série 1.x do Lucide, `Filter` passou a `Funnel`, `Alert
 | Botão | `components/ui/button.tsx` | Pílula. `default` é o principal (âmbar), `outline` o secundário, `ghost`, `link`, `destructive`. 44 px (`default`, `sm`, `icon`), 52 px (`lg`). Pressionado encolhe para 98% |
 | Campo | `components/ui/input.tsx` | 48 px, borda `field-border`, foco com borda âmbar e anel a 25%, erro em vermelho |
 | Alerta | `components/ui/alert.tsx` | `default`, `destructive`, `success`, `info`, com o ícone da função (`icon={null}` tira) |
-| Selo | `components/ui/badge.tsx` | `lume`, `moon`, `neutral`; 24 px; sempre com texto. Sobre a Capa estreita, quebra em duas linhas com `rounded-md` (seção "Cards de jogo") |
+| Selo | `components/ui/badge.tsx` | `lume`, `moon`, `neutral`; 24 px; sempre com texto, na tela ou no `title`. Sobre a Capa estreita, quebra em duas linhas com `rounded-md` ou fica só o ícone (seção "Cards de jogo") |
 | Esqueleto | `components/ui/skeleton.tsx` | Formato do conteúdo, com a faixa de luz que varre |
 | Eclipse, carregamento, logotipo | `components/brand/` | O carregamento é o disco de sombra passando sobre o de luz |
 | Navegação | `components/navigation/` | Seção atual pela rota no navegador (`usePathname`), sem cookie no servidor, por causa do cache das páginas públicas (B-102); menu abaixo de 1024 px (celular e tablet) no Dialog do Radix |
@@ -188,13 +194,14 @@ só a opacidade anima. Cada variante diz o que acende a capa.
   motivo, os gêneros). Sob o texto da faixa, `umbra-950` a 88% ou mais.
 - Toque (`can-hover`, a variante de `@media (hover: hover)`): o motivo vira uma linha abaixo do ano,
   sempre visível; é o mesmo nó, que muda de lugar na grade do card.
-- Selos em capa estreita: a moldura da capa é um `@container`, e o selo que não cabe numa linha (8 px
-  de folga de cada lado) quebra em duas e troca a pílula por `rounded-md`. "Em breve" quebra abaixo
-  de 106,7 px de capa, "Pouco conhecido" abaixo de 148 px.
-- **Limite:** quebrado, "Pouco conhecido" ainda pede capa de 112 px. A fileira de 6 fica abaixo disso
-  entre 640 e cerca de 820 px, por isso **a fileira de 6 não recebe o selo "Pouco conhecido"**. Hoje
-  ela só mostra os semelhantes da ficha, que não têm esse selo; um item que levar o selo aos
-  semelhantes precisa rever esse limite.
+- Selos em capa estreita: a moldura da capa é um `@container`, e a medida é a da capa, não a da tela.
+  O selo que não cabe numa linha (8 px de folga de cada lado) quebra em duas e troca a pílula por
+  `rounded-md`: "Em breve" abaixo de 106,7 px de capa, "Pouco conhecido" abaixo de 148 px.
+- Abaixo de 112 px de capa, o selo fica só com o ícone, num círculo de 24 px com o mesmo fundo e a
+  mesma cor. O texto vai no `title` e continua para o leitor de tela, na descrição do link. Vale em
+  qualquer fileira ou grade, inclusive na fileira de 6 entre 640 e cerca de 820 px.
+- `lit` deixa a capa acesa em repouso (brilho a 80%), para o destaque do "Para você" da página
+  inicial.
 
 ### Fileira (`CoverRow`) e grade (`CoverGrid`)
 
@@ -230,6 +237,59 @@ só a opacidade anima. Cada variante diz o que acende a capa.
 - Capa de 96, 144 e 176 px, com o texto sempre ao lado; nome em Fraunces (`title-2`), selos acima do
   nome, data e gêneros, e "Recomendado por". Aceso e link da capa como na Linha.
 
+## Página inicial
+
+Os arquivos estão em `features/home/`. O título, as provas, as coleções e o fecho são os mesmos com
+e sem sessão; mudam só a prévia do topo e as chamadas.
+
+### Topo e prévia
+
+- Título em duas partes: a primeira oração em `title-display` (66 px de 1280 a 1399 px, para caber ao
+  lado da prévia) e o resto na Fraunces menor, em `mist`, com "fugir do óbvio" em `lume`. Para o
+  leitor de tela e a busca, é um título só.
+- O texto do topo não tem imagem, para caber sem rolar a 390 px. Sem sessão, "Experimentar com 3
+  jogos ou gostos" e o catálogo; com sessão, a chamada da conta, decidida no navegador.
+- A prévia ocupa a coluna da direita, na mesma caixa com e sem sessão: sem sessão, o exemplo fixo de
+  Celeste e cinco semelhantes; com sessão, os cinco primeiros de "Para você", o primeiro maior e
+  aceso (`lit`).
+- No celular, a prévia é a fileira de capas. De 768 a 1535 px, as capas ficam em volta da principal
+  numa caixa quadrada (ao lado do texto a partir de 1280 px, com até 21rem de altura). A partir de
+  1536 px, ficam numa órbita de proporção 6:5 e até 760 px, com ângulo, raio e escala por capa,
+  medidos pela largura da caixa (`cqw`), com limites em px.
+- No exemplo, uma linha liga Celeste a cada semelhante, e a pílula do termo que só ele tem fica presa
+  ao canto da capa voltado para Celeste, a pelo menos 12 px dela. O termo que todos têm vai no
+  cabeçalho. No hover ou no foco de um jogo, a linha dele acende e aparecem todos os termos.
+- Em "Para você" não há linhas nem pílulas. As outras quatro capas ficam nos cantos, sobre um anel
+  apagado; a partir de 1536 px, sobre o anel, menores pela ordem, com a luz do eclipse na cobertura
+  `ring`. Selos sim, motivo não (B-106).
+
+### Provas
+
+Três painéis `umbra-850` em `rounded-lg`, lado a lado quando cada um tem 300 px: ícone num quadrado
+de 44 px no tom da prova, título em 18/600, texto em `mist` e uma ilustração que repete o texto, fora
+do leitor de tela (os três termos mais frequentes do exemplo; os três modos, com o eclipse de cada um;
+plataformas e lojas).
+
+### Coleções e card de portal
+
+- "Explore por cultura", com "Ver todas as coleções" ao lado do título a partir de 768 px. Fileira que
+  rola no celular, duas colunas a partir de 768 px e quatro a partir de 1280 px.
+- Card de portal (`features/collections/collection-portal-card.tsx`, que o B-139 reaproveita): o card
+  inteiro é o link, com o nome como nome acessível e a contagem como descrição. Nome e contagem em
+  cima; embaixo, numa faixa própria, a pilha de até três capas presa ao canto de baixo, à direita, em
+  leque (−10°, −2° e 7°; opacidade de 75%, 90% e 100%).
+- O card é um `@container`. Até 336 px de largura, ficam as medidas da prancha (capa de 84 px, passo
+  de 30 px); acima, a capa cresce até 128 px, e o passo na mesma proporção. Altura de 0,6 da largura,
+  de 220 a 280 px. O nome fica em 26 px e só diminui no card mais estreito; um nome longo faz o card
+  crescer e nunca encosta nas capas.
+
+### Fecho
+
+Faixa `umbra-950` em `rounded-xl` com "Nem todo grande jogo está sob os holofotes." e uma chamada:
+sem sessão, "Experimentar com 3 jogos ou gostos" de novo; com sessão, "Explorar o catálogo"
+(`LayoutGrid`). O eclipse da marca, grande e a 35%, sai pelo canto de cima, à direita: a luz de brasa
+a âmbar desfocada e o disco de sombra na cor da faixa.
+
 ## Movimento
 
 | Token | Duração | Curva | Uso |
@@ -244,6 +304,23 @@ Só `transform` e `opacity` (e as propriedades `translate` e `scale`) são anima
 `prefers-reduced-motion: reduce`, nada se desloca, inclina, rola ou varre; o bloco em `globals.css`
 zera também as transições de página do `<ViewTransition>`, que não respeitam a preferência sozinhas.
 Todo efeito de hover acontece também no foco por teclado.
+
+**Entrada escalonada** (`globals.css`). `enter-item` sobe 8 px e aparece em 480 ms (`ease-out-soft`);
+`enter-fade` só aparece, com o atraso de `--enter-delay`; `enter-stagger` dá aos oito primeiros filhos
+40 ms de atraso a mais cada um (`--enter-from` diz de onde contar). Na página inicial, a prévia do topo
+entra a cada vez que a página monta: a capa principal, as capas em volta e, depois, as linhas, o anel
+e as pílulas.
+
+**Abaixo da dobra** (`components/motion/reveal.tsx`). `<Reveal>` só esconde o grupo se, ao montar, ele
+estiver abaixo da tela; quando ele aparece, os filhos entram com o mesmo escalonamento. A decisão
+espera dois quadros, para a volta pelo "voltar" do navegador já ter restaurado a rolagem: o que já
+estava na tela não some. Sem JavaScript, antes da hidratação e com "reduzir movimento", nada some.
+
+**Luz no cursor** (`components/motion/cursor-light.tsx`). No topo da página inicial, um holofote âmbar
+largo atrás do conteúdo e um foco menor por cima, em `soft-light`, que clareia as capas por onde
+passa. Só com mouse (`(hover: hover) and (pointer: fine)`) e sem "reduzir movimento"; as camadas são
+carregadas à parte, depois que o navegador fica ocioso. Um `pointermove`, limitado a um por quadro,
+grava `--mx` e `--my`, e as camadas andam por `translate`. Ao sair da área, a luz apaga em 280 ms.
 
 ## Acessibilidade
 

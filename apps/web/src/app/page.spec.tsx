@@ -39,19 +39,20 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('Página inicial', () => {
-  it('abre com a proposta de valor, as três provas e as duas chamadas', async () => {
+  it('abre com a proposta de valor e as duas chamadas, e as três provas vêm abaixo', async () => {
     stubFetch(() => Response.json(COLLECTIONS));
     await renderHome();
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
       'Descubra indies parecidos com os que você gosta, sabendo por quê e escolhendo o quanto fugir do óbvio',
     );
-    const top = within(screen.getByRole('region', { name: /^Descubra indies/ }));
-    expect(top.getByText(/Cada recomendação diz o que o jogo tem em comum/)).toBeInTheDocument();
+    const proofs = within(section('Por que a Penumbra'));
+    expect(proofs.getByText(/Cada recomendação diz o que o jogo tem em comum/)).toBeInTheDocument();
     expect(
-      top.getByText(/Três modos: Mais conhecidos, Só pelo seu gosto e Fora do óbvio\./),
+      proofs.getByText(/Três modos: Mais conhecidos, Só pelo seu gosto e Fora do óbvio\./),
     ).toBeInTheDocument();
-    expect(top.getByText(/A ficha de cada jogo responde/)).toBeInTheDocument();
+    expect(proofs.getByText(/A ficha de cada jogo responde/)).toBeInTheDocument();
+    const top = within(screen.getByRole('region', { name: /^Descubra indies/ }));
     expect(top.getByRole('link', { name: 'Experimentar com 3 jogos ou gostos' })).toHaveAttribute(
       'href',
       '/experimentar',
@@ -85,9 +86,8 @@ describe('Página inicial', () => {
       'href',
       '/jogos/celeste',
     );
-    expect(
-      example.getByRole('link', { name: 'Experimentar com 3 jogos ou gostos' }),
-    ).toBeInTheDocument();
+    expect(example.queryByRole('link', { name: 'Celeste' })).toBeNull();
+    expect(example.getByText('Todos têm Plataforma de Precisão')).toBeInTheDocument();
     expect(fetchMock.mock.calls.map(([path]) => path)).toEqual([
       expect.stringMatching(/\/api\/collections$/),
     ]);
