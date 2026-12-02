@@ -56,12 +56,17 @@ export default async function HomePage() {
         </div>
       </div>
       <HomeProofs />
-      <section aria-labelledby="explore-by-culture" className="space-y-4">
-        <h2 id="explore-by-culture" className="title-2">
-          Explore por cultura
-        </h2>
-        <p>Coleções curadas em que a cultura está no centro.</p>
-        <Suspense fallback={<p>{COLLECTIONS_LOADING}</p>}>
+      <section
+        aria-labelledby="explore-by-culture"
+        className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[minmax(0,1fr)_auto]"
+      >
+        <div className="space-y-2">
+          <h2 id="explore-by-culture" className="title-2">
+            Explore por cultura
+          </h2>
+          <p className="text-mist">Coleções curadas em que a cultura está no centro.</p>
+        </div>
+        <Suspense fallback={<p className="md:col-span-2">{COLLECTIONS_LOADING}</p>}>
           <CollectionsPreview collections={listCollectionsOrNull()} />
         </Suspense>
       </section>
