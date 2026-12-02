@@ -4,7 +4,7 @@ import { Suspense } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { sampleCollection } from '@/test/catalog';
 import { renderAwaitingData } from '@/test/render';
-import { CollectionLinks, CollectionShowcase } from './collection-showcase';
+import { CollectionShowcase } from './collection-showcase';
 
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
@@ -55,30 +55,5 @@ describe('CollectionShowcase', () => {
     // Só depois das tentativas automáticas o link aparece (/colecoes).
     expect(screen.queryByRole('link', { name: 'Tentar de novo' })).not.toBeInTheDocument();
     expect(document.head.querySelector('meta[name="robots"][content="noindex"]')).toBeNull();
-  });
-});
-
-describe('CollectionLinks', () => {
-  const renderLinks = (collections: CollectionSummary[] | null) =>
-    renderAwaitingData(
-      <Suspense fallback={null}>
-        <CollectionLinks collections={Promise.resolve(collections)} />
-      </Suspense>,
-    );
-
-  it('lista os nomes em links', async () => {
-    await renderLinks([sampleCollection(), sampleCollection({ slug: 'japao', name: 'Japão' })]);
-
-    expect(await screen.findByRole('link', { name: 'Japão' })).toHaveAttribute(
-      'href',
-      '/colecoes/japao',
-    );
-    expect(screen.getByRole('link', { name: 'Brasil' })).toBeInTheDocument();
-  });
-
-  it('sem as coleções, não mostra nada', async () => {
-    const { container } = await renderLinks(null);
-
-    expect(container).toBeEmptyDOMElement();
   });
 });

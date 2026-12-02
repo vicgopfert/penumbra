@@ -56,6 +56,14 @@ describe('CatalogPage', () => {
     expect(screen.getByRole('checkbox', { name: 'PS5 (2.581)' })).toBeChecked();
     expect(screen.getByText('30 jogos')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Celeste' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Filtros, 5 marcados' })).toHaveAttribute(
+      'popovertarget',
+      'catalog-filters-panel',
+    );
+    expect(screen.getByRole('link', { name: 'Remover filtro: PS5' })).toHaveAttribute(
+      'href',
+      '/catalogo?platform=switch&genre=puzzle&portuguese=yes&country=BR',
+    );
     expect(screen.getByRole('link', { name: 'Próxima' })).toHaveAttribute(
       'href',
       '/catalogo?platform=ps5&platform=switch&genre=puzzle&portuguese=yes&country=BR&page=2',
@@ -67,8 +75,20 @@ describe('CatalogPage', () => {
 
     await renderPage({ genre: 'puzzle' });
 
-    expect(screen.getByText(/Nenhum jogo com esses filtros/)).toBeInTheDocument();
-    expect(screen.getAllByRole('link', { name: 'Limpar filtros' })).not.toHaveLength(0);
+    const results = within(screen.getByRole('region', { name: 'Resultados' }));
+    expect(results.getByText(/Nenhum jogo com esses filtros/)).toBeInTheDocument();
+    // Limpar filtros aparece na barra dos filtros ativos, no estado vazio e no pé do painel.
+    expect(
+      within(results.getByRole('group', { name: 'Filtros ativos' })).getByRole('link', {
+        name: 'Limpar filtros',
+      }),
+    ).toHaveAttribute('href', '/catalogo');
+    expect(results.getAllByRole('link', { name: 'Limpar filtros' })).toHaveLength(2);
+    expect(
+      within(screen.getByRole('complementary', { name: 'Filtros' })).getByRole('link', {
+        name: 'Limpar filtros',
+      }),
+    ).toHaveAttribute('href', '/catalogo');
   });
 
   it('página além do fim leva de volta à primeira', async () => {
@@ -89,31 +109,8 @@ describe('CatalogPage', () => {
     await renderPage({ page: 'abc' });
 
     expect(screen.getByRole('alert')).toHaveTextContent('Página: A página deve ser um número.');
-    expect(fetchMock.mock.calls.map(([path]) => path)).toEqual(['/api/collections']);
-  });
-
-  it('mostra as coleções em links para a página de cada uma', async () => {
-    stubCatalog(page());
-
-    await renderPage();
-
-    const collections = await screen.findByRole('navigation', { name: 'Explore por cultura' });
-    expect(within(collections).getByRole('link', { name: 'Brasil' })).toHaveAttribute(
-      'href',
-      '/colecoes/brasil',
-    );
-  });
-
-  it('se as coleções falharem, o catálogo continua e elas não aparecem', async () => {
-    stubCatalog(page([sampleGame()], 30), () => apiError(500, 'Erro interno'));
-
-    await renderPage();
-
-    expect(await screen.findByText('30 jogos')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Celeste' })).toBeInTheDocument();
-    expect(
-      screen.queryByRole('navigation', { name: 'Explore por cultura' }),
-    ).not.toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(screen.getByRole('searchbox', { name: 'Buscar pelo nome' })).toBeInTheDocument();
   });
 
   it('se as opções de plataforma falharem, o catálogo continua sem esse filtro', async () => {

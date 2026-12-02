@@ -16,7 +16,13 @@ const EAGER_COVERS = 6;
 
 type Density = keyof typeof GRID;
 
-const gridClass = (density: Density) => cn('grid gap-3 md:gap-4 lg:gap-5', GRID[density]);
+// O catálogo segue a prancha: 12 e 24 px no celular, 20 e 28 px a partir de 1024 px.
+const GAPS = {
+  dense: 'gap-x-3 gap-y-6 md:gap-x-4 lg:gap-x-5 lg:gap-y-7',
+  roomy: 'gap-3 md:gap-4 lg:gap-5',
+} as const;
+
+const gridClass = (density: Density) => cn('grid', GAPS[density], GRID[density]);
 
 export function CoverGrid({
   games,
