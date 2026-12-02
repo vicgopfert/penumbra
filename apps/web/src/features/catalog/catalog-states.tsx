@@ -1,26 +1,27 @@
+import { Telescope } from 'lucide-react';
 import Link from 'next/link';
 import { ServerWaking } from '@/components/server-waking';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { CATALOG_PATH } from './search-params';
+import { buttonVariants } from '@/components/ui/button';
+import { ClearFilters } from './active-filters';
 
 export function NoGamesFound({ firstPageHref }: { firstPageHref: string | undefined }) {
   if (firstPageHref) {
     return (
-      <p>
-        Esta página não existe para esses filtros.{' '}
-        <Link href={firstPageHref} className="underline">
+      <div className="flex flex-col items-start gap-4 rounded-lg bg-umbra-850 p-6 md:p-8">
+        <p className="text-mist">Esta página não existe para esses filtros.</p>
+        <Link href={firstPageHref} className={buttonVariants({ variant: 'outline' })}>
           Voltar para a primeira página
         </Link>
-      </p>
+      </div>
     );
   }
   return (
-    <p>
-      Nenhum jogo com esses filtros.{' '}
-      <Link href={CATALOG_PATH} className="underline">
-        Limpar filtros
-      </Link>
-    </p>
+    <div className="flex flex-col items-start gap-4 rounded-lg bg-umbra-850 p-6 md:p-8">
+      <Telescope aria-hidden className="size-8 text-ash" strokeWidth={1.5} />
+      <p className="text-mist">Nenhum jogo com esses filtros.</p>
+      <ClearFilters />
+    </div>
   );
 }
 
@@ -34,9 +35,9 @@ export function InvalidFilters({ errors }: { errors: string[] }) {
             <li key={error}>{error}</li>
           ))}
         </ul>
-        <Link href={CATALOG_PATH} className="underline">
-          Limpar filtros
-        </Link>
+        <div className="pt-3">
+          <ClearFilters />
+        </div>
       </AlertDescription>
     </Alert>
   );

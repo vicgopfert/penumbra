@@ -83,16 +83,15 @@ describe('CatalogFilters', () => {
       sort: 'name',
     });
 
-    expect(screen.getByRole('searchbox', { name: 'Buscar pelo nome' })).toHaveValue('knight');
     expect(screen.getByRole('checkbox', { name: 'PS5 (2.581)' })).toBeChecked();
     expect(screen.getByRole('checkbox', { name: 'PC (22.734)' })).not.toBeChecked();
     expect(screen.getByRole('checkbox', { name: 'Quebra-cabeça (3.607)' })).toBeChecked();
     expect(screen.getByRole('checkbox', { name: 'Aventura (10.922)' })).not.toBeChecked();
     expect(screen.getByRole('checkbox', { name: 'Brasil (251)' })).toBeChecked();
     expect(screen.getByRole('checkbox', { name: 'Metroidvania (700)' })).toBeChecked();
-    expect(screen.getByRole('combobox', { name: 'Situação' })).toHaveValue('upcoming');
-    expect(screen.getByRole('combobox', { name: 'Português' })).toHaveValue('no');
-    expect(screen.getByRole('combobox', { name: 'Ordenar por' })).toHaveValue('name');
+    expect(within(group('Situação')).getByRole('radio', { name: 'Em breve' })).toBeChecked();
+    expect(within(group('Situação')).getByRole('radio', { name: 'Todas' })).not.toBeChecked();
+    expect(within(group('Português')).getByRole('radio', { name: 'Sem português' })).toBeChecked();
   });
 
   it('abre só os grupos que têm algo marcado', () => {
@@ -101,7 +100,9 @@ describe('CatalogFilters', () => {
     const open = [...container.querySelectorAll('details[open] summary')].map(
       (summary) => summary.textContent,
     );
-    expect(open).toEqual(['Tema (1)']);
+    expect(open).toHaveLength(1);
+    expect(open[0]).toMatch(/^Tema/);
+    expect(within(group('Tema')).getByRole('checkbox', { name: 'Terror (1.500)' })).toBeChecked();
   });
 
   it('a busca por nome esconde as outras etiquetas, sem acento nem maiúscula, e não vai na URL', async () => {
@@ -131,6 +132,39 @@ describe('CatalogFilters', () => {
 
     expect(within(tags).getByRole('checkbox', { name: 'Difícil (2.100)' })).toBeVisible();
     expect(within(tags).queryByRole('checkbox', { name: 'RPG de Ação (900)' })).toBeNull();
+  });
+
+  it('situação e português são pílulas de opção única, com "Todas" e "Qualquer" vazios', () => {
+    renderFilters();
+
+    const status = within(group('Situação'));
+    expect(status.getAllByRole('radio').map((radio) => radio.getAttribute('value'))).toEqual([
+      '',
+      'released',
+      'upcoming',
+    ]);
+    expect(status.getByRole('radio', { name: 'Todas' })).toBeChecked();
+    expect(within(group('Português')).getByRole('radio', { name: 'Qualquer' })).toBeChecked();
+  });
+
+  it('o título de um grupo diz quantos estão marcados', () => {
+    const { container } = renderFilters({ genre: ['puzzle', 'adventure'] });
+
+    const summary = [...container.querySelectorAll('summary')].find((item) =>
+      item.textContent?.startsWith('Gênero'),
+    );
+    expect(summary).toHaveTextContent('Gênero2, 2 marcados');
+  });
+
+  it('o painel tem o formulário com id, para a busca e a ordem se ligarem a ele', () => {
+    const { container } = renderFilters();
+
+    expect(container.querySelector('aside')).toHaveAttribute('popover', 'auto');
+    expect(container.querySelector('form')).toHaveAttribute('id', 'catalog-filters');
+    expect(screen.getByRole('button', { name: 'Fechar filtros' })).toHaveAttribute(
+      'popovertarget',
+      'catalog-filters-panel',
+    );
   });
 
   it('não leva a página: filtrar de novo volta para a primeira', () => {

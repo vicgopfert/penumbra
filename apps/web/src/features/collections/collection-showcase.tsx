@@ -53,24 +53,3 @@ export function CollectionShowcase({
     </ul>
   );
 }
-
-// No catálogo, só os nomes: os filtros continuam em primeiro plano. Sem as coleções, não aparece.
-export function CollectionLinks({ collections }: { collections: Collections }) {
-  const list = use(collections);
-  if (!list || list.length === 0) return null;
-
-  return (
-    <nav aria-label="Explore por cultura" className="text-sm">
-      <span className="font-medium">Explore por cultura:</span>{' '}
-      <ul className="inline">
-        {list.map(({ slug, name }) => (
-          <li key={slug} className="mr-3 inline">
-            <Link href={collectionHref(slug)} className="underline">
-              {name}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  );
-}
