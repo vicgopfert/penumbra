@@ -51,6 +51,9 @@ seu gosto, `ember`).
 | 02/12/2026 | A entrada da página inicial acontece a cada vez que ela monta, e a luz no cursor só existe com mouse | Decisão do autor. O código da luz é carregado à parte (`next/dynamic`), depois que o navegador fica ocioso, e nem é baixado no celular ou com "reduzir movimento" |
 | 02/12/2026 | O "Como funciona" lê as listas e os números no build, dos mesmos arquivos da API, por um esquema só dos campos públicos | Decisão do autor: a página fica estática, não espera a API acordar e mostra sempre a regra em vigor; nada interno do arquivo chega ao navegador |
 | 02/12/2026 | Na página de texto, as listas longas ficam fechadas num `<details>` e o sumário fica fixo a partir de 1024 px | Decisão do autor: 53 empresas e 59 estúdios abertos soterrariam o texto |
+| 02/12/2026 | O painel de filtros do celular é um popover nativo, e não um `<details>` | O mesmo formulário precisa ficar aberto como coluna no desktop e fechado no celular; um `<details>` não faz isso só com CSS em todos os navegadores. O popover abre sem JavaScript e dá o Esc e o clique fora (decisão do autor) |
+| 02/12/2026 | Caixas de marcar, pílulas e o menu Ordenar desenhados, no lugar dos controles nativos do plano | Prancha do catálogo (decisão do autor): nenhum controle abre a lista branca do sistema; os nomes acessíveis continuam os de antes |
+| 02/12/2026 | O "Explore por cultura" sai do catálogo | Decisão do autor: o catálogo fica com a busca e os filtros |
 
 ## Cor
 
@@ -174,6 +177,28 @@ entra em cada etapa. Na série 1.x do Lucide, `Filter` passou a `Funnel`, `Alert
 | Esqueleto | `components/ui/skeleton.tsx` | Formato do conteúdo, com a faixa de luz que varre |
 | Eclipse, carregamento, logotipo | `components/brand/` | O carregamento é o disco de sombra passando sobre o de luz |
 | Navegação | `components/navigation/` | Seção atual pela rota no navegador (`usePathname`), sem cookie no servidor, por causa do cache das páginas públicas (B-102); menu abaixo de 1024 px (celular e tablet) no Dialog do Radix |
+| Paginação | `components/pagination.tsx` | Pílulas "Anterior" e "Próxima" (`ChevronLeft` e `ChevronRight`) centralizadas, com "Página 3 de 120" no meio. Sem ter para onde ir, a pílula fica a 45%, com `aria-disabled` e sem link |
+
+### Campos e controles
+
+Nenhum controle abre uma lista branca do sistema: não há `<select>` nativo, e as barras de rolagem
+seguem a cor `line` (`scrollbar-color` no `html`), finas nas listas internas.
+
+- **Caixa de marcar** (`check-box`, em `globals.css`): continua `input type="checkbox"`, desenhada
+  com `appearance: none`. Quadrado de 20 px, raio de 6 px, fundo `umbra-850` e borda `field-border`
+  de 1,5 px; marcada, fundo `lume` com o visto em `on-lume`; foco com o contorno âmbar.
+- **Linha de opção:** 40 px ou mais, raio de 10 px, a caixa, o nome em 14 px e a contagem à direita em
+  `ash`, 13 px, algarismos tabulares; no hover, `umbra-800`. A contagem visível fica com `aria-hidden`
+  e vai para o leitor de tela num `sr-only` entre parênteses: o nome acessível é "Switch (4.783)".
+- **Pílula de opção única** (`components/ui/choice-pill.tsx`): um rádio nativo escondido só da vista
+  (focável, com as setas) e o rótulo como chip de 32 px, fundo `umbra-700`, texto `mist` em 13 px;
+  marcada, `lume-tint` com contorno âmbar a 45%, texto `lume-bright` e `Check`. Os rádios ficam num
+  `fieldset` com `legend`.
+- **Menu de opção única** (o Ordenar do catálogo): um botão secundário que abre um popover nativo de
+  240 px, `umbra-800` com contorno `line` e sombra; as opções são rádios escondidos em linhas de
+  40 px, e a marcada fica em `lume-bright`, semibold, com `Check` à direita.
+- **Cursor:** mão em botões, `[role="button"]`, `summary`, caixas, rádios, os rótulos deles e
+  `input type="submit"`; desabilitado, `not-allowed` (regra no `@layer base`).
 
 ## Cards de jogo
 
@@ -210,8 +235,9 @@ só a opacidade anima. Cada variante diz o que acende a capa.
 - Fileira: no celular, rola na horizontal com encaixe até a borda da tela, com capas de 40% da
   largura (a terceira aparece cortada); a partir de 640 px, grade de 5 ou 6 colunas de no máximo
   18rem, alinhadas à esquerda. `showReason` mostra o "Em comum" e `showBadges` os selos.
-- Grade: `auto-fill` com colunas de no mínimo 148 px e intervalo de 12, 16 e 20 px. No catálogo
-  (denso), 2 colunas no celular e 5 a 1280 px ao lado dos filtros; na coleção (`density="roomy"`),
+- Grade: `auto-fill` com colunas de no mínimo 148 px. No catálogo (denso), intervalo de 12 × 24 px
+  no celular e 20 × 28 px a partir de 1024 px, 2 colunas no celular e 6 a 1440 px ao lado dos
+  filtros; na coleção (`density="roomy"`), intervalo de 12, 16 e 20 px e colunas de
   160 px a partir de 768 px, com 4 colunas a 768 px e 6 a 1280 px. As 6 primeiras capas carregam de
   início, porque uma delas costuma ser o LCP.
 - Esqueletos no formato da Capa (`GameTileSkeleton`, `CoverGridSkeleton`).
@@ -291,6 +317,42 @@ Faixa `umbra-950` em `rounded-xl` com "Nem todo grande jogo está sob os holofot
 sem sessão, "Experimentar com 3 jogos ou gostos" de novo; com sessão, "Explorar o catálogo"
 (`LayoutGrid`). O eclipse da marca, grande e a 35%, sai pelo canto de cima, à direita: a luz de brasa
 a âmbar desfocada e o disco de sombra na cor da faixa.
+
+## Catálogo
+
+Prancha do catálogo (desktop, lista no celular e painel de filtros no celular). Os arquivos estão em
+`features/catalog/` e `app/(public)/catalogo/`.
+
+- **Topo:** "Catálogo" em `title-1` (36 px no celular) com a contagem dos resultados ao lado, em
+  `mist` e algarismos tabulares. Abaixo, a busca pelo nome: pílula de 52 px (48 no celular) e até
+  640 px, `Search` à esquerda. Ela fica fora do `<form>` e se liga a ele pelo atributo `form`, então o
+  Enter envia a busca com os filtros; sem o formulário (filtros inválidos, API fora do ar), tem o
+  próprio. O "Explore por cultura" não aparece no catálogo.
+- **Coluna de filtros (a partir de 1024 px):** painel `umbra-850` de 280 px, `rounded-lg`, fixo a
+  88 px do topo, com rolagem própria e o pé fixo com "Filtrar" (principal) e "Limpar filtros". Cada
+  grupo de caixas é um `<details>` separado por `umbra-800`, com o título de 48 px, o ícone
+  (Plataforma `Gamepad2`, Gênero `Shapes`, Tema `BookOpen`, Etiquetas `Tags`, País `MapPin`), o
+  número de marcados num selo `lume` de 20 px e a seta que gira; abre sozinho quando tem algo
+  marcado. A lista rola dentro do grupo (até 260 px; 240 no celular). Etiquetas têm a busca pelo nome.
+  Situação (`CalendarDays`) e Português (`Languages`) são grupos de pílulas.
+- **Celular e tablet (abaixo de 1024 px):** os botões "Filtros" (`SlidersHorizontal` e o selo com os
+  marcados) e "Ordenar" lado a lado acima da grade. "Filtros" abre o mesmo formulário num popover
+  nativo de tela cheia (`umbra-900`): título "Filtros" em Fraunces, "Fechar filtros" e o pé fixo com
+  "Limpar filtros" e "Filtrar". Abre e fecha sem JavaScript, o Esc fecha e devolve o foco ao botão, e
+  a página por trás não rola.
+- **Ordenar** (`ListFilter`): "Ordenar: Mais populares", com o valor em `lume-bright`, à direita da
+  barra dos resultados; no celular, só o valor. O menu é um popover preso ao botão pelo
+  posicionamento por âncora (onde ele não existe, aparece no centro da tela). Os rádios se ligam ao
+  formulário pelo atributo `form`: com JavaScript, escolher envia; sem, vale o "Filtrar".
+- **Filtros ativos:** acima da grade, só quando há filtro. "Filtros ativos" em sobretítulo (só no
+  desktop), um chip por valor (32 px, `lume-tint`, contorno âmbar a 45%, texto `lume-bright`, `X` num
+  círculo âmbar a 16%), cada um um link montado no servidor para a URL sem aquele valor, de volta à
+  página 1, com o nome acessível "Remover filtro: Switch". No fim, "Limpar filtros" discreto.
+- **"Limpar filtros"** é sempre botão com `X`, nunca link sublinhado: na barra (discreto), no pé dos
+  filtros e no estado sem resultados (secundário).
+- **Estados:** sem resultados, um painel `umbra-850` com `Telescope`, a frase e "Limpar filtros"; na
+  página além da última, a frase e "Voltar para a primeira página"; esqueleto com o topo, a coluna
+  e a grade.
 
 ## Página de texto
 
