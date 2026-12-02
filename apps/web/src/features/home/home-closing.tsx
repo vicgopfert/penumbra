@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { Reveal } from '@/components/motion/reveal';
 import { ExploreCatalogButton, TRY_WRAP_SMALL, TryButton } from './home-calls';
 
 export const HOME_CLOSING = 'Nem todo grande jogo está sob os holofotes.';
@@ -9,7 +10,8 @@ export const HOME_CLOSING = 'Nem todo grande jogo está sob os holofotes.';
 export function HomeClosing({ signedIn }: { signedIn: boolean }) {
   const id = useId();
   return (
-    <section
+    <Reveal
+      as="section"
       aria-labelledby={id}
       className="relative isolate flex flex-col items-start gap-5 overflow-hidden rounded-xl bg-umbra-950 p-7 md:p-14"
     >
@@ -21,7 +23,7 @@ export function HomeClosing({ signedIn }: { signedIn: boolean }) {
         {HOME_CLOSING}
       </h2>
       {signedIn ? <ExploreCatalogButton /> : <TryButton wrap={TRY_WRAP_SMALL} />}
-    </section>
+    </Reveal>
   );
 }
 

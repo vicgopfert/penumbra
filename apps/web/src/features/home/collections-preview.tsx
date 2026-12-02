@@ -1,6 +1,7 @@
 import type { CollectionSummary } from '@indie/contracts';
 import { ArrowRight } from 'lucide-react';
 import { use } from 'react';
+import { Reveal } from '@/components/motion/reveal';
 import { CollectionPortalCard } from '@/features/collections/collection-portal-card';
 import { CollectionsUnavailable } from '@/features/collections/collection-states';
 import { COLLECTIONS_PATH } from '@/features/collections/paths';
@@ -41,13 +42,16 @@ export function CollectionsPreview({
         />
       </HomeLink>
       <HomeClickArea homeTarget="COLLECTION" className="md:col-span-2">
-        <ul className="-mx-gutter flex snap-x snap-mandatory scroll-px-gutter gap-4 overflow-x-auto px-gutter pb-2 md:m-0 md:grid md:grid-cols-2 md:gap-5 md:overflow-visible md:p-0 xl:grid-cols-4">
+        <Reveal
+          as="ul"
+          className="-mx-gutter flex snap-x snap-mandatory scroll-px-gutter gap-4 overflow-x-auto px-gutter pb-2 md:m-0 md:grid md:grid-cols-2 md:gap-5 md:overflow-visible md:p-0 xl:grid-cols-4"
+        >
           {list.slice(0, PREVIEW_COLLECTIONS).map((collection) => (
             <li key={collection.slug} className="w-[min(80%,20rem)] shrink-0 snap-start md:w-auto">
               <CollectionPortalCard collection={collection} covers={PREVIEW_COVERS} />
             </li>
           ))}
-        </ul>
+        </Reveal>
       </HomeClickArea>
     </>
   );

@@ -48,13 +48,13 @@ export function ForYouOrbit({ items }: { items: readonly Recommendation[] }) {
     <div className={ORBIT_BOX}>
       <div
         aria-hidden="true"
-        className="absolute hidden size-[92cqh] -translate-1/2 rounded-full border-t-1 border-r-1 border-b-[5px] border-l-[3px] border-line opacity-50 md:block 2xl:hidden"
+        className="absolute hidden size-[92cqh] -translate-1/2 rounded-full border-t-1 border-r-1 border-b-[5px] border-l-[3px] border-line opacity-50 enter-fade [--enter-delay:200ms] md:block 2xl:hidden"
         style={coverCenterStyle(FOR_YOU_SLOTS[0]!)}
       />
       <svg
         aria-hidden="true"
         viewBox="0 0 600 500"
-        className="absolute inset-0 hidden size-full 2xl:block"
+        className="absolute inset-0 hidden size-full enter-fade [--enter-delay:200ms] 2xl:block"
         fill="none"
       >
         <defs>
@@ -73,7 +73,7 @@ export function ForYouOrbit({ items }: { items: readonly Recommendation[] }) {
           vectorEffect="non-scaling-stroke"
         />
       </svg>
-      <ul className={ORBIT_LIST}>
+      <ul className={cn(ORBIT_LIST, 'enter-stagger')}>
         {items.slice(0, FOR_YOU_SLOTS.length).map(({ game, lowKnown }, i) => (
           <li
             key={game.slug}

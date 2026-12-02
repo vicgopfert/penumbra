@@ -134,7 +134,7 @@ export function ExampleConstellation({
         {size && (
           <svg
             viewBox={`0 0 ${size.width} ${size.height}`}
-            className="absolute inset-0 size-full"
+            className="absolute inset-0 size-full enter-fade [--enter-delay:240ms]"
             fill="none"
           >
             {stars.map((_, i) => (
@@ -156,7 +156,7 @@ export function ExampleConstellation({
         homeTarget="EXAMPLE_SOURCE"
         tabIndex={-1}
         aria-hidden="true"
-        className="group/source absolute top-(--y) left-[calc((100%-var(--w))*var(--fx))] hidden w-(--w) md:block 2xl:top-(--py) 2xl:left-(--px) 2xl:w-(--pw)"
+        className="group/source enter-item absolute top-(--y) left-[calc((100%-var(--w))*var(--fx))] hidden w-(--w) md:block 2xl:top-(--py) 2xl:left-(--px) 2xl:w-(--pw)"
         style={{ ...slotStyle(EXAMPLE_SOURCE_SLOT), ...polarCenterStyle(EXAMPLE_POLAR_CENTER) }}
       >
         <div
@@ -174,7 +174,7 @@ export function ExampleConstellation({
       </HomeLink>
 
       <HomeClickArea homeTarget="EXAMPLE_GAME">
-        <ul className={ORBIT_LIST}>
+        <ul className={cn(ORBIT_LIST, 'enter-stagger [--enter-from:1]')}>
           {stars.map(({ game, reason }, i) => {
             const slot = EXAMPLE_SLOTS[i]!;
             const reasonId = `${id}-${i}`;
@@ -240,7 +240,10 @@ export function ExampleConstellation({
       </HomeClickArea>
 
       {orbit && (
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden 2xl:block">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 hidden enter-fade [--enter-delay:280ms] 2xl:block"
+        >
           {stars.map(({ reason }, i) => {
             const terms = reason?.features ?? [];
             const own = terms.find(({ slug }) => slug !== shared?.slug) ?? terms[0];

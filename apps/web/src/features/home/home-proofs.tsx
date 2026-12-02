@@ -1,6 +1,7 @@
 import { Gamepad2, Languages, Lightbulb, Monitor, Store } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Eclipse } from '@/components/brand/eclipse';
+import { Reveal } from '@/components/motion/reveal';
 import { Badge } from '@/components/ui/badge';
 import { DISCOVERY_MODE_TEXTS } from '@/features/recommendations/modes';
 import { cn } from '@/lib/utils';
@@ -17,7 +18,8 @@ const EXAMPLE_TERMS = commonTerms(HOME_EXAMPLE_GAMES, 3);
 // cada painel repete o que o texto diz, por isso fica fora do leitor de tela.
 export function HomeProofs() {
   return (
-    <section
+    <Reveal
+      as="section"
       aria-label="Por que a Penumbra"
       className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,18.75rem),1fr))] gap-5"
     >
@@ -68,7 +70,7 @@ export function HomeProofs() {
       >
         A ficha de cada jogo responde, com as plataformas e as lojas.
       </ProofPanel>
-    </section>
+    </Reveal>
   );
 }
 

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { Suspense } from 'react';
 import { JsonLd } from '@/components/json-ld';
+import { CursorLight } from '@/components/motion/cursor-light';
 import { siteConfig } from '@/config/site';
 import { SESSION_COOKIE } from '@/features/auth/session-cookie';
 import { listCollectionsOrNull } from '@/features/collections/api';
@@ -46,8 +47,9 @@ export default async function HomePage() {
         className="pointer-events-none absolute inset-x-0 -top-16 -z-10 h-160 bg-[radial-gradient(1100px_520px_at_30%_-120px,rgb(255_181_71/0.11),transparent_70%)]"
       />
       {/* A mesma moldura com e sem sessão: o texto com largura para o título caber em duas linhas e a
-          prévia ao lado, alinhados pelo topo, para entrar ou sair da conta não mudar o lugar do título. */}
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-12 md:gap-16 xl:max-[1399px]:grid-cols-[48rem_minmax(20rem,1fr)] min-[1400px]:max-[1535px]:grid-cols-[52rem_minmax(20rem,1fr)] xl:gap-x-12 xl:pt-8 2xl:grid-cols-[minmax(52rem,1fr)_minmax(0,1fr)] 2xl:items-center min-[2000px]:mx-auto min-[2000px]:max-w-[1840px]">
+          prévia ao lado, alinhados pelo topo, para entrar ou sair da conta não mudar o lugar do título.
+          Com mouse, a luz acompanha o cursor neste bloco. */}
+      <CursorLight className="grid grid-cols-[minmax(0,1fr)] items-start gap-12 md:gap-16 xl:max-[1399px]:grid-cols-[48rem_minmax(20rem,1fr)] min-[1400px]:max-[1535px]:grid-cols-[52rem_minmax(20rem,1fr)] xl:gap-x-12 xl:pt-8 2xl:grid-cols-[minmax(52rem,1fr)_minmax(0,1fr)] 2xl:items-center min-[2000px]:mx-auto min-[2000px]:max-w-[1840px]">
         <HomeHero signedIn={signedIn} />
         {/* A prévia ocupa o resto da largura e sobe um pouco, para não deixar vazio embaixo do texto. A
             partir de 1536 px, as duas colunas dividem a largura e ficam centralizadas na vertical, e de
@@ -55,7 +57,7 @@ export default async function HomePage() {
         <div className="@container xl:-mt-8 2xl:mt-0">
           {signedIn ? <RecommendationsPreview /> : <ExamplePreview />}
         </div>
-      </div>
+      </CursorLight>
       <HomeProofs />
       <section
         aria-labelledby="explore-by-culture"
