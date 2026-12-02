@@ -11,6 +11,7 @@ describe('sitemapPaths', () => {
       '/colecoes/brasil',
       '/jogos/celeste',
       '/jogos/hades--1',
+      '/como-funciona',
       '/privacidade',
       '/termos',
     ]);

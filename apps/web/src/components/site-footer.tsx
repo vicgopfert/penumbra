@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Logo } from '@/components/brand/logo';
 import { MAIN_SECTIONS } from '@/components/navigation/sections';
 import { siteConfig } from '@/config/site';
+import { HOW_IT_WORKS_PATH } from '@/features/how-it-works/sections';
 import { PRIVACY_PATH, TERMS_PATH } from '@/features/legal/paths';
 
 export function SiteFooter() {
@@ -32,6 +33,14 @@ export function SiteFooter() {
           </nav>
           <nav aria-label="Rodapé">
             <ul className="flex flex-col gap-2.5">
+              <li>
+                <Link
+                  href={HOW_IT_WORKS_PATH}
+                  className="text-mist transition-colors hover:text-light"
+                >
+                  Como funciona
+                </Link>
+              </li>
               <li>
                 <Link href={PRIVACY_PATH} className="text-mist transition-colors hover:text-light">
                   Privacidade

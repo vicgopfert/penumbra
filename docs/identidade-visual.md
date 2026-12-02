@@ -49,6 +49,8 @@ seu gosto, `ember`).
 | 02/12/2026 | O card de portal cresce com a largura só a partir de 336 px | Até essa largura (o celular e as 2 colunas a 768 px) ficam as medidas da prancha; acima, a pilha de 84 px ficava pequena no card de 1920 px |
 | 02/12/2026 | O fecho repete a chamada principal sem sessão e, com sessão, chama para o catálogo ("Explorar o catálogo") | Decisão do autor: com sessão, a chamada da conta já está no topo |
 | 02/12/2026 | A entrada da página inicial acontece a cada vez que ela monta, e a luz no cursor só existe com mouse | Decisão do autor. O código da luz é carregado à parte (`next/dynamic`), depois que o navegador fica ocioso, e nem é baixado no celular ou com "reduzir movimento" |
+| 02/12/2026 | O "Como funciona" lê as listas e os números no build, dos mesmos arquivos da API, por um esquema só dos campos públicos | Decisão do autor: a página fica estática, não espera a API acordar e mostra sempre a regra em vigor; nada interno do arquivo chega ao navegador |
+| 02/12/2026 | Na página de texto, as listas longas ficam fechadas num `<details>` e o sumário fica fixo a partir de 1024 px | Decisão do autor: 53 empresas e 59 estúdios abertos soterrariam o texto |
 
 ## Cor
 
@@ -289,6 +291,30 @@ Faixa `umbra-950` em `rounded-xl` com "Nem todo grande jogo está sob os holofot
 sem sessão, "Experimentar com 3 jogos ou gostos" de novo; com sessão, "Explorar o catálogo"
 (`LayoutGrid`). O eclipse da marca, grande e a 35%, sai pelo canto de cima, à direita: a luz de brasa
 a âmbar desfocada e o disco de sombra na cor da faixa.
+
+## Página de texto
+
+O "Como funciona" (`app/(public)/como-funciona`, peças em `features/how-it-works/`) é o modelo das
+páginas de leitura; o B-142 o reaproveita em termos e privacidade.
+
+- **Topo:** sobretítulo (`eyebrow`), `title-1` e um parágrafo de abertura em 18 px, `mist`, na
+  largura de leitura.
+- **Corpo:** seções com `title-2` e subtítulos em Hanken 18/600; texto em `mist`, entrelinha 1,625,
+  limitado por `measure`. O que é lista ou tabela pode passar da largura de leitura, até 64rem.
+- **Sumário:** "Nesta página", com um link por seção. No celular e no tablet, fica no topo, em duas
+  colunas a partir de 640 px; a partir de 1024 px, fica fixo à esquerda, com um filete de
+  `umbra-800`, e a seção que está na faixa de leitura ganha o filete `lume` e o texto `light`
+  (`aria-current="location"`).
+- **Listas longas** num `<details>` fechado, com a contagem no resumo ("Ver os 59 estúdios"): painel
+  `umbra-850` em `rounded-lg`, resumo de 48 px e a seta que gira ao abrir. Funciona sem JavaScript e
+  pelo teclado.
+- **Tabela:** cabeçalho em 12 px `ash`, linhas separadas por `umbra-800`, o nome da linha como
+  cabeçalho dela. Abaixo de 768 px, cada linha vira um bloco com o rótulo antes do valor; os papéis
+  explícitos (`role="table"` e os demais) mantêm a tabela para o leitor de tela. O estilo das células
+  fica na tabela, uma vez só, para não repetir as classes em cada linha.
+- **Fonte:** link "Fonte" em `lume`, sublinhado, com `ArrowUpRight`; abre em nova aba, e o nome
+  acessível diz do quê ("Fonte sobre Growtopia (abre em nova aba)").
+- **Condições numeradas:** o número num círculo `lume-tint` de 24 px.
 
 ## Movimento
 

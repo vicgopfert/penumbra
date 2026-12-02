@@ -2,6 +2,7 @@ import type { Sitemap } from '@indie/contracts';
 import { CATALOG_PATH } from '@/features/catalog/search-params';
 import { COLLECTIONS_PATH, collectionHref } from '@/features/collections/paths';
 import { gameHref } from '@/features/games/paths';
+import { HOW_IT_WORKS_PATH } from '@/features/how-it-works/sections';
 import { PRIVACY_PATH, TERMS_PATH } from '@/features/legal/paths';
 import { TRY_PATH } from '@/features/try/paths';
 import { absoluteUrl } from '@/lib/site-url';
@@ -15,6 +16,7 @@ export const sitemapPaths = ({ games, collections }: Sitemap) => [
   TRY_PATH,
   ...collections.map((slug) => collectionHref(slug)),
   ...games.map(gameHref),
+  HOW_IT_WORKS_PATH,
   PRIVACY_PATH,
   TERMS_PATH,
 ];
