@@ -8,6 +8,7 @@ import { listCollectionsOrNull } from '@/features/collections/api';
 import { COLLECTIONS_LOADING } from '@/features/collections/collection-states';
 import { CollectionsPreview } from '@/features/home/collections-preview';
 import { ExamplePreview } from '@/features/home/example-preview';
+import { HomeClosing } from '@/features/home/home-closing';
 import { HomeHero } from '@/features/home/home-hero';
 import { HomeProofs } from '@/features/home/home-proofs';
 import { RecommendationsPreview } from '@/features/home/recommendations-preview';
@@ -70,6 +71,7 @@ export default async function HomePage() {
           <CollectionsPreview collections={listCollectionsOrNull()} />
         </Suspense>
       </section>
+      <HomeClosing signedIn={signedIn} />
     </main>
   );
 }
