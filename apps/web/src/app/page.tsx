@@ -44,9 +44,16 @@ export default async function HomePage() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 -top-16 -z-10 h-160 bg-[radial-gradient(1100px_520px_at_30%_-120px,rgb(255_181_71/0.11),transparent_70%)]"
       />
-      <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-12 md:gap-16 xl:grid-cols-[minmax(0,1fr)_minmax(0,37.5rem)] xl:pt-8">
+      {/* A mesma moldura com e sem sessão: o texto com largura para o título caber em duas linhas e a
+          prévia ao lado, alinhados pelo topo, para entrar ou sair da conta não mudar o lugar do título. */}
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-12 md:gap-16 xl:max-[1399px]:grid-cols-[48rem_minmax(20rem,1fr)] min-[1400px]:max-[1535px]:grid-cols-[52rem_minmax(20rem,1fr)] xl:gap-x-12 xl:pt-8 2xl:grid-cols-[minmax(52rem,1fr)_minmax(0,1fr)] 2xl:items-center min-[2000px]:mx-auto min-[2000px]:max-w-[1840px]">
         <HomeHero signedIn={signedIn} />
-        {signedIn ? <RecommendationsPreview /> : <ExamplePreview />}
+        {/* A prévia ocupa o resto da largura e sobe um pouco, para não deixar vazio embaixo do texto. A
+            partir de 1536 px, as duas colunas dividem a largura e ficam centralizadas na vertical, e de
+            2000 px em diante o topo fica num grupo de até 1840 px, centralizado. */}
+        <div className="@container xl:-mt-8 2xl:mt-0">
+          {signedIn ? <RecommendationsPreview /> : <ExamplePreview />}
+        </div>
       </div>
       <HomeProofs />
       <section aria-labelledby="explore-by-culture" className="space-y-4">

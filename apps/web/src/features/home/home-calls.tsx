@@ -5,10 +5,15 @@ import { CATALOG_PATH } from '@/features/catalog/search-params';
 import { TRY_PATH } from '@/features/try/paths';
 import { HomeLink } from './home-links';
 
-// A chamada principal leva ao "experimentar sem conta" (B-105).
+// A chamada principal leva ao "experimentar sem conta" (B-105). Abaixo de 360 px, o texto quebra em
+// duas linhas em vez de passar da tela.
 export function TryButton() {
   return (
-    <Button asChild size="lg">
+    <Button
+      asChild
+      size="lg"
+      className="max-w-full max-[22.5rem]:h-auto max-[22.5rem]:min-h-13 max-[22.5rem]:py-3 max-[22.5rem]:whitespace-normal"
+    >
       <HomeLink href={TRY_PATH} homeTarget="TRY">
         Experimentar com {TRY_CHOICES_MIN} jogos ou gostos
         <ArrowRight aria-hidden />

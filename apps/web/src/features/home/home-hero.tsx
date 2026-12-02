@@ -5,7 +5,7 @@ export const HOME_HEADLINE =
   'Descubra indies parecidos com os que você gosta, sabendo por quê e escolhendo o quanto fugir do óbvio';
 
 // O título fica inteiro para o leitor de tela e para a busca; na tela, a primeira oração vem no
-// tamanho cheio, e o resto desce para a Fraunces menor, com o "fugir do óbvio" aceso.
+// tamanho cheio, em duas linhas (de 1280 a 1399 px, a 66 px, para caber ao lado da prévia), e o resto desce para a Fraunces menor, com o "fugir do óbvio" aceso.
 const [HEADLINE_LEAD, HEADLINE_REST] = splitAfterFirstComma(HOME_HEADLINE);
 const HIGHLIGHT = 'fugir do óbvio';
 
@@ -16,7 +16,9 @@ export function HomeHero({ signedIn }: { signedIn: boolean }) {
     <section aria-labelledby="home-headline" className="space-y-6">
       <p className="eyebrow text-mist">Descoberta de jogos independentes</p>
       <h1 id="home-headline" className="font-display tracking-[-0.02em]">
-        <span className="title-display block">{HEADLINE_LEAD}</span>{' '}
+        <span className="title-display block xl:max-[1399px]:[font-size:4.125rem]">
+          {HEADLINE_LEAD}
+        </span>{' '}
         <span className="mt-3.5 block text-[clamp(1.25rem,1.03rem+0.9vw,1.75rem)] leading-[1.3] font-medium text-mist">
           <Highlighted text={HEADLINE_REST} highlight={HIGHLIGHT} />
         </span>
