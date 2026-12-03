@@ -199,7 +199,16 @@ function summaryFields(game: GameSummaryRow | GameDetailRow): Omit<GameSummary, 
     coverImageId: game.coverImageId,
     releaseStatus: game.releaseStatus,
     firstReleaseDate: game.firstReleaseDate?.toISOString().slice(0, 10) ?? null,
+    steamReviews: steamReviews(game),
   };
+}
+
+function steamReviews({
+  steamReviewTotal,
+  steamReviewPercent,
+}: GameSummaryRow): GameSummary['steamReviews'] {
+  if (!steamReviewTotal || steamReviewPercent === null) return null;
+  return { total: steamReviewTotal, percentPositive: steamReviewPercent };
 }
 
 function toStudioCountry({

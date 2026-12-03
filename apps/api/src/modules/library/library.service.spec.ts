@@ -52,6 +52,8 @@ const game = (slug: string, inCatalog = true): LibraryGameRow & { id: string } =
   coverImageId: `cover-${slug}`,
   releaseStatus: 'RELEASED',
   firstReleaseDate: null,
+  steamReviewTotal: null,
+  steamReviewPercent: null,
   features: [],
   inCatalog,
 });
@@ -444,6 +446,7 @@ describe('LibraryService', () => {
             releaseStatus: 'RELEASED',
             firstReleaseDate: null,
             genres: [],
+            steamReviews: null,
           },
         ],
       });

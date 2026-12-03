@@ -63,6 +63,7 @@ describe('Catálogo', () => {
         storeUrl: 'https://www.celestegame.com',
         tags: ['Precision Platformer', 'Difficult'],
         steamAppId: 504230,
+        steamReviews: { total: 230, percentPositive: 87 },
         studioCountry: { alpha2: 'CA', source: StudioCountrySource.IGDB },
         developers: ['Maddy Makes Games', 'Extremely OK Games'],
         publishers: ['Maddy Makes Games'],
@@ -213,6 +214,7 @@ describe('Catálogo', () => {
             { slug: 'adventure', name: 'Aventura' },
             { slug: 'platform', name: 'Plataforma' },
           ],
+          steamReviews: { total: 230, percentPositive: 87 },
         },
       ]);
     });
@@ -387,6 +389,7 @@ describe('Catálogo', () => {
         ],
         tagSource: 'STEAM',
         steamAppId: 504230,
+        steamReviews: { total: 230, percentPositive: 87 },
         developers: ['Extremely OK Games', 'Maddy Makes Games'],
         publishers: ['Maddy Makes Games'],
         studioCountry: { code: 'CA', name: 'Canadá', source: 'IGDB' },

@@ -82,6 +82,15 @@ export const FeatureLabelSchema = z.object({ slug: z.string(), name: z.string() 
 
 export type FeatureLabel = z.infer<typeof FeatureLabelSchema>;
 
+// O resumo das análises da Steam, como a loja mostra (B-108): o total em todas as línguas e a
+// porcentagem de positivas, arredondada pela loja.
+export const SteamReviewsSchema = z.object({
+  total: z.number().int().positive(),
+  percentPositive: z.number().int().min(0).max(100),
+});
+
+export type SteamReviews = z.infer<typeof SteamReviewsSchema>;
+
 export const GameSummarySchema = z.object({
   slug: z.string(),
   name: z.string(),
@@ -89,6 +98,8 @@ export const GameSummarySchema = z.object({
   releaseStatus: z.enum(['RELEASED', 'UPCOMING']),
   firstReleaseDate: z.iso.date().nullable(),
   genres: z.array(FeatureLabelSchema),
+  // Sem o campo, como na API anterior ao B-108, vale nulo.
+  steamReviews: SteamReviewsSchema.nullable().default(null),
 });
 
 export type GameSummary = z.infer<typeof GameSummarySchema>;

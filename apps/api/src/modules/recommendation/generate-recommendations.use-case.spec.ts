@@ -83,6 +83,8 @@ class FakeRepository implements Pick<RecommendationRepository, 'findUserState' |
         coverImageId: `cover-${slugOf(id)}`,
         releaseStatus: 'RELEASED',
         firstReleaseDate: null,
+        steamReviewTotal: null,
+        steamReviewPercent: null,
         features: [],
         inCatalog: !this.outOfCatalog.has(slugOf(id)),
       })),
