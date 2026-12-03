@@ -708,3 +708,71 @@ consulta de mídia levou 15 s e a gravação, 42 s.
 `GameMedia` ficou com 190.502 linhas e 22 MB. A conferência no navegador contra produção
 (`check-b134.mjs`, a 390 e 1280 px, com "10 Dead Doves" com mídia e "99 Nights in the Apocalypse"
 sem) passou 20 de 20, e a política no ar mostra "Em vigor desde 30 de novembro de 2026".
+
+## Análises da Steam (B-108)
+
+A ficha, a Linha e o Destaque mostram a proporção de análises positivas da Steam (F-50), que é
+também a base do piso de qualidade do B-109. Os dados vêm do PopScore da IGDB
+(`popularity_primitives`), sem fonte nova: tipos 6 ("Postitive Reviews", com o erro de grafia
+da IGDB), 7 ("Negative Reviews") e 8 ("Total Reviews"), todos da fonte Steam (conferido em
+`popularity_types` em 03/12/2026).
+
+**Os valores não são contagens.** Como o "Want to Play", cada tipo vem como fração do total
+daquele tipo, e cada tipo tem o próprio denominador. No Hollow Knight, positivas 0,00548 e
+negativas 0,00120 dariam 82% positivas, quando a Steam mostra cerca de 97%. A proporção só sai
+das contagens reconstruídas, tipo a tipo, como em `popularity.ts`.
+
+### Medição antes de implementar
+
+**Regras fixadas pelo autor antes de medir** (registradas às 00:32 UTC de 03/12/2026, antes da
+primeira execução):
+- **R1, escala:** todos os valores dos tipos 6 e 7 no catálogo são múltiplos inteiros da menor
+  fração positiva de cada tipo; e a soma das positivas e negativas reconstruídas bate com o total
+  reconstruído (tipo 8), com diferença de no máximo 1, em pelo menos 95% dos jogos com análises;
+- **R2, cobertura:** pelo menos 60% dos lançados do catálogo com análises, e pelo menos 40% dos
+  lançados do quartil menos popular; cobertura por situação e por quartil registrada. Se reprovar,
+  a fonte não muda: a cobertura medida fica registrada e a nota aparece só onde houver dado;
+- **R3, conferência:** 20 jogos, semente 108, 5 por quartil de popularidade, sorteados entre os
+  que têm análises e id da Steam, comparados com a Steam no dia (`appreviews`, todas as línguas e
+  todos os tipos de compra). Certo: a porcentagem de positivas difere no máximo 2 pontos e o total
+  fica dentro de ±10% (folga pela atualização semanal da IGDB). Aprovada com 18 de 20 certos;
+- o plano B, a rota `appreviews` com uma requisição por jogo, vale só se R1 ou R3 reprovar;
+- quartis pela contagem de "Want to Play", no catálogo inteiro, como no B-134; "com análises":
+  positivas + negativas reconstruídas acima de zero; as demais contagens (data do cálculo na IGDB,
+  jogos com um tipo e sem o outro) só registradas, sem regra.
+
+**Primeira medição (03/12/2026, 00:34 UTC):** catálogo do banco local (ingestão de 30/11, 23.952
+jogos, transação READ ONLY) e IGDB lida às 00:35 UTC. Script: `pnpm reviews:measure`
+(`src/measure-reviews.ts`, só leitura; cache fora do repositório).
+
+- **R1, resultado original: reprovada na grade.** Com a tolerância de 1e-6 (a de `popularity.ts`),
+  611 dos 759 valores positivos do tipo 6 e 594 dos 736 do tipo 7 ficaram fora da grade. A soma
+  positivas + negativas bateu com o total em 759 de 759 jogos (100%).
+- **Correção do instrumento, feita depois da medição (decisão do autor, 03/12/2026):** a menor
+  fração vem da IGDB com 8 algarismos (1,1085508e-8 no tipo 6), então a contagem reconstruída de um
+  jogo com milhares de análises erra alguns milésimos sem sair da grade. O maior desvio de um
+  inteiro foi 0,0024 no tipo 6, 0,0008 no tipo 7 e 0,051 no tipo 8; nenhum passou de 0,1, e cada
+  tipo tem jogos com contagem 1 (8 no tipo 6, 10 no tipo 7). A tolerância passou a 0,01.
+  **R1: aprovada** pelo autor, com os dados acima.
+- **R2: reprovada.** A IGDB calcula as análises da Steam para só **1.820 jogos no mundo inteiro**
+  (contra 105.168 com "Want to Play", contagem de `popularity_primitives` em 03/12/2026); 766 deles
+  estão no catálogo, todos com as três linhas:
+
+  | Grupo | Jogos | Com análises | Com id da Steam |
+  | --- | --- | --- | --- |
+  | Catálogo | 23.952 | 3,2% | 95,6% |
+  | Lançados | 17.889 | 4,2% | 96,3% |
+  | "Em breve" | 6.063 | 0,0% | 93,6% |
+  | Lançados Q1 (menor popularidade) | 3.626 | 1,8% | 89,7% |
+  | Lançados Q2 | 3.618 | 1,7% | 95,6% |
+  | Lançados Q3 | 5.089 | 1,2% | 98,4% |
+  | Lançados Q4 | 5.556 | 10,3% | 99,1% |
+
+  Só registrado: mediana de 18.340 análises por jogo coberto (p10 de 127, p90 de 103.192); todas
+  as linhas dos tipos 6 e 7 calculadas em 25/11/2026.
+- **R3: não executada nesta máquina.** A rota `appreviews` da Steam respondeu com 302 para a página
+  inicial da loja em todos os jogos, inclusive em jogos da Valve (570, 440); a página da loja
+  respondeu 200. A sonda passou para o GitHub Actions (workflow "Sonda das análises da Steam").
+- **Decisão do autor (03/12/2026):** com 3% de cobertura, a IGDB não serve como fonte do B-108,
+  apesar da regra escrita para a R2. Antes de decidir a fonte, conferir se a `appreviews` responde
+  ao Actions e, se responder, rodar ali a R3 com a Steam do dia.
