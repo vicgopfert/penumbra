@@ -83,11 +83,13 @@ export class RecommendationRepository {
   }
 
   // Os jogos mostrados com os gêneros, no formato do resumo do catálogo, numa consulta só: pelo
-  // ORM eram três idas ao banco, uma para os jogos e duas para os gêneros (B-76).
+  // ORM eram três idas ao banco, uma para os jogos e duas para os gêneros (B-76). O SQL não é
+  // conferido pelo tipo: cada campo novo do `gameSummarySelect` entra aqui também, e um e2e
+  // compara os campos (recommendations.e2e-spec.ts).
   findGames(ids: string[]): Promise<RecommendedGameRow[]> {
     return this.prisma.$queryRaw<RecommendedGameRow[]>`
       SELECT g."id", g."slug", g."name", g."coverImageId", g."releaseStatus", g."firstReleaseDate",
-        g."inCatalog",
+        g."steamReviewTotal", g."steamReviewPercent", g."inCatalog",
         coalesce((
           SELECT json_agg(json_build_object('feature', json_build_object('slug', f."slug", 'name', f."name")))
           FROM "GameFeature" gf JOIN "Feature" f ON f."id" = gf."featureId"

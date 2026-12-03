@@ -6,8 +6,10 @@ import {
 } from '@indie/contracts';
 import { type INestApplication } from '@nestjs/common';
 import type { App } from 'supertest/types';
+import { gameSummarySelect } from '../src/modules/catalog/catalog.repository';
 import { ContentIndexRepository } from '../src/modules/recommendation/content-index.repository';
 import { ContentIndexService } from '../src/modules/recommendation/content-index.service';
+import { RecommendationRepository } from '../src/modules/recommendation/recommendation.repository';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { CatalogBuilder } from './support/catalog-builder';
 import { createApp, sessionHelpers } from './support/e2e-app';
@@ -93,6 +95,40 @@ describe('Recomendações (GET /recommendations)', () => {
         ]) as unknown,
       },
     });
+  });
+
+  it('cada jogo recomendado traz as análises da Steam gravadas, ou null', async () => {
+    await prisma.game.update({
+      where: { slug: 'inside' },
+      data: { steamReviewTotal: 230, steamReviewPercent: 87, steamReviewPositive: 200 },
+    });
+    await helpers
+      .as(jogadora)
+      .put('/api/me/preferences', { genres: ['puzzle', 'platform'], themes: ['horror'] });
+
+    const games = (await recommendations()).main.items.map(({ game }) => game);
+
+    expect(games.find(({ slug }) => slug === 'inside')?.steamReviews).toEqual({
+      total: 230,
+      percentPositive: 87,
+    });
+    const others = games.filter(({ slug }) => slug !== 'inside');
+    expect(others.length).toBeGreaterThan(0);
+    expect(others.every(({ steamReviews }) => steamReviews === null)).toBe(true);
+  });
+
+  // A consulta das recomendações é SQL e não é conferida pelo tipo. A resposta não serve para
+  // comparar: o serviço escreve todo campo do resumo, com null quando a coluna falta. Por isso a
+  // comparação é na linha que sai do banco, contra a mesma busca pelo `gameSummarySelect`.
+  it('a consulta das recomendações traz todos os campos do resumo do catálogo', async () => {
+    const game = await prisma.game.findUniqueOrThrow({
+      where: { slug: 'inside' },
+      select: { ...gameSummarySelect, id: true, inCatalog: true },
+    });
+
+    const [row] = await app.get(RecommendationRepository).findGames([game.id]);
+
+    expect(Object.keys(row!).sort()).toEqual(Object.keys(game).sort());
   });
 
   it('a etiqueta escolhida na partida a frio vira prateleira e motivo', async () => {
