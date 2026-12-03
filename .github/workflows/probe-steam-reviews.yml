@@ -1,0 +1,36 @@
+name: Sonda das análises da Steam
+
+# B-108, só leitura: confere se a rota `appreviews` da Steam responde ao Actions, nos 20 jogos da
+# R3 (semente 108, `.github/probe/b108-amostra.json`). Não lê nem grava banco e não usa segredos.
+# Roda por push só nesta branch e só quando este arquivo muda, porque o `workflow_dispatch` só
+# aparece para workflows que já estão na main.
+on:
+  push:
+    branches:
+      - B-108-steam-reviews
+    paths:
+      - .github/workflows/probe-steam-reviews.yml
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    name: appreviews nos 20 jogos da R3
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Sonda
+        run: node .github/probe/steam-reviews.mjs .github/probe/b108-amostra.json steam-reviews.json
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: steam-reviews
+          path: steam-reviews.json
