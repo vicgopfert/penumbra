@@ -18,6 +18,7 @@ import {
   tagAttribution,
 } from './game-facts';
 import { releaseLabel } from './release-label';
+import { SteamReviewsLine } from './steam-reviews';
 import { UpcomingBadge } from './upcoming-badge';
 import { WhereToPlay } from './where-to-play';
 
@@ -35,6 +36,7 @@ export function GameDetails({ game }: { game: GameDetail }) {
             <h1 className="title-1">{game.name}</h1>
             <UpcomingBadge releaseStatus={game.releaseStatus} />
             <p className="text-sm text-muted-foreground">{releaseLabel(game)}</p>
+            <SteamReviewsLine reviews={game.steamReviews} steamAppId={game.steamAppId} />
           </header>
 
           {game.officialUrl ? (

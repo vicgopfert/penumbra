@@ -19,6 +19,7 @@ export const HOME_EXAMPLE_GAMES: SimilarGame[] = [
         { slug: 'adventure', name: 'Aventura' },
         { slug: 'platform', name: 'Plataforma' },
       ],
+      steamReviews: null,
     },
     reason: {
       kind: 'features',
@@ -40,6 +41,7 @@ export const HOME_EXAMPLE_GAMES: SimilarGame[] = [
         { slug: 'adventure', name: 'Aventura' },
         { slug: 'platform', name: 'Plataforma' },
       ],
+      steamReviews: null,
     },
     reason: {
       kind: 'features',
@@ -61,6 +63,7 @@ export const HOME_EXAMPLE_GAMES: SimilarGame[] = [
         { slug: 'adventure', name: 'Aventura' },
         { slug: 'platform', name: 'Plataforma' },
       ],
+      steamReviews: null,
     },
     reason: {
       kind: 'features',
@@ -82,6 +85,7 @@ export const HOME_EXAMPLE_GAMES: SimilarGame[] = [
         { slug: 'adventure', name: 'Aventura' },
         { slug: 'platform', name: 'Plataforma' },
       ],
+      steamReviews: null,
     },
     reason: {
       kind: 'features',
@@ -103,6 +107,7 @@ export const HOME_EXAMPLE_GAMES: SimilarGame[] = [
         { slug: 'adventure', name: 'Aventura' },
         { slug: 'platform', name: 'Plataforma' },
       ],
+      steamReviews: null,
     },
     reason: {
       kind: 'features',

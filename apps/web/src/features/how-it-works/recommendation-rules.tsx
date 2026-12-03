@@ -1,3 +1,4 @@
+import { STEAM_REVIEWS_MIN_FOR_SCORE } from '@/features/games/steam-reviews';
 import { Eclipse } from '@/components/brand/eclipse';
 import { MODE_ECLIPSE } from '@/features/recommendations/mode-eclipse';
 import { DISCOVERY_MODE_TEXTS } from '@/features/recommendations/modes';
@@ -142,6 +143,10 @@ const DATA_SOURCES: { title: string; text: string }[] = [
   {
     title: 'Popularidade',
     text: 'quantas pessoas marcaram o jogo como “quero jogar” na IGDB.',
+  },
+  {
+    title: 'Análises da Steam',
+    text: `o total e a porcentagem de positivas que a própria loja da Steam mostra na página do jogo, pelo mesmo id das etiquetas. Como na Steam, só contam as compras feitas nela, a porcentagem vem arredondada e, abaixo de ${STEAM_REVIEWS_MIN_FOR_SCORE} análises, aparece só “Poucas análises”. Por enquanto as análises ficam à vista para você julgar e não mudam as recomendações.`,
   },
   {
     title: 'Atualização',
