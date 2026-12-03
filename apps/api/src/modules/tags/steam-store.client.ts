@@ -32,6 +32,18 @@ export interface SteamTag {
   weight: number;
 }
 
+// O resumo das análises que a loja mostra (B-108): o total em todas as línguas e a porcentagem de
+// positivas, que a loja arredonda para inteiro.
+export interface SteamReviews {
+  total: number;
+  percentPositive: number;
+}
+
+export interface SteamStoreItems {
+  tags: Map<number, SteamTag[]>;
+  reviews: Map<number, SteamReviews>;
+}
+
 const tagListSchema = z.object({
   response: z.object({
     tags: z.array(z.object({ tagid: z.number().int(), name: z.string() })),
@@ -46,6 +58,18 @@ const itemsSchema = z.object({
           appid: z.number().int().optional(),
           success: z.number().int(),
           tags: z.array(z.object({ tagid: z.number().int(), weight: z.number() })).optional(),
+          // Um resumo fora do formato não derruba o lote: o jogo fica sem análises.
+          reviews: z
+            .object({
+              summary_filtered: z
+                .object({
+                  review_count: z.number().int().min(0),
+                  percent_positive: z.number().int().min(0).max(100),
+                })
+                .optional(),
+            })
+            .optional()
+            .catch(undefined),
         }),
       )
       .default([]),
@@ -76,26 +100,38 @@ export class SteamStoreClient {
     return new Map(body.response.tags.map(({ tagid, name }) => [tagid, name.trim()]));
   }
 
-  // O jogo que a loja não acha, ou que não tem etiquetas, fica fora do mapa.
   async tagsOf(appids: readonly number[]): Promise<Map<number, SteamTag[]>> {
+    return (await this.itemsOf(appids)).tags;
+  }
+
+  // As etiquetas e o resumo das análises na mesma requisição. O jogo que a loja não acha, ou que
+  // não tem etiquetas ou análises, fica fora do mapa correspondente.
+  async itemsOf(appids: readonly number[]): Promise<SteamStoreItems> {
     const tags = new Map<number, SteamTag[]>();
+    const reviews = new Map<number, SteamReviews>();
     for (let start = 0; start < appids.length; start += STEAM_ITEMS_PER_REQUEST) {
       const batch = appids.slice(start, start + STEAM_ITEMS_PER_REQUEST);
       const input = {
         ids: batch.map((appid) => ({ appid })),
         context: { language: 'brazilian', country_code: 'BR' },
-        data_request: { include_tag_count: STEAM_TAGS_PER_GAME },
+        data_request: { include_tag_count: STEAM_TAGS_PER_GAME, include_reviews: true },
       };
       const body = itemsSchema.parse(
         await this.get('IStoreBrowseService/GetItems/v1/', { input_json: JSON.stringify(input) }),
       );
       for (const item of body.response.store_items) {
-        if (item.success === 1 && item.appid !== undefined && item.tags?.length) {
-          tags.set(item.appid, item.tags);
+        if (item.success !== 1 || item.appid === undefined) continue;
+        if (item.tags?.length) tags.set(item.appid, item.tags);
+        const summary = item.reviews?.summary_filtered;
+        if (summary && summary.review_count > 0) {
+          reviews.set(item.appid, {
+            total: summary.review_count,
+            percentPositive: summary.percent_positive,
+          });
         }
       }
     }
-    return tags;
+    return { tags, reviews };
   }
 
   private async get(route: string, params: Record<string, string>): Promise<unknown> {

@@ -15,6 +15,8 @@ import type { ReviewFlag } from '../model/review-flag';
 import type { StoredGame } from '../model/stored-game';
 import type { StudioCountry } from '../studio-country/studio-country';
 import type { FeatureKey } from '../../recommendation/tfidf';
+import { positiveReviews } from '../../recommendation/scoring/quality';
+import type { SteamReviews } from '../../tags/steam-store.client';
 import type { AssignedTags } from '../../tags/tags';
 
 export interface CatalogGame {
@@ -25,6 +27,7 @@ export interface CatalogGame {
   studioCountry: StudioCountry;
   steamAppId: number | null;
   tagSource: TagSource | null;
+  steamReviews: SteamReviews | null;
   storeLinks: StoreLink[];
   // null quando a consulta de mídia falhou: a mídia gravada fica como está.
   media: GameMedia | null;
@@ -138,6 +141,23 @@ export class IngestionRepository {
             .map(({ rank, feature }) => ({ tagid: feature.igdbId, rank }))
             .sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity)),
         },
+      ]),
+    );
+  }
+
+  async storedSteamReviews(): Promise<Map<number, SteamReviews>> {
+    const rows = await this.prisma.game.findMany({
+      where: {
+        inCatalog: true,
+        steamReviewTotal: { not: null },
+        steamReviewPercent: { not: null },
+      },
+      select: { igdbId: true, steamReviewTotal: true, steamReviewPercent: true },
+    });
+    return new Map(
+      rows.map(({ igdbId, steamReviewTotal, steamReviewPercent }) => [
+        igdbId,
+        { total: steamReviewTotal!, percentPositive: steamReviewPercent! },
       ]),
     );
   }
@@ -273,13 +293,15 @@ export class IngestionRepository {
       INSERT INTO "Game" AS g (
         "id", "igdbId", "slug", "name", "summary", "coverImageId", "firstReleaseDate",
         "releaseStatus", "popularityCount", "popularityNorm", "inCatalog", "storeUrl",
-        "studioCountryCode", "studioCountrySource", "steamAppId", "tagSource", "syncedAt",
+        "studioCountryCode", "studioCountrySource", "steamAppId", "tagSource",
+        "steamReviewTotal", "steamReviewPercent", "steamReviewPositive", "syncedAt",
         "criteriaVerdict", "criteriaVersion"
       )
       SELECT gen_random_uuid(), t.igdb_id, t.slug, t.name, t.summary, t.cover, t.released::date,
         t.status::"ReleaseStatus", t.raw, t.norm, true, t.store, c."code",
         CASE WHEN c."code" IS NULL THEN NULL ELSE t.country_source::"StudioCountrySource" END,
-        t.steam_app_id, t.tag_source::"TagSource", ${evaluatedAt}, t.verdict::jsonb, ${criteriaVersion}
+        t.steam_app_id, t.tag_source::"TagSource", t.review_total, t.review_percent,
+        t.review_positive, ${evaluatedAt}, t.verdict::jsonb, ${criteriaVersion}
       FROM unnest(
         ${rows.map((r) => r.game.igdbId)}::int[],
         ${rows.map((r) => r.game.slug)}::text[],
@@ -295,8 +317,11 @@ export class IngestionRepository {
         ${rows.map((r) => r.studioCountry.source)}::text[],
         ${rows.map((r) => r.steamAppId)}::int[],
         ${rows.map((r) => r.tagSource)}::text[],
+        ${rows.map((r) => r.steamReviews?.total ?? null)}::int[],
+        ${rows.map((r) => r.steamReviews?.percentPositive ?? null)}::int[],
+        ${rows.map((r) => (r.steamReviews ? positiveReviews(r.steamReviews) : null))}::int[],
         ${rows.map((r) => JSON.stringify(r.verdict))}::text[]
-      ) AS t(igdb_id, slug, name, summary, cover, released, status, raw, norm, store, country, country_source, steam_app_id, tag_source, verdict)
+      ) AS t(igdb_id, slug, name, summary, cover, released, status, raw, norm, store, country, country_source, steam_app_id, tag_source, review_total, review_percent, review_positive, verdict)
       LEFT JOIN "Country" c ON c."code" = t.country
       ON CONFLICT ("igdbId") DO UPDATE SET
         "slug" = EXCLUDED."slug", "name" = EXCLUDED."name", "summary" = EXCLUDED."summary",
@@ -305,18 +330,21 @@ export class IngestionRepository {
         "popularityNorm" = EXCLUDED."popularityNorm", "inCatalog" = true,
         "storeUrl" = EXCLUDED."storeUrl", "studioCountryCode" = EXCLUDED."studioCountryCode",
         "studioCountrySource" = EXCLUDED."studioCountrySource", "steamAppId" = EXCLUDED."steamAppId",
-        "tagSource" = EXCLUDED."tagSource", "syncedAt" = EXCLUDED."syncedAt",
+        "tagSource" = EXCLUDED."tagSource", "steamReviewTotal" = EXCLUDED."steamReviewTotal",
+        "steamReviewPercent" = EXCLUDED."steamReviewPercent",
+        "steamReviewPositive" = EXCLUDED."steamReviewPositive", "syncedAt" = EXCLUDED."syncedAt",
         "criteriaVerdict" = EXCLUDED."criteriaVerdict", "criteriaVersion" = EXCLUDED."criteriaVersion"
       WHERE (
         g."slug", g."name", g."summary", g."coverImageId", g."firstReleaseDate", g."releaseStatus",
         g."popularityCount", g."popularityNorm", g."inCatalog", g."storeUrl", g."studioCountryCode",
-        g."studioCountrySource", g."steamAppId", g."tagSource", g."criteriaVerdict",
-        g."criteriaVersion"
+        g."studioCountrySource", g."steamAppId", g."tagSource", g."steamReviewTotal",
+        g."steamReviewPercent", g."steamReviewPositive", g."criteriaVerdict", g."criteriaVersion"
       ) IS DISTINCT FROM (
         EXCLUDED."slug", EXCLUDED."name", EXCLUDED."summary", EXCLUDED."coverImageId",
         EXCLUDED."firstReleaseDate", EXCLUDED."releaseStatus", EXCLUDED."popularityCount",
         EXCLUDED."popularityNorm", true, EXCLUDED."storeUrl", EXCLUDED."studioCountryCode",
         EXCLUDED."studioCountrySource", EXCLUDED."steamAppId", EXCLUDED."tagSource",
+        EXCLUDED."steamReviewTotal", EXCLUDED."steamReviewPercent", EXCLUDED."steamReviewPositive",
         EXCLUDED."criteriaVerdict", EXCLUDED."criteriaVersion"
       )`,
     );

@@ -95,6 +95,7 @@ class FakeCatalog {
   wikidataDown = false;
   steamAppIds = new Map<number, number[]>();
   steamTags = new Map<number, SteamTag[]>();
+  steamReviews = new Map<number, { review_count: number; percent_positive: number }>();
   steamDown = false;
   media = new Map<number, Record<string, unknown>>();
   mediaDown = false;
@@ -108,6 +109,7 @@ class FakeCatalog {
         appid,
         success: 1,
         tags: this.steamTags.get(appid),
+        reviews: { summary_filtered: this.steamReviews.get(appid) },
       }));
       return { response: { store_items: items } };
     }
@@ -436,8 +438,45 @@ describe('Ingestão', () => {
         { tagid: METROIDVANIA, weight: 400 },
         { tagid: ACTION, weight: 200 },
       ]);
+      catalog.steamReviews.set(500, { review_count: 230, percent_positive: 87 });
+      catalog.steamReviews.set(700, { review_count: 12, percent_positive: 50 });
       const raw = catalog.games.find((g) => g.id === offSteam!.id)!;
       raw.keywords = [...((raw.keywords as unknown[]) ?? []), { id: 990001, name: 'Metroidvania' }];
+    });
+
+    const reviewsOf = (igdbId: number) =>
+      prisma.game.findUniqueOrThrow({
+        where: { igdbId },
+        select: { steamReviewTotal: true, steamReviewPercent: true, steamReviewPositive: true },
+      });
+
+    it('grava as análises do id da Steam das etiquetas, com as positivas calculadas, e nada sem Steam', async () => {
+      await ingest.execute(NOW);
+
+      expect(await reviewsOf(onSteam!.id)).toEqual({
+        steamReviewTotal: 230,
+        steamReviewPercent: 87,
+        steamReviewPositive: 200,
+      });
+      expect(await reviewsOf(offSteam!.id)).toEqual({
+        steamReviewTotal: null,
+        steamReviewPercent: null,
+        steamReviewPositive: null,
+      });
+    });
+
+    it('atualiza as análises na execução seguinte e as tira quando a loja deixa de devolvê-las', async () => {
+      await ingest.execute(NOW);
+      catalog.steamReviews.set(500, { review_count: 240, percent_positive: 88 });
+      await ingest.execute(NOW);
+      expect(await reviewsOf(onSteam!.id)).toMatchObject({
+        steamReviewTotal: 240,
+        steamReviewPositive: 211,
+      });
+
+      catalog.steamReviews.delete(500);
+      await ingest.execute(NOW);
+      expect(await reviewsOf(onSteam!.id)).toMatchObject({ steamReviewTotal: null });
     });
 
     const tagsOf = async (igdbId: number) =>
@@ -508,7 +547,10 @@ describe('Ingestão', () => {
       const result = await ingest.execute(NOW);
 
       expect(result.status).toBe(IngestionStatus.SUCCEEDED);
-      expect(result.errorSummary).toContain('etiquetas da Steam mantidas da execução anterior');
+      expect(result.errorSummary).toContain(
+        'etiquetas e análises da Steam mantidas da execução anterior',
+      );
+      expect(await reviewsOf(onSteam!.id)).toMatchObject({ steamReviewTotal: 230 });
       expect(await gameRow(onSteam!.id)).toMatchObject({
         steamAppId: 500,
         tagSource: TagSource.STEAM,

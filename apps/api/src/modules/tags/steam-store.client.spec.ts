@@ -12,7 +12,7 @@ describe('SteamStoreClient', () => {
   const inputOf = (endpoint: string) =>
     JSON.parse(new URL(endpoint, 'http://x/').searchParams.get('input_json')!) as {
       ids: { appid: number }[];
-      data_request: { include_tag_count: number };
+      data_request: { include_tag_count: number; include_reviews?: boolean };
     };
 
   beforeAll(() => {
@@ -76,6 +76,36 @@ describe('SteamStoreClient', () => {
     expect(tags.get(1000)).toEqual([{ tagid: 1716, weight: 1000 }]);
     expect(tags.has(1001)).toBe(false);
     expect(tags.has(1002)).toBe(false);
+  });
+
+  it('traz o resumo das análises no mesmo lote, só com análises e no formato esperado', async () => {
+    const summary = (review_count: unknown, percent_positive: unknown) => ({
+      summary_filtered: { review_count, percent_positive },
+    });
+    server.respond = () => ({
+      status: 200,
+      body: {
+        response: {
+          store_items: [
+            { appid: 1, success: 1, reviews: summary(230, 87) },
+            { appid: 2, success: 1, reviews: summary(0, 0) },
+            { appid: 3, success: 1, reviews: summary(15, 140) },
+            { appid: 4, success: 1, reviews: {} },
+            { appid: 5, success: 1 },
+            { appid: 6, success: 2, reviews: summary(10, 50) },
+          ],
+        },
+      },
+    });
+
+    const { tags, reviews } = await client().itemsOf([1, 2, 3, 4, 5, 6]);
+
+    expect(inputOf(server.requests[0]!.endpoint).data_request).toEqual({
+      include_tag_count: 20,
+      include_reviews: true,
+    });
+    expect([...reviews]).toEqual([[1, { total: 230, percentPositive: 87 }]]);
+    expect(tags.size).toBe(0);
   });
 
   it('tenta de novo depois de 429 ou 5xx, e desiste sem repetir num 4xx', async () => {
