@@ -33,6 +33,8 @@ const celeste: GameSummaryRow = {
   coverImageId: 'co3byy',
   releaseStatus: 'RELEASED',
   firstReleaseDate: new Date('2018-01-25T00:00:00Z'),
+  steamReviewTotal: null,
+  steamReviewPercent: null,
   features: [genre('puzzle', 'Puzzle'), genre('indie', 'Indie'), genre('adventure', 'Adventure')],
 };
 
@@ -92,6 +94,8 @@ const celesteDetail: GameDetailRow = {
   name: 'Celeste',
   coverImageId: 'co3byy',
   releaseStatus: 'RELEASED',
+  steamReviewTotal: 230,
+  steamReviewPercent: 87,
   firstReleaseDate: new Date('2018-01-25T00:00:00Z'),
   summary: 'Ajude Madeline a escalar a montanha.',
   storeUrl: 'https://www.celestegame.com',
@@ -230,6 +234,7 @@ describe('CatalogService', () => {
             { slug: 'adventure', name: 'Aventura' },
             { slug: 'puzzle', name: 'Quebra-cabeça' },
           ],
+          steamReviews: null,
         },
       ]);
     });
@@ -261,6 +266,7 @@ describe('CatalogService', () => {
           { slug: 'adventure', name: 'Aventura' },
           { slug: 'puzzle', name: 'Quebra-cabeça' },
         ],
+        steamReviews: { total: 230, percentPositive: 87 },
         summary: 'Ajude Madeline a escalar a montanha.',
         themes: [{ slug: 'horror', name: 'Terror' }],
         tags: [

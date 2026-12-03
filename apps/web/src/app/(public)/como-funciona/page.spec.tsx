@@ -60,4 +60,15 @@ describe('Como funciona', () => {
       expect(within(recommendations).getByText(description, { exact: false })).toBeInTheDocument();
     }
   });
+
+  it('diz de onde vêm as análises da Steam e o mínimo para a porcentagem', () => {
+    render(<HowItWorksPage />);
+
+    const title = HOW_IT_WORKS_SECTIONS.find(({ id }) => id === 'dados')!.title;
+    const sources = within(screen.getByRole('region', { name: title }));
+    expect(sources.getByText('Análises da Steam:')).toBeInTheDocument();
+    expect(
+      sources.getByText(/abaixo de 10 análises, aparece só “Poucas análises”/),
+    ).toBeInTheDocument();
+  });
 });

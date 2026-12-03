@@ -41,6 +41,8 @@ export const gameSummarySelect = {
   coverImageId: true,
   releaseStatus: true,
   firstReleaseDate: true,
+  steamReviewTotal: true,
+  steamReviewPercent: true,
   features: {
     where: { feature: { type: FeatureType.GENRE } },
     select: { feature: { select: { slug: true, name: true } } },

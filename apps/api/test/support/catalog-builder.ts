@@ -7,6 +7,7 @@ import {
   TagSource,
 } from '../../src/generated/prisma/client';
 import { slugify } from '../../src/modules/ingestion/igdb/igdb.mapper';
+import { positiveReviews } from '../../src/modules/recommendation/scoring/quality';
 import { readTagVocabulary, tagSlug } from '../../src/modules/tags/tags';
 import type { PrismaService } from '../../src/prisma/prisma.service';
 
@@ -19,6 +20,8 @@ export interface GameSpec {
   tags?: string[];
   tagSource?: TagSource;
   steamAppId?: number | null;
+  // Como a loja devolve: o total e a porcentagem arredondada (B-108).
+  steamReviews?: { total: number; percentPositive: number } | null;
   summary?: string;
   status?: ReleaseStatus;
   popularity?: number;
@@ -68,6 +71,7 @@ export class CatalogBuilder {
     tags = [],
     tagSource = tags.length > 0 ? TagSource.STEAM : undefined,
     steamAppId = null,
+    steamReviews = null,
     summary,
     status = ReleaseStatus.RELEASED,
     popularity = 0,
@@ -135,6 +139,9 @@ export class CatalogBuilder {
         studioCountryCode: country?.code ?? null,
         studioCountrySource: studioCountry?.source ?? null,
         steamAppId,
+        steamReviewTotal: steamReviews?.total ?? null,
+        steamReviewPercent: steamReviews?.percentPositive ?? null,
+        steamReviewPositive: steamReviews ? positiveReviews(steamReviews) : null,
         tagSource: tagSource ?? null,
         criteriaVerdict: {},
         criteriaVersion: 'teste',

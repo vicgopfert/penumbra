@@ -54,6 +54,7 @@ seu gosto, `ember`).
 | 02/12/2026 | O painel de filtros do celular é um popover nativo, e não um `<details>` | O mesmo formulário precisa ficar aberto como coluna no desktop e fechado no celular; um `<details>` não faz isso só com CSS em todos os navegadores. O popover abre sem JavaScript e dá o Esc e o clique fora (decisão do autor) |
 | 02/12/2026 | Caixas de marcar, pílulas e o menu Ordenar desenhados, no lugar dos controles nativos do plano | Prancha do catálogo (decisão do autor): nenhum controle abre a lista branca do sistema; os nomes acessíveis continuam os de antes |
 | 02/12/2026 | O "Explore por cultura" sai do catálogo | Decisão do autor: o catálogo fica com a busca e os filtros |
+| 03/12/2026 | As análises da Steam aparecem na ficha, na Linha e no Destaque, e não na Capa (B-108) | Decisão do autor: além do espaço, a Capa é o card das fileiras de recomendações, e um dado novo ali mudaria os cliques antes da medição do B-106; volta a ser avaliado depois dele |
 
 ## Cor
 
@@ -161,6 +162,7 @@ Preenchimento só no estado ligado (favorito, nota). Um ícone, um sentido.
 | Em breve · Pouco conhecido | `Sunrise` · `Eclipse` |
 | Erro · Informação · Sucesso · Tentar de novo | `TriangleAlert` · `Info` · `CircleCheck` · `RotateCw` |
 | Anterior · Próxima | `ChevronLeft` · `ChevronRight` |
+| Análises da Steam | `ThumbsUp` |
 
 O mapa completo, com os metadados dos cards, a biblioteca e os filtros, está no plano do redesign e
 entra em cada etapa. Na série 1.x do Lucide, `Filter` passou a `Funnel`, `AlertTriangle` a
@@ -245,8 +247,12 @@ só a opacidade anima. Cada variante diz o que acende a capa.
 ### Linha (`GameCard`)
 
 - Painel `umbra-850`, `rounded-lg`, filete de luz no topo, capa de 96 × 136 px.
-- Nome em `text-lg` semibold com os selos ao lado (`badges`); data completa com `CalendarDays` e
-  gêneros com `Shapes` (`GameMeta`).
+- Nome em `text-lg` semibold com os selos ao lado (`badges`); data completa com `CalendarDays`,
+  gêneros com `Shapes` e análises da Steam com `ThumbsUp` (`GameMeta`).
+- Análises (`SteamReviewsMeta`): à vista o texto curto, "94% positivas (11.448)", com o milhar em
+  português e números tabulares; o leitor de tela lê a frase inteira, "94% positivas em 11.448
+  análises da Steam". Abaixo de 10 análises, "Poucas análises (7)", sem porcentagem, como a
+  Steam. Sem análises, nada aparece. Quebra para a linha de baixo quando não cabe.
 - "Recomendado por" (`ReasonTerms`): sobretítulo e termos em selos âmbar, só visuais; o leitor de
   tela lê a frase "Recomendado por: …".
 - As ações (notas, listas) chegam como filhos, no fim do painel, alinhadas à esquerda.
@@ -263,7 +269,14 @@ só a opacidade anima. Cada variante diz o que acende a capa.
   no navegador com uma capa clara e uma escura, a 375, 768 e 1280 px: nome 13,7:1 ou mais,
   metadados (`mist`) 7,0:1, sobretítulo (`ash`) 5,0:1, selos e termos 9,5:1.
 - Capa de 96, 144 e 176 px, com o texto sempre ao lado; nome em Fraunces (`title-2`), selos acima do
-  nome, data e gêneros, e "Recomendado por". Aceso e link da capa como na Linha.
+  nome, data, gêneros e análises, e "Recomendado por". Aceso e link da capa como na Linha.
+
+### Análises na ficha (`SteamReviewsLine`)
+
+- Logo abaixo da data, em 14 px: `ThumbsUp` de 16 px em `lume` e a frase inteira em `light` ("97%
+  positivas em 135.139 análises da Steam"), seguida do link "Ver na Steam" em `ash` sublinhado,
+  que abre a página do jogo na loja em nova aba (o nome acessível avisa). A atribuição cita a
+  Steam sem sugerir endosso da Valve, como nas etiquetas. Sem id da Steam, a frase fica sem o link.
 
 ## Página inicial
 

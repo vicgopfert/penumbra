@@ -32,7 +32,7 @@ import type { StoredGame } from './model/stored-game';
 import { resolveStudioCountry, type WikidataCountries } from './studio-country/studio-country';
 import type { WikidataCountrySource } from './wikidata/wikidata-country.source';
 import { computeIdf, type TfidfConfig } from '../recommendation/tfidf';
-import type { SteamTag } from '../tags/steam-store.client';
+import type { SteamReviews, SteamStoreItems, SteamTag } from '../tags/steam-store.client';
 import {
   type AssignedTags,
   tagAssigner,
@@ -50,8 +50,8 @@ export interface IngestionSettings {
   tags: TagVocabulary;
 }
 
-export interface SteamTagSource {
-  tagsOf(appids: readonly number[]): Promise<ReadonlyMap<number, readonly SteamTag[]>>;
+export interface SteamStoreSource {
+  itemsOf(appids: readonly number[]): Promise<SteamStoreItems>;
 }
 
 export interface IngestionResult extends RunOutcome {
@@ -67,6 +67,8 @@ interface WikidataLookup {
 
 interface TagLookup {
   tagsOf: (game: MappedGame) => AssignedTags;
+  // As análises do id da Steam que as etiquetas escolheram.
+  reviewsOf: (game: MappedGame, assigned: AssignedTags) => SteamReviews | null;
   unavailableReason?: string;
 }
 
@@ -90,7 +92,7 @@ export class RunIngestionUseCase {
   constructor(
     private readonly source: IgdbCatalogSource,
     private readonly wikidata: WikidataCountrySource,
-    private readonly steam: SteamTagSource,
+    private readonly steam: SteamStoreSource,
     private readonly repository: IngestionRepository,
     private readonly settings: IngestionSettings,
   ) {}
@@ -185,6 +187,7 @@ export class RunIngestionUseCase {
         studioCountry: resolveStudioCountry(game.studioCountryCode, countries.countriesOf(game)),
         steamAppId: assigned.steamAppId,
         tagSource: assigned.source,
+        steamReviews: tags.reviewsOf(game, assigned),
         storeLinks: storeLinks(game.websites, assigned.steamAppId),
         media: media.mediaOf(game.igdbId),
       };
@@ -296,9 +299,10 @@ export class RunIngestionUseCase {
     }
   }
 
-  // Etiquetas da comunidade Steam, só dos jogos do catálogo e antes da gravação: nenhuma requisição
-  // de usuário chama a Steam. Se a loja falhar, a ingestão segue com as etiquetas da Steam já
-  // gravadas e com a reserva da IGDB para os outros jogos, com o motivo no resumo. Antes da
+  // Etiquetas da comunidade Steam e resumo das análises (B-108), só dos jogos do catálogo e antes da
+  // gravação: nenhuma requisição de usuário chama a Steam. Se a loja falhar, a ingestão segue com as
+  // etiquetas e as análises da Steam já gravadas e com a reserva da IGDB para as etiquetas dos
+  // outros jogos, com o motivo no resumo. Antes da
   // primeira coleta bem-sucedida não há o que manter: a execução falha sem gravar nada, para o
   // catálogo não ficar só com a reserva.
   private async communityTags(games: readonly MappedGame[]): Promise<TagLookup> {
@@ -315,12 +319,16 @@ export class RunIngestionUseCase {
     });
     try {
       const storeStart = Date.now();
-      const steamTags = await this.steam.tagsOf([...new Set([...appids.values()].flat())]);
+      const items = await this.steam.itemsOf([...new Set([...appids.values()].flat())]);
       this.logger.log(
-        `Etiquetas da loja: ${steamTags.size} ids em ` +
-          `${Math.round((Date.now() - storeStart) / 1000)} s`,
+        `Loja da Steam: ${items.tags.size} ids com etiquetas e ${items.reviews.size} com ` +
+          `análises em ${Math.round((Date.now() - storeStart) / 1000)} s`,
       );
-      return { tagsOf: (game) => assign(evidence(game), steamTags) };
+      return {
+        tagsOf: (game) => assign(evidence(game), items.tags),
+        reviewsOf: (_game, { steamAppId }) =>
+          steamAppId === null ? null : (items.reviews.get(steamAppId) ?? null),
+      };
     } catch (error) {
       const reason = error instanceof Error ? error.message : String(error);
       const stored = await this.repository.storedSteamTags();
@@ -329,11 +337,13 @@ export class RunIngestionUseCase {
           `Etiquetas da Steam indisponíveis e nenhuma gravada ainda: ${reason}; nada foi gravado`,
         );
       }
-      this.logger.warn(`Etiquetas da Steam indisponíveis: ${reason}`);
+      this.logger.warn(`Loja da Steam indisponível: ${reason}`);
+      const storedReviews = await this.repository.storedSteamReviews();
       const noSteamTags = new Map<number, SteamTag[]>();
       return {
         tagsOf: (game) => stored.get(game.igdbId) ?? assign(evidence(game), noSteamTags),
-        unavailableReason: `${reason}; etiquetas da Steam mantidas da execução anterior`,
+        reviewsOf: (game) => storedReviews.get(game.igdbId) ?? null,
+        unavailableReason: `${reason}; etiquetas e análises da Steam mantidas da execução anterior`,
       };
     }
   }

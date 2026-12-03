@@ -295,6 +295,12 @@ model Game {
   // Não é único: uma colisão nos dados da IGDB derrubaria a gravação inteira da ingestão.
   steamAppId          Int?
   tagSource           TagSource?
+  // Resumo das análises da Steam, como a loja devolve (B-108): o total em todas as línguas e a
+  // porcentagem de positivas em número inteiro. As positivas saem dos dois, com erro de até meio
+  // ponto percentual. Nulos sem análises ou sem id da Steam.
+  steamReviewTotal    Int?
+  steamReviewPercent  Int?
+  steamReviewPositive Int?
   syncedAt            DateTime
   companies           GameCompany[]
   features            GameFeature[]

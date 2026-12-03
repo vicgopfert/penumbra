@@ -15,6 +15,7 @@ export const sampleGame = (overrides: Partial<GameSummary> = {}): GameSummary =>
     { slug: 'adventure', name: 'Aventura' },
     { slug: 'platform', name: 'Plataforma' },
   ],
+  steamReviews: null,
   ...overrides,
 });
 

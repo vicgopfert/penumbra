@@ -14,6 +14,8 @@
     "tags:measure": "tsx src/measure-tags.ts",
     "stores:measure": "tsx src/measure-stores.ts",
     "media:measure": "tsx src/measure-media.ts",
+    "reviews:measure": "tsx src/measure-reviews.ts",
+    "store-reviews:measure": "tsx src/measure-store-reviews.ts",
     "tags:probe": "tsx src/probe-steam.ts",
     "recommendations:snapshot": "node dist/snapshot-recommendations.js",
     "recommendations:evaluate": "node dist/evaluate-recommendations.js",

@@ -63,7 +63,7 @@ avaliações e listas de usuários apontam para ele.
 | Erro na gravação | `FAILED`: a transação desfaz tudo, e a próxima execução refaz |
 | Busca com menos de 95% dos jogos da última execução bem-sucedida | `SUCCEEDED`, mas nenhum jogo é desativado; o motivo fica no resumo |
 | Loja da Steam fora do ar antes da primeira coleta bem-sucedida (nenhum jogo do catálogo com etiquetas da Steam gravadas) | `FAILED`, nada gravado |
-| Loja da Steam fora do ar depois da primeira coleta | `SUCCEEDED`, com as etiquetas da Steam já gravadas e a reserva da IGDB para os outros jogos; o motivo fica no resumo |
+| Loja da Steam fora do ar depois da primeira coleta | `SUCCEEDED`, com as etiquetas da Steam já gravadas e a reserva da IGDB para os outros jogos; o motivo fica no resumo. **Acrescentado em 03/12/2026 (B-108):** as análises da Steam gravadas também ficam, sem mudança |
 | Consulta de mídia da IGDB falhando | `SUCCEEDED`, com a mídia já gravada mantida; o motivo fica no resumo |
 
 Rodar duas vezes seguidas não duplica nada: a chave é sempre o id da IGDB. Cada execução
@@ -708,3 +708,216 @@ consulta de mídia levou 15 s e a gravação, 42 s.
 `GameMedia` ficou com 190.502 linhas e 22 MB. A conferência no navegador contra produção
 (`check-b134.mjs`, a 390 e 1280 px, com "10 Dead Doves" com mídia e "99 Nights in the Apocalypse"
 sem) passou 20 de 20, e a política no ar mostra "Em vigor desde 30 de novembro de 2026".
+
+## Análises da Steam (B-108)
+
+A ficha, a Linha e o Destaque mostram a proporção de análises positivas da Steam (F-50), que é
+também a base do piso de qualidade do B-109. Os dados vêm do PopScore da IGDB
+(`popularity_primitives`), sem fonte nova: tipos 6 ("Postitive Reviews", com o erro de grafia
+da IGDB), 7 ("Negative Reviews") e 8 ("Total Reviews"), todos da fonte Steam (conferido em
+`popularity_types` em 03/12/2026).
+
+**Alterado em 03/12/2026 (decisão do autor):** a IGDB reprovou na cobertura (R2, abaixo), e a fonte
+passou a ser a `GetItems` da loja da Steam, no mesmo lote das etiquetas (seção "Medição da rota da
+loja" e "Implementação", abaixo). Os parágrafos seguintes registram o plano original e a medição
+que o reprovou.
+
+**Os valores não são contagens.** Como o "Want to Play", cada tipo vem como fração do total
+daquele tipo, e cada tipo tem o próprio denominador. No Hollow Knight, positivas 0,00548 e
+negativas 0,00120 dariam 82% positivas, quando a Steam mostra cerca de 97%. A proporção só sai
+das contagens reconstruídas, tipo a tipo, como em `popularity.ts`.
+
+### Medição antes de implementar
+
+**Regras fixadas pelo autor antes de medir** (registradas às 00:32 UTC de 03/12/2026, antes da
+primeira execução):
+- **R1, escala:** todos os valores dos tipos 6 e 7 no catálogo são múltiplos inteiros da menor
+  fração positiva de cada tipo; e a soma das positivas e negativas reconstruídas bate com o total
+  reconstruído (tipo 8), com diferença de no máximo 1, em pelo menos 95% dos jogos com análises;
+- **R2, cobertura:** pelo menos 60% dos lançados do catálogo com análises, e pelo menos 40% dos
+  lançados do quartil menos popular; cobertura por situação e por quartil registrada. Se reprovar,
+  a fonte não muda: a cobertura medida fica registrada e a nota aparece só onde houver dado;
+- **R3, conferência:** 20 jogos, semente 108, 5 por quartil de popularidade, sorteados entre os
+  que têm análises e id da Steam, comparados com a Steam no dia (`appreviews`, todas as línguas e
+  todos os tipos de compra). Certo: a porcentagem de positivas difere no máximo 2 pontos e o total
+  fica dentro de ±10% (folga pela atualização semanal da IGDB). Aprovada com 18 de 20 certos;
+- o plano B, a rota `appreviews` com uma requisição por jogo, vale só se R1 ou R3 reprovar;
+- quartis pela contagem de "Want to Play", no catálogo inteiro, como no B-134; "com análises":
+  positivas + negativas reconstruídas acima de zero; as demais contagens (data do cálculo na IGDB,
+  jogos com um tipo e sem o outro) só registradas, sem regra.
+
+**Primeira medição (03/12/2026, 00:34 UTC):** catálogo do banco local (ingestão de 30/11, 23.952
+jogos, transação READ ONLY) e IGDB lida às 00:35 UTC. Script: `pnpm reviews:measure`
+(`src/measure-reviews.ts`, só leitura; cache fora do repositório).
+
+- **R1, resultado original: reprovada na grade.** Com a tolerância de 1e-6 (a de `popularity.ts`),
+  611 dos 759 valores positivos do tipo 6 e 594 dos 736 do tipo 7 ficaram fora da grade. A soma
+  positivas + negativas bateu com o total em 759 de 759 jogos (100%).
+- **Correção do instrumento, feita depois da medição (decisão do autor, 03/12/2026):** a menor
+  fração vem da IGDB com 8 algarismos (1,1085508e-8 no tipo 6), então a contagem reconstruída de um
+  jogo com milhares de análises erra alguns milésimos sem sair da grade. O maior desvio de um
+  inteiro foi 0,0024 no tipo 6, 0,0008 no tipo 7 e 0,051 no tipo 8; nenhum passou de 0,1, e cada
+  tipo tem jogos com contagem 1 (8 no tipo 6, 10 no tipo 7). A tolerância passou a 0,01.
+  **R1: aprovada** pelo autor, com os dados acima.
+- **R2: reprovada.** A IGDB calcula as análises da Steam para só **1.820 jogos no mundo inteiro**
+  (contra 105.168 com "Want to Play", contagem de `popularity_primitives` em 03/12/2026); 766 deles
+  estão no catálogo, todos com as três linhas:
+
+  | Grupo | Jogos | Com análises | Com id da Steam |
+  | --- | --- | --- | --- |
+  | Catálogo | 23.952 | 3,2% | 95,6% |
+  | Lançados | 17.889 | 4,2% | 96,3% |
+  | "Em breve" | 6.063 | 0,0% | 93,6% |
+  | Lançados Q1 (menor popularidade) | 3.626 | 1,8% | 89,7% |
+  | Lançados Q2 | 3.618 | 1,7% | 95,6% |
+  | Lançados Q3 | 5.089 | 1,2% | 98,4% |
+  | Lançados Q4 | 5.556 | 10,3% | 99,1% |
+
+  Só registrado: mediana de 18.340 análises por jogo coberto (p10 de 127, p90 de 103.192); todas
+  as linhas dos tipos 6 e 7 calculadas em 25/11/2026.
+- **R3: não executada nesta máquina.** A rota `appreviews` da Steam respondeu com 302 para a página
+  inicial da loja em todos os jogos, inclusive em jogos da Valve (570, 440); a página da loja
+  respondeu 200. A sonda passou para o GitHub Actions (workflow "Sonda das análises da Steam").
+- **Decisão do autor (03/12/2026):** com 3% de cobertura, a IGDB não serve como fonte do B-108,
+  apesar da regra escrita para a R2. Antes de decidir a fonte, conferir se a `appreviews` responde
+  ao Actions e, se responder, rodar ali a R3 com a Steam do dia.
+- **Sonda no GitHub Actions (03/12/2026, 00:46 UTC, execução 47005970774):** a `appreviews`
+  respondeu com 302 para `https://store.steampowered.com/` nos 20 jogos da amostra, como nesta
+  máquina. Com duas redes e jogos da própria Valve no mesmo resultado, a rota parece desativada, e
+  não bloqueada por IP. O plano B não tem rota.
+- **Achado depois da sonda:** a rota que a ingestão já usa para as etiquetas
+  (`IStoreBrowseService/GetItems`, B-78) devolve o resumo das análises com
+  `data_request.include_reviews`: `summary_filtered` com o total de análises em todas as línguas e
+  a porcentagem de positivas em número inteiro. Numa requisição só de leitura com os 20 jogos da
+  amostra (03/12/2026, 00:47 UTC), comparada com as contagens da IGDB pelos critérios da
+  R3, 19 de 20 ficaram dentro de 2 pontos e de ±10% do total; a exceção, Waifu Curator, tinha 150
+  análises na IGDB e 196 na Steam. Indicativo, e não a R3: a regra foi escrita para a
+  `appreviews`.
+- **Decisão do autor (03/12/2026):** a fonte passa a ser a `GetItems`, no mesmo lote das
+  etiquetas; a opção de adiar o B-108 e o B-109 fica descartada. A comparação de 19 de 20 contra
+  a IGDB fica como indício, e não como R3'.
+
+### Medição da rota da loja (GetItems)
+
+**Regras fixadas pelo autor antes de medir** (registradas às 00:52 UTC de 03/12/2026, antes da
+primeira execução):
+- **R2', cobertura:** no catálogo inteiro, pelo menos 60% dos lançados e 40% dos lançados do
+  quartil menos popular com análises (`summary_filtered.review_count` acima de zero); cobertura por
+  quartil e a dos "Em breve" registradas;
+- **R3', conferência:** 20 jogos lançados com análises, semente 1108, 5 por quartil de
+  popularidade, sem repetir os 20 da comparação anterior; conferidos à mão pelo autor na página da
+  loja. Certo: a porcentagem igual e o total dentro de ±2% (a loja e a rota são a mesma fonte, com
+  minutos ou horas de diferença). Aprovada com 18 de 20;
+- requisições como as da ingestão: lotes de 50 ids, uma por segundo, contexto `brazilian` e `BR`,
+  só leitura; quartis pela contagem de "Want to Play" no catálogo inteiro, como na medição
+  anterior; se alguma regra reprovar, a implementação não começa.
+
+**Medição (03/12/2026, 00:54 a 01:02 UTC):** catálogo do banco local (ingestão de 30/11, 23.952
+jogos, transação READ ONLY); 458 requisições à `GetItems` em 7 min 39 s, nenhuma nova tentativa,
+22.894 itens devolvidos. Script: `pnpm store-reviews:measure` (`src/measure-store-reviews.ts`, só
+leitura; cache fora do repositório).
+
+| Grupo | Jogos | Com análises | Com id da Steam | Com análises, entre os com id |
+| --- | --- | --- | --- | --- |
+| Catálogo | 23.952 | 69,7% | 95,6% | 72,9% |
+| Lançados | 17.889 | 92,6% | 96,3% | 96,1% |
+| "Em breve" | 6.063 | 2,1% | 93,6% | 2,3% |
+| Lançados Q1 (menor popularidade) | 3.626 | 78,1% | 89,7% | 87,1% |
+| Lançados Q2 | 3.618 | 91,3% | 95,6% | 95,6% |
+| Lançados Q3 | 5.089 | 97,1% | 98,4% | 98,7% |
+| Lançados Q4 | 5.556 | 98,6% | 99,1% | 99,5% |
+| "Em breve" Q1 | 2.362 | 2,8% | 91,3% | 3,1% |
+| "Em breve" Q2 | 2.370 | 1,8% | 93,0% | 1,9% |
+| "Em breve" Q3 | 899 | 1,4% | 99,0% | 1,5% |
+| "Em breve" Q4 | 432 | 1,6% | 97,9% | 1,7% |
+
+- **R2': aprovada** (lançados 92,6%; lançados do Q1 78,1%).
+- Só registrado: 248 ids sem resumo devolvido e 5.961 com resumo e zero análises (quase todos
+  "Em breve"); mediana de 247 análises por jogo com análises (p10 de 16, p90 de 4.149); 6,4% abaixo
+  de 10 análises.
+- **R3':** conferência abaixo.
+- **Complemento da R3' (decisão do autor, registrada às 01:22 UTC de 03/12/2026, antes da
+  conferência):** nos jogos da amostra com menos de 10 análises (1, 2, 4 e 5 da lista), a
+  conferência é só pelo total, que precisa ser igual; a porcentagem não entra, porque abaixo de 10
+  análises nem a Steam nem a Penumbra a mostram ("Poucas análises"). A conferência é feita na
+  página da loja com o filtro "Todos os idiomas", porque a visão padrão mostra só o idioma de quem
+  visita.
+- **Segundo complemento da R3' (decisão do autor, registrada às 01:32 UTC de 03/12/2026, depois
+  da leitura do jogo 1 e antes dos outros 19):** a leitura é pelo selo "Overall Reviews", com "All
+  Languages" marcado e visível na captura; a porcentagem vem do tooltip do selo, e abaixo de 10
+  análises só o total. A nota da Steam exclui as análises de quem ativou o jogo fora dela (o
+  "Other" do "Purchase Type"), e é essa nota que a rota devolve e que a Penumbra mostra; a lista
+  "Showing N reviews", que com "Purchase Type: All" inclui essas análises (8 contra 7 no jogo 1),
+  não entra na conferência.
+- **Layout dividido da loja (decisão do autor, 03/12/2026):** nos jogos com análises suficientes
+  num idioma, a loja troca o selo "Overall Reviews" pelo selo "English Reviews" e mostra ao lado a
+  linha "Total reviews in all languages", com o tooltip "N% of the X user reviews for this game are
+  positive". Nos jogos 12, 16 e 18 a leitura é por essa linha e pelo tooltip dela: é a aplicação
+  do primeiro complemento (todos os idiomas) a um layout que a regra não previa, e não um critério
+  novo; o selo "English Reviews" fica de fora por ser de um idioma só.
+
+**Conferência da R3' (03/12/2026, 01:33 a 01:48 UTC):** feita no Chromium do Playwright, com o
+autor acompanhando a tela; ele confirmou a idade na página do jogo 6, sem cookie passado pelo
+script. Rota lida de 00:54 a 01:02 UTC. Capturas guardadas fora do repositório, uma por jogo com o
+selo e "All Languages" marcado e, nos jogos com porcentagem, outra com o tooltip.
+
+| # | Q | Jogo | Lido às (UTC) | Loja | Rota | Certo |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 1 | End of Legends | 01:33:30 | 7 análises | 7 | sim (só o total) |
+| 2 | 1 | FarmingCat | 01:33:40 | 7 análises | 7 | sim (só o total) |
+| 3 | 1 | Cluckles' Adventure | 01:37:40 | 93% de 29 | 93% de 29 | sim |
+| 4 | 1 | Pucked Up | 01:34:02 | 7 análises | 7 | sim (só o total) |
+| 5 | 1 | Paul Pixel - The Awakening | 01:34:13 | 6 análises | 6 | sim (só o total) |
+| 6 | 2 | Death Skid Marks | 01:37:47 | 90% de 820 | 90% de 820 | sim |
+| 7 | 2 | Ablahshikar | 01:37:55 | 85% de 28 | 85% de 28 | sim |
+| 8 | 2 | The Cursed Tape | 01:38:03 | 80% de 328 | 80% de 328 | sim |
+| 9 | 2 | Dino Ramen Express | 01:38:10 | 73% de 171 | 73% de 171 | sim |
+| 10 | 2 | The Narrator is a Dick | 01:38:17 | 76% de 108 | 76% de 108 | sim |
+| 11 | 3 | Anthem#9 | 01:38:25 | 87% de 132 | 87% de 132 | sim |
+| 12 | 3 | Ages of Conflict: World War Simulator | 01:47:47 | 96% de 9.702 (todos os idiomas) | 96% de 9.695 | sim |
+| 13 | 3 | Creature Lab | 01:38:40 | 50% de 351 | 50% de 351 | sim |
+| 14 | 3 | High Above | 01:38:48 | 88% de 50 | 88% de 50 | sim |
+| 15 | 3 | Vanguard Galaxy | 01:38:56 | 90% de 626 | 90% de 625 | sim |
+| 16 | 4 | Nomad Drive | 01:47:54 | 82% de 2.262 (todos os idiomas) | 82% de 2.257 | sim |
+| 17 | 4 | Zoeti | 01:39:11 | 76% de 82 | 76% de 82 | sim |
+| 18 | 4 | Five Nights at Freddy's 4 | 01:48:01 | 93% de 15.699 (todos os idiomas) | 93% de 15.695 | sim |
+| 19 | 4 | CastleStorm | 01:39:26 | 89% de 1.262 | 89% de 1.261 | sim |
+| 20 | 4 | Folklore Hunter | 01:39:33 | 75% de 1.232 | 75% de 1.232 | sim |
+
+**R3': aprovada**, 20 de 20. **Fonte aprovada:** a `GetItems`, no mesmo lote das etiquetas.
+Limitação: a rota devolve a porcentagem em número inteiro, e as positivas gravadas são calculadas
+a partir dela e do total, com erro de até meio ponto percentual.
+
+### Implementação
+
+- **Coleta:** a mesma chamada da `GetItems` que traz as etiquetas pede `include_reviews` e lê
+  `reviews.summary_filtered` (`review_count` e `percent_positive`), sem requisição nova. Só
+  entra o item com `success` igual a 1 e pelo menos uma análise; formato inesperado vira "sem
+  análises", sem derrubar as etiquetas do lote.
+- **Qual id da Steam:** o mesmo que as etiquetas escolheram para o jogo, para que etiquetas e
+  análises venham sempre da mesma página da loja.
+- **Gravação:** `steamReviewTotal` e `steamReviewPercent` como a loja devolve, e
+  `steamReviewPositive` calculado dos dois (`positiveReviews`, em
+  `recommendation/scoring/quality.ts`). O jogo que deixa de ter análises volta a ter os três
+  campos nulos.
+- **Loja fora do ar:** a ingestão mantém as análises gravadas, como as etiquetas, e o resumo diz
+  "etiquetas e análises da Steam mantidas da execução anterior".
+- **Exibição:** a API devolve `steamReviews` (total e porcentagem) nos resumos e na ficha; a
+  ficha, a Linha e o Destaque mostram "87% positivas em 230 análises da Steam". Abaixo de 10
+  análises, como a própria Steam, nada de porcentagem: "Poucas análises". A Capa fica sem o número
+  até a medição do B-106 (motivo no backlog).
+- **Nota ajustada `q_j`:** função pura com testes (`adjustedQuality`, no mesmo arquivo); entra no
+  ranking só no B-109, com μ, m e os limites fixados antes da rodada 4 (D6).
+
+**Desvio do plano:** o plano previa as análises no mesmo pedido da IGDB que traz o "Want to
+Play". Com a troca de fonte, elas vêm no lote das etiquetas da loja, e o desvio deixou de existir
+do lado da IGDB: a consulta de `popularity_primitives` ficou como estava.
+
+**Limitações:**
+
+- A porcentagem chega arredondada para inteiro; as positivas calculadas erram até meio ponto
+  percentual do total.
+- O `summary_filtered` é o mesmo resumo do selo "Overall Reviews" da página do jogo: conta só
+  compras pela Steam, como a loja.
+- A rota não tem documentação pública (risco R-15): se a Valve a mudar, ficam as análises da
+  última coleta bem-sucedida.
