@@ -784,7 +784,101 @@ jogos, transação READ ONLY) e IGDB lida às 00:35 UTC. Script: `pnpm reviews:m
   (`IStoreBrowseService/GetItems`, B-78) devolve o resumo das análises com
   `data_request.include_reviews`: `summary_filtered` com o total de análises em todas as línguas e
   a porcentagem de positivas em número inteiro. Numa requisição só de leitura com os 20 jogos da
-  amostra (03/12/2026, cerca de 00:55 UTC), comparada com as contagens da IGDB pelos critérios da
+  amostra (03/12/2026, 00:47 UTC), comparada com as contagens da IGDB pelos critérios da
   R3, 19 de 20 ficaram dentro de 2 pontos e de ±10% do total; a exceção, Waifu Curator, tinha 150
   análises na IGDB e 196 na Steam. Indicativo, e não a R3: a regra foi escrita para a
   `appreviews`.
+- **Decisão do autor (03/12/2026):** a fonte passa a ser a `GetItems`, no mesmo lote das
+  etiquetas; a opção de adiar o B-108 e o B-109 fica descartada. A comparação de 19 de 20 contra
+  a IGDB fica como indício, e não como R3'.
+
+### Medição da rota da loja (GetItems)
+
+**Regras fixadas pelo autor antes de medir** (registradas às 00:52 UTC de 03/12/2026, antes da
+primeira execução):
+- **R2', cobertura:** no catálogo inteiro, pelo menos 60% dos lançados e 40% dos lançados do
+  quartil menos popular com análises (`summary_filtered.review_count` acima de zero); cobertura por
+  quartil e a dos "Em breve" registradas;
+- **R3', conferência:** 20 jogos lançados com análises, semente 1108, 5 por quartil de
+  popularidade, sem repetir os 20 da comparação anterior; conferidos à mão pelo autor na página da
+  loja. Certo: a porcentagem igual e o total dentro de ±2% (a loja e a rota são a mesma fonte, com
+  minutos ou horas de diferença). Aprovada com 18 de 20;
+- requisições como as da ingestão: lotes de 50 ids, uma por segundo, contexto `brazilian` e `BR`,
+  só leitura; quartis pela contagem de "Want to Play" no catálogo inteiro, como na medição
+  anterior; se alguma regra reprovar, a implementação não começa.
+
+**Medição (03/12/2026, 00:54 a 01:02 UTC):** catálogo do banco local (ingestão de 30/11, 23.952
+jogos, transação READ ONLY); 458 requisições à `GetItems` em 7 min 39 s, nenhuma nova tentativa,
+22.894 itens devolvidos. Script: `pnpm store-reviews:measure` (`src/measure-store-reviews.ts`, só
+leitura; cache fora do repositório).
+
+| Grupo | Jogos | Com análises | Com id da Steam | Com análises, entre os com id |
+| --- | --- | --- | --- | --- |
+| Catálogo | 23.952 | 69,7% | 95,6% | 72,9% |
+| Lançados | 17.889 | 92,6% | 96,3% | 96,1% |
+| "Em breve" | 6.063 | 2,1% | 93,6% | 2,3% |
+| Lançados Q1 (menor popularidade) | 3.626 | 78,1% | 89,7% | 87,1% |
+| Lançados Q2 | 3.618 | 91,3% | 95,6% | 95,6% |
+| Lançados Q3 | 5.089 | 97,1% | 98,4% | 98,7% |
+| Lançados Q4 | 5.556 | 98,6% | 99,1% | 99,5% |
+| "Em breve" Q1 | 2.362 | 2,8% | 91,3% | 3,1% |
+| "Em breve" Q2 | 2.370 | 1,8% | 93,0% | 1,9% |
+| "Em breve" Q3 | 899 | 1,4% | 99,0% | 1,5% |
+| "Em breve" Q4 | 432 | 1,6% | 97,9% | 1,7% |
+
+- **R2': aprovada** (lançados 92,6%; lançados do Q1 78,1%).
+- Só registrado: 248 ids sem resumo devolvido e 5.961 com resumo e zero análises (quase todos
+  "Em breve"); mediana de 247 análises por jogo com análises (p10 de 16, p90 de 4.149); 6,4% abaixo
+  de 10 análises.
+- **R3':** conferência abaixo.
+- **Complemento da R3' (decisão do autor, registrada às 01:22 UTC de 03/12/2026, antes da
+  conferência):** nos jogos da amostra com menos de 10 análises (1, 2, 4 e 5 da lista), a
+  conferência é só pelo total, que precisa ser igual; a porcentagem não entra, porque abaixo de 10
+  análises nem a Steam nem a Penumbra a mostram ("Poucas análises"). A conferência é feita na
+  página da loja com o filtro "Todos os idiomas", porque a visão padrão mostra só o idioma de quem
+  visita.
+- **Segundo complemento da R3' (decisão do autor, registrada às 01:32 UTC de 03/12/2026, depois
+  da leitura do jogo 1 e antes dos outros 19):** a leitura é pelo selo "Overall Reviews", com "All
+  Languages" marcado e visível na captura; a porcentagem vem do tooltip do selo, e abaixo de 10
+  análises só o total. A nota da Steam exclui as análises de quem ativou o jogo fora dela (o
+  "Other" do "Purchase Type"), e é essa nota que a rota devolve e que a Penumbra mostra; a lista
+  "Showing N reviews", que com "Purchase Type: All" inclui essas análises (8 contra 7 no jogo 1),
+  não entra na conferência.
+- **Layout dividido da loja (decisão do autor, 03/12/2026):** nos jogos com análises suficientes
+  num idioma, a loja troca o selo "Overall Reviews" pelo selo "English Reviews" e mostra ao lado a
+  linha "Total reviews in all languages", com o tooltip "N% of the X user reviews for this game are
+  positive". Nos jogos 12, 16 e 18 a leitura é por essa linha e pelo tooltip dela: é a aplicação
+  do primeiro complemento (todos os idiomas) a um layout que a regra não previa, e não um critério
+  novo; o selo "English Reviews" fica de fora por ser de um idioma só.
+
+**Conferência da R3' (03/12/2026, 01:33 a 01:48 UTC):** feita no Chromium do Playwright, com o
+autor acompanhando a tela; ele confirmou a idade na página do jogo 6, sem cookie passado pelo
+script. Rota lida de 00:54 a 01:02 UTC. Capturas guardadas fora do repositório, uma por jogo com o
+selo e "All Languages" marcado e, nos jogos com porcentagem, outra com o tooltip.
+
+| # | Q | Jogo | Lido às (UTC) | Loja | Rota | Certo |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 1 | End of Legends | 01:33:30 | 7 análises | 7 | sim (só o total) |
+| 2 | 1 | FarmingCat | 01:33:40 | 7 análises | 7 | sim (só o total) |
+| 3 | 1 | Cluckles' Adventure | 01:37:40 | 93% de 29 | 93% de 29 | sim |
+| 4 | 1 | Pucked Up | 01:34:02 | 7 análises | 7 | sim (só o total) |
+| 5 | 1 | Paul Pixel - The Awakening | 01:34:13 | 6 análises | 6 | sim (só o total) |
+| 6 | 2 | Death Skid Marks | 01:37:47 | 90% de 820 | 90% de 820 | sim |
+| 7 | 2 | Ablahshikar | 01:37:55 | 85% de 28 | 85% de 28 | sim |
+| 8 | 2 | The Cursed Tape | 01:38:03 | 80% de 328 | 80% de 328 | sim |
+| 9 | 2 | Dino Ramen Express | 01:38:10 | 73% de 171 | 73% de 171 | sim |
+| 10 | 2 | The Narrator is a Dick | 01:38:17 | 76% de 108 | 76% de 108 | sim |
+| 11 | 3 | Anthem#9 | 01:38:25 | 87% de 132 | 87% de 132 | sim |
+| 12 | 3 | Ages of Conflict: World War Simulator | 01:47:47 | 96% de 9.702 (todos os idiomas) | 96% de 9.695 | sim |
+| 13 | 3 | Creature Lab | 01:38:40 | 50% de 351 | 50% de 351 | sim |
+| 14 | 3 | High Above | 01:38:48 | 88% de 50 | 88% de 50 | sim |
+| 15 | 3 | Vanguard Galaxy | 01:38:56 | 90% de 626 | 90% de 625 | sim |
+| 16 | 4 | Nomad Drive | 01:47:54 | 82% de 2.262 (todos os idiomas) | 82% de 2.257 | sim |
+| 17 | 4 | Zoeti | 01:39:11 | 76% de 82 | 76% de 82 | sim |
+| 18 | 4 | Five Nights at Freddy's 4 | 01:48:01 | 93% de 15.699 (todos os idiomas) | 93% de 15.695 | sim |
+| 19 | 4 | CastleStorm | 01:39:26 | 89% de 1.262 | 89% de 1.261 | sim |
+| 20 | 4 | Folklore Hunter | 01:39:33 | 75% de 1.232 | 75% de 1.232 | sim |
+
+**R3': aprovada**, 20 de 20. **Fonte aprovada:** a `GetItems`, no mesmo lote das etiquetas.
+Limitação: a rota devolve a porcentagem em número inteiro, e as positivas gravadas são calculadas
+a partir dela e do total, com erro de até meio ponto percentual.
