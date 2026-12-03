@@ -63,7 +63,7 @@ avaliações e listas de usuários apontam para ele.
 | Erro na gravação | `FAILED`: a transação desfaz tudo, e a próxima execução refaz |
 | Busca com menos de 95% dos jogos da última execução bem-sucedida | `SUCCEEDED`, mas nenhum jogo é desativado; o motivo fica no resumo |
 | Loja da Steam fora do ar antes da primeira coleta bem-sucedida (nenhum jogo do catálogo com etiquetas da Steam gravadas) | `FAILED`, nada gravado |
-| Loja da Steam fora do ar depois da primeira coleta | `SUCCEEDED`, com as etiquetas da Steam já gravadas e a reserva da IGDB para os outros jogos; o motivo fica no resumo |
+| Loja da Steam fora do ar depois da primeira coleta | `SUCCEEDED`, com as etiquetas da Steam já gravadas e a reserva da IGDB para os outros jogos; o motivo fica no resumo. **Acrescentado em 03/12/2026 (B-108):** as análises da Steam gravadas também ficam, sem mudança |
 | Consulta de mídia da IGDB falhando | `SUCCEEDED`, com a mídia já gravada mantida; o motivo fica no resumo |
 
 Rodar duas vezes seguidas não duplica nada: a chave é sempre o id da IGDB. Cada execução
@@ -717,6 +717,11 @@ também a base do piso de qualidade do B-109. Os dados vêm do PopScore da IGDB
 da IGDB), 7 ("Negative Reviews") e 8 ("Total Reviews"), todos da fonte Steam (conferido em
 `popularity_types` em 03/12/2026).
 
+**Alterado em 03/12/2026 (decisão do autor):** a IGDB reprovou na cobertura (R2, abaixo), e a fonte
+passou a ser a `GetItems` da loja da Steam, no mesmo lote das etiquetas (seção "Medição da rota da
+loja" e "Implementação", abaixo). Os parágrafos seguintes registram o plano original e a medição
+que o reprovou.
+
 **Os valores não são contagens.** Como o "Want to Play", cada tipo vem como fração do total
 daquele tipo, e cada tipo tem o próprio denominador. No Hollow Knight, positivas 0,00548 e
 negativas 0,00120 dariam 82% positivas, quando a Steam mostra cerca de 97%. A proporção só sai
@@ -882,3 +887,37 @@ selo e "All Languages" marcado e, nos jogos com porcentagem, outra com o tooltip
 **R3': aprovada**, 20 de 20. **Fonte aprovada:** a `GetItems`, no mesmo lote das etiquetas.
 Limitação: a rota devolve a porcentagem em número inteiro, e as positivas gravadas são calculadas
 a partir dela e do total, com erro de até meio ponto percentual.
+
+### Implementação
+
+- **Coleta:** a mesma chamada da `GetItems` que traz as etiquetas pede `include_reviews` e lê
+  `reviews.summary_filtered` (`review_count` e `percent_positive`), sem requisição nova. Só
+  entra o item com `success` igual a 1 e pelo menos uma análise; formato inesperado vira "sem
+  análises", sem derrubar as etiquetas do lote.
+- **Qual id da Steam:** o mesmo que as etiquetas escolheram para o jogo, para que etiquetas e
+  análises venham sempre da mesma página da loja.
+- **Gravação:** `steamReviewTotal` e `steamReviewPercent` como a loja devolve, e
+  `steamReviewPositive` calculado dos dois (`positiveReviews`, em
+  `recommendation/scoring/quality.ts`). O jogo que deixa de ter análises volta a ter os três
+  campos nulos.
+- **Loja fora do ar:** a ingestão mantém as análises gravadas, como as etiquetas, e o resumo diz
+  "etiquetas e análises da Steam mantidas da execução anterior".
+- **Exibição:** a API devolve `steamReviews` (total e porcentagem) nos resumos e na ficha; a
+  ficha, a Linha e o Destaque mostram "87% positivas em 230 análises da Steam". Abaixo de 10
+  análises, como a própria Steam, nada de porcentagem: "Poucas análises". A Capa fica sem o número
+  até a medição do B-106 (motivo no backlog).
+- **Nota ajustada `q_j`:** função pura com testes (`adjustedQuality`, no mesmo arquivo); entra no
+  ranking só no B-109, com μ, m e os limites fixados antes da rodada 4 (D6).
+
+**Desvio do plano:** o plano previa as análises no mesmo pedido da IGDB que traz o "Want to
+Play". Com a troca de fonte, elas vêm no lote das etiquetas da loja, e o desvio deixou de existir
+do lado da IGDB: a consulta de `popularity_primitives` ficou como estava.
+
+**Limitações:**
+
+- A porcentagem chega arredondada para inteiro; as positivas calculadas erram até meio ponto
+  percentual do total.
+- O `summary_filtered` é o mesmo resumo do selo "Overall Reviews" da página do jogo: conta só
+  compras pela Steam, como a loja.
+- A rota não tem documentação pública (risco R-15): se a Valve a mudar, ficam as análises da
+  última coleta bem-sucedida.
