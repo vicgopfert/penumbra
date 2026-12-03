@@ -776,3 +776,15 @@ jogos, transação READ ONLY) e IGDB lida às 00:35 UTC. Script: `pnpm reviews:m
 - **Decisão do autor (03/12/2026):** com 3% de cobertura, a IGDB não serve como fonte do B-108,
   apesar da regra escrita para a R2. Antes de decidir a fonte, conferir se a `appreviews` responde
   ao Actions e, se responder, rodar ali a R3 com a Steam do dia.
+- **Sonda no GitHub Actions (03/12/2026, 00:46 UTC, execução 47005970774):** a `appreviews`
+  respondeu com 302 para `https://store.steampowered.com/` nos 20 jogos da amostra, como nesta
+  máquina. Com duas redes e jogos da própria Valve no mesmo resultado, a rota parece desativada, e
+  não bloqueada por IP. O plano B não tem rota.
+- **Achado depois da sonda:** a rota que a ingestão já usa para as etiquetas
+  (`IStoreBrowseService/GetItems`, B-78) devolve o resumo das análises com
+  `data_request.include_reviews`: `summary_filtered` com o total de análises em todas as línguas e
+  a porcentagem de positivas em número inteiro. Numa requisição só de leitura com os 20 jogos da
+  amostra (03/12/2026, cerca de 00:55 UTC), comparada com as contagens da IGDB pelos critérios da
+  R3, 19 de 20 ficaram dentro de 2 pontos e de ±10% do total; a exceção, Waifu Curator, tinha 150
+  análises na IGDB e 196 na Steam. Indicativo, e não a R3: a regra foi escrita para a
+  `appreviews`.
