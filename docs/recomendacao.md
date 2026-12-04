@@ -334,7 +334,8 @@ e é a ordem das prateleiras na página.
 - **Prateleira de um interesse:** os candidatos com o atributo, na ordem da pontuação do perfil
   inteiro, com o mesmo desempate; sobem primeiro os que também batem com os outros gostos (no
   caso de produção, o jogo de RPG e terror abre a prateleira de terror). "Em breve": os
-  candidatos não lançados, na mesma ordem.
+  candidatos não lançados, na mesma ordem; desde o B-110, sem os em acesso antecipado, que já se
+  jogam.
 - **Lista principal:** posição a posição, entra o próximo jogo ainda não usado da prateleira
   com o maior déficit em relação à cota (`cota · n − c_k`); no empate, a de maior cota.
   Esgotadas as prateleiras, segue pelos candidatos restantes, na ordem da pontuação. Com cotas

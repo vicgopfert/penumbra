@@ -921,3 +921,237 @@ do lado da IGDB: a consulta de `popularity_primitives` ficou como estava.
   compras pela Steam, como a loja.
 - A rota não tem documentação pública (risco R-15): se a Valve a mudar, ficam as análises da
   última coleta bem-sucedida.
+
+## Situação e precisão da data (B-110)
+
+Hoje a situação vem só da data (`igdb.mapper.ts`): jogo com `first_release_date` passado é
+lançado, e qualquer outro é "Em breve", inclusive os que estão em acesso antecipado. A data é
+gravada como dia exato, mesmo quando a IGDB só sabe o ano ou o trimestre.
+
+### Medição antes de implementar
+
+**Regras fixadas pelo autor antes de medir** (plano aprovado em 03/12/2026; regras registradas às
+16:42 UTC de 03/12/2026, antes de escrever o script e da primeira execução):
+
+- **M0, sonda (sem regra, só confirma):** os códigos de `game_statuses`, `date_formats` e
+  `release_date_statuses` lidos da própria IGDB, sem número escrito à mão no script; os campos de
+  acesso antecipado e de data que a `GetItems` da Steam devolve com `include_release`; se o
+  `first_release_date` de um jogo que passou pelo acesso antecipado é a data de entrada nele ou a
+  do lançamento completo; e que dia a IGDB põe no timestamp de uma data só de mês, de trimestre ou
+  de ano (pergunta deixada pelo B-95).
+- **R1, regra da situação** (decisão 1 do autor), na ordem:
+  1. cancelado continua cancelado (`game_status`, como hoje; fica fora do catálogo pelo critério);
+  2. jogo com id da Steam gravado e item devolvido pela loja (`success` igual a 1): a Steam
+     decide. É acesso antecipado se a loja marca acesso antecipado e o jogo não está "em breve" na
+     loja (`is_coming_soon`): acesso antecipado anunciado e ainda não aberto não é jogável. Se a
+     Steam diz que não, a situação vem da data, sem olhar a IGDB;
+  3. sem a Steam: acesso antecipado se o `game_status` da IGDB for "Early Access";
+  4. nos outros casos, a data decide, como hoje.
+
+  O id da Steam é o gravado no jogo, o mesmo das etiquetas e das análises (B-108).
+- **R2, conferência à mão** (decisões 2 e 3 do autor):
+  - **amostra:** 20 jogos do catálogo, semente 110, 5 por grupo:
+    - G1: a Steam diz acesso antecipado (jogável) e o `game_status` da IGDB não;
+    - G2: o `game_status` da IGDB diz acesso antecipado e a Steam não diz, ou o jogo não tem
+      resposta da Steam;
+    - G3: as duas dizem;
+    - G4: "Em breve" pela R1 e sem nenhum sinal de acesso antecipado (nem na Steam, nem no
+      `game_status`, nem no `status` das datas de lançamento da IGDB). É o grupo que procura os
+      casos que a regra deixa passar. Pela R1, um "Em breve" tem data futura ou não tem data.
+
+    Grupo com menos de 5 jogos entra inteiro, e as vagas que faltam vão para o G4, com a mesma
+    semente. Friday Night Funkin' e Voices of the Void ficam fora do sorteio.
+  - **gabarito:** a página do jogo no dia da conferência, conferida à mão pelo autor: a da Steam,
+    quando há id dela; sem ele, a loja ou o site do jogo que a IGDB registra. O script prepara a
+    lista só com o nome e o link, numa ordem embaralhada e sem o grupo; o que cada fonte e a regra
+    disseram fica num arquivo à parte, aberto depois da leitura.
+  - **certo:** a regra e a página concordam em "acesso antecipado ou não". Entre os que não estão
+    em acesso antecipado, lançado ou "Em breve" é só registrado: vem da data da IGDB, que a R1 não
+    muda.
+  - **aprovada com 18 de 20 certos, e** com Friday Night Funkin' e Voices of the Void
+    classificados como acesso antecipado pela R1. Os dois são obrigatórios, fora dos 20.
+  - **se reprovar:** fica registrada como reprovada, com os tipos de erro; a implementação não
+    começa. Outra regra (por exemplo, a IGDB antes da Steam) só entra como exceção explícita,
+    decidida pelo autor e avaliada na mesma amostra.
+- **R3, precisão da data** (decisão 7 do autor): a precisão é o `date_format` da data de
+  lançamento (`release_dates`) cuja `date` é igual ao `first_release_date`; havendo mais de uma,
+  vale a mais precisa (dia, mês, trimestre, ano, "a definir"). **Aprovada se** essa
+  correspondência existir em pelo menos 95% dos jogos do catálogo com `first_release_date`. Na
+  implementação, data "a definir" (TBD) aparece como "Sem data prevista", com a data mantida para
+  o critério, e jogo sem correspondência fica sem precisão e é mostrado com o dia, como hoje.
+- **Só registrado, sem regra:**
+  - jogos com cada sinal (Steam, `game_status`, `status` das datas), cruzados entre si e com a
+    situação gravada hoje, e a situação que a R1 daria a cada um (estimativa da primeira leva de
+    alertas `RELEASE_STATUS_CHANGED`, decisão 11; o tamanho real vem da primeira ingestão);
+  - acesso antecipado pela IGDB sem data ou com data futura; Steam lançado (nem acesso antecipado,
+    nem "em breve") com data da IGDB futura ou sem data;
+  - jogos por precisão, por situação; e o dia e o mês que o timestamp traz em cada precisão;
+  - concordância entre a precisão da IGDB e a que a Steam mostra (`coming_soon_display`), nos
+    "Em breve" com id da Steam;
+  - **frase do "Como funciona" (decisão 13 do autor):** entre os jogos com data de acesso
+    antecipado anterior à do lançamento completo na IGDB, em quantos o `first_release_date` é a
+    data do acesso antecipado. Se for em mais da metade, a frase "É a data do primeiro lançamento
+    completo, sem o acesso antecipado" é corrigida neste item.
+- **Execução:** catálogo do banco local numa transação READ ONLY; IGDB lida no dia, em lotes de
+  500 jogos; `GetItems` com `include_release`, nos lotes de 50 e no ritmo da ingestão (uma
+  requisição por segundo); tudo vai para um cache fora do repositório, e o relatório lê só o
+  cache. Nada é gravado no banco. Script: `pnpm release-status:measure`
+  (`src/measure-release-status.ts`).
+
+**Primeira medição (03/12/2026, 17:13 a 17:22 UTC):** catálogo do banco local (ingestão de 30/11,
+23.952 jogos, transação READ ONLY), todos devolvidos pela IGDB lida às 17:13 UTC; 458 requisições
+à `GetItems` em 7 min 38 s, nenhuma nova tentativa, 22.894 itens devolvidos (22.646 com
+`success` igual a 1). Cache fora do repositório.
+
+- **M0:**
+  - códigos da IGDB: `game_status` 4 "Early Access", 2 "Alpha", 3 "Beta", 6 "Cancelled";
+    `status` das datas 3 "Early Access", 1 "Alpha", 2 "Beta", 6 "Full Release"; `date_format`
+    0 `YYYYMMDD`, 1 `YYYYMM`, 2 `YYYY`, 3 a 6 `YYYYQ1` a `YYYYQ4`, 7 `TBD`;
+  - a Steam devolve `is_early_access` no item e em `release`, iguais nos 22.646 itens (1.808
+    marcados); `release.is_coming_soon` em 5.649;
+  - o dia que a IGDB grava numa data imprecisa: 31/12 na data só de ano; o último dia do
+    trimestre na de trimestre; o dia 1º na de mês;
+  - a IGDB não preenche o `first_release_date` quando o jogo só teve versões alfa ou beta: é o
+    caso de Friday Night Funkin' e de Voices of the Void, gravados como "Em breve" sem data.
+- **Frase do "Como funciona": mantida.** Entre os 1.242 jogos com data de acesso antecipado
+  anterior à do lançamento completo, o `first_release_date` é a do lançamento completo em 95,2%,
+  a do acesso antecipado em 2,2% e outra em 2,7%.
+- **R3, primeira leitura: reprovada**, 2.468 de 20.961 (11,8%). **Correção do instrumento, feita
+  depois da medição (decisão do autor, 03/12/2026):** o script esperava os nomes de formato
+  com o mês em quatro letras (`YYYYMMMMDD` e `YYYYMMMM`), e a IGDB devolve `YYYYMMDD` e
+  `YYYYMM`; nenhuma data de dia ou de mês foi reconhecida. A regra mandava ler os códigos da
+  própria IGDB, e o erro foi só no nome esperado. **Segunda leitura, sobre o mesmo cache:**
+  20.961 de 20.961 (100%), confirmada pelo script corrigido (17:27 UTC). **R3: aprovada.** Por precisão:
+  dia 18.270, mês 223, trimestre 805, ano 1.663, "a definir" nenhum.
+- **R2, regra original: reprovada** num caso obrigatório, antes da conferência: Voices of the Void
+  não tem id da Steam, e a IGDB o marca como "Alpha" (`game_status` 2), com uma versão alfa
+  pública em 04/08/2022; nenhum sinal de acesso antecipado, então a R1 o mantém "Em breve".
+  Friday Night Funkin' sai como acesso antecipado (`game_status` 4).
+- **Exceção decidida pelo autor (03/12/2026; registrada às 17:25 UTC, antes do sorteio):** regra
+  ampliada, R1': no passo 3 (sem a Steam), o jogo também conta como acesso antecipado se o
+  `game_status` da IGDB for "Alpha" ou "Beta" **e** ele tiver uma data de lançamento com `status`
+  "Alpha" ou "Beta" já passada (versão pública). São 62 jogos no catálogo medido (224 com "Alpha"
+  ou "Beta" sem a Steam). **Critério, aprovado antes da conferência:** 10 dos 62, sorteados com a
+  semente 110, conferidos à mão como os outros; a exceção é aceita com pelo menos 9 de 10 certos,
+  além da regra original nos 20 (18 de 20) e dos dois obrigatórios pela R1'.
+- **Conferência:** os 20, os 2 obrigatórios e os 10 da exceção numa lista só, embaralhada e sem o
+  grupo; o autor lê cada página no Chromium do Playwright, aberta por quem prepara a conferência,
+  e diz o que vê.
+- **Sorteio da exceção (17:27 UTC, depois do registro acima):** dos 62, Voices of the Void é
+  obrigatório e fica fora; os 10 saem dos 61 restantes, com a semente 110. O novo sorteio repete os
+  mesmos 20 da regra original. A lista de 32 jogos (20, 2 obrigatórios e 10 da exceção) vai
+  embaralhada para a conferência.
+- **Mudança de método da conferência (decisão do autor, registrada às 17:37 UTC de 03/12/2026,
+  depois de 3 das 32 leituras e antes das outras 29):** o autor leu Lumenvale, Seen e Devins Play
+  à mão. As outras 29 são uma leitura preparada com apoio de IA, com captura de cada página,
+  revisada e aprovada pelo autor: cada página é aberta no Playwright, o trecho que decide é
+  anotado e a captura guardada fora do repositório; os casos ambíguos ficam para o autor, sem
+  decisão prévia; no fim, o autor aprova ou corrige cada linha.
+- **Devins Play (decisão do autor, mesma hora):** a IGDB não registra loja nem site do jogo, e a
+  página da IGDB não serve de gabarito. Vale como gabarito uma página do próprio jogo ou do
+  desenvolvedor achada na web (itch.io do autor ou site oficial; nada de agregadores ou páginas de
+  terceiros), com o endereço e a captura registrados. Sem ela, o caso conta como não confirmado,
+  ou seja, errado.
+- **Definição de acesso antecipado para a conferência (decisão do autor, registrada às 17:49 UTC de
+  03/12/2026, antes da revisão das 32 leituras):** acesso antecipado é uma versão do jogo
+  inacabado, jogável e aberta ao público. Conta "In development" com o jogo para baixar ou jogar,
+  e alfa ou beta aberta mesmo com cadastro gratuito. Não contam demo, acesso fechado (convite ou
+  apoiadores pagos) e acesso antecipado só anunciado. "Não confirmado" conta como errado.
+- **Conferência da R2 (03/12/2026, 17:33 a 17:44 UTC):** Lumenvale, Seen e Devins Play lidos pelo
+  autor; os outros 29 com leitura preparada com apoio de IA, com captura de cada página, revisada
+  e aprovada pelo autor pela definição acima. Capturas e o registro de cada leitura guardados fora
+  do repositório.
+  - **Regra original, 20 de 20 certos (critério: 18).** Os 20 têm página na Steam: 10 com o aviso
+    "Early Access Game" (G1 e G3), 5 "not yet available" com data planejada ou "Coming soon"
+    (G4 e Sheep Tag 2) e 4 lançados sem aviso. Nos 5 do G2, em que a IGDB dizia acesso antecipado
+    e a Steam não, a Steam estava certa (Sheep Tag 2: "Coming Soon To Early Access", ainda
+    fechado), o que confirma a Steam antes da IGDB e a exclusão do acesso antecipado só anunciado.
+  - **Obrigatórios:** Friday Night Funkin', sim (itch.io "In development", jogável): certo pela
+    R1. Voices of the Void, sim (itch.io "\"Voices Of The Void\" Alpha", versão 0.9.0 para
+    baixar): errado pela R1, que o mantém "Em breve".
+  - **Exceção R1': reprovada**, 4 de 10 certos (critério: 9). Certos: Lumenvale (beta aberta),
+    AstraX ("In development", versão 0.7 para baixar), Train Depart (alfa para baixar), Turkey Man
+    ("In development", beta 0.5.0 para baixar). Errados: Devins Play (não confirmado: sem página do
+    jogo nem do desenvolvedor), Veloren (não confirmado: o site oferece o download, mas não diz que
+    o jogo está inacabado), Pax Historia (não confirmado: "Alpha… Get Started", sem verificar se é
+    aberta), Rough Night at Home (só demo), Five Nights at Freddy's Gameboy (demos; beta sem
+    indicação de que é aberta) e Guardian Realms RPG (só demo). A reprovação não depende dos três
+    não confirmados: com as três demos e Devins Play errados, o máximo seria 6 de 10.
+  - **R2: reprovada só no caso de Voices of the Void.** Por decisão do autor, a exceção não é
+    refinada: a implementação segue a regra original (a Steam, depois o `game_status` da IGDB,
+    depois a data).
+- **Limitação conhecida:** jogo fora da Steam em alfa ou beta pública, que a IGDB marca como
+  "Alpha" ou "Beta" e não como "Early Access", continua "Em breve". É o caso de Voices of the Void.
+  Pela medição, 62 jogos do catálogo têm esse perfil, e a conferência de 10 deles mostrou que o
+  `game_status` sozinho não separa a alfa aberta da demo e do acesso não confirmado.
+
+### Implementação
+
+- **Situação (R1):** `releaseStatusOf` (`ingestion/release-status/release-status.ts`). Onde o jogo
+  tem id da Steam e a loja devolveu o item, vale a Steam: acesso antecipado quando o item é
+  marcado `is_early_access` e não é `is_coming_soon` (acesso antecipado só anunciado não conta).
+  Sem a Steam, vale o `game_status` 4 da IGDB. Nos outros casos, a situação pela data, como antes.
+- **Coleta:** a mesma chamada da `GetItems` das etiquetas e das análises pede `include_release`,
+  sem requisição nova. A leitura fica gravada em `steamEarlyAccess` (nula quando o jogo não tem id
+  da Steam ou a loja não devolveu o item). Com a loja fora do ar, a ingestão usa a leitura gravada
+  (decisão 12), e o resumo diz "etiquetas, análises e acesso antecipado da Steam mantidos da
+  execução anterior".
+- **Precisão da data (R3):** a ingestão pede `release_dates.date` e `release_dates.date_format` e
+  grava em `releaseDatePrecision` a precisão da data igual ao `first_release_date`; havendo mais
+  de uma, a mais precisa. Sem data igual, a precisão fica nula, e a interface mostra o dia.
+- **Critério sem mudança (decisão 4):** o critério de indie e a carência pós-lançamento continuam
+  usando a situação pela data (`MappedGame.releaseStatus`); a situação gravada é outra coluna do
+  mesmo valor. Os alertas de mudança de situação comparam a situação gravada antes com a nova.
+- **API:** `status=early-access` no catálogo, exclusivo com `released` e `upcoming`; os resumos e
+  a ficha trazem `releaseDatePrecision`. A data "a definir" (TBD) sai sem data e sem precisão, e a
+  interface mostra "Sem data prevista".
+- **Interface:** selo "Acesso antecipado" neutro, com `SunDim`; a data na precisão gravada
+  (`release-label.ts`); `datePublished` do SEO só para o jogo lançado com o dia exato (decisão 10).
+- **Partida a frio (confirmado pelo autor, 03/12/2026):** continua com os jogos que a pessoa pode
+  ter jogado, agora "lançados e em acesso antecipado", na consulta e no espelho dela na avaliação
+  (`evaluation/profiles.ts`). Isso preserva o conjunto de antes: até o B-110, esses jogos contavam
+  como lançados.
+- **Acesso antecipado com data futura (decisão do autor, 03/12/2026):** a data do jogo em acesso
+  antecipado cujo período ainda não começou (o dia, o 1º do mês, do trimestre ou do ano) é a do
+  lançamento completo planejado, e não a do início. A API a devolve sem data, e a interface mostra
+  "Em acesso antecipado". Uma data de 31/12/2026 com precisão de ano continua "desde 2026".
+
+### Ingestão local (03/12/2026)
+
+Duas execuções completas no mesmo banco local: a base com o código da `main` (17:59 a 18:26 UTC)
+e a nova com o código do B-110 (18:45 a 19:05 UTC).
+
+- **Critério sem mudança (decisão 4):** nenhum veredicto e nenhum `inCatalog` diferente entre a
+  base e a nova (24.235 jogos em comum). Para comparação, entre duas execuções do código antigo
+  no mesmo dia, 11 veredictos mudaram (saída do conjunto de candidatos e falta de sinal de
+  interesse), o ruído normal da IGDB.
+- **Situação no catálogo (24.152 jogos):** lançados de 18.091 para 16.599; acesso antecipado
+  1.562 (1.492 que eram "lançados" e 70 que eram "Em breve"); "Em breve" de 6.060 para 5.991.
+  Pela origem: 1.452 pela Steam e 110 pela IGDB, sem a Steam. Friday Night Funkin' passou a acesso
+  antecipado; Voices of the Void continua "Em breve" (limitação acima).
+- **Leitura da Steam:** dos 23.083 jogos com id da Steam, 21.383 lidos como fora do acesso
+  antecipado, 1.452 em acesso antecipado e 248 sem item devolvido pela loja (vale a IGDB).
+- **Precisão gravada:** "Em breve" com 529 de dia, 119 de mês, 805 de trimestre, 1.589 de ano e
+  2.949 sem precisão (sem data ou sem data igual); lançados com 16.404 de dia, 101 de mês, 12 de
+  trimestre e 82 de ano.
+- **Primeira leva de alertas (decisão 11):** 1.577 na execução nova, sendo 1.562 de mudança de
+  situação, um para cada jogo que entrou em acesso antecipado, e 15 de empresas, como nas outras
+  execuções. Na execução seguinte, só as mudanças reais.
+- **Datas do acesso antecipado:** 1.492 com data passada, 60 sem data e 10 com data depois de
+  03/12/2026; destes, 7 com 31/12/2026 de precisão de ano ou trimestre, em que o período já
+  começou, e 3 com data de 2027, que saem sem data pela regra acima: Sale a Devolver (01/04/2027,
+  dia), VR Sandbox (01/01/2027, dia) e Fox Stamps (1º tri. de 2027).
+- **Recomendações (decisão 6):** foto das respostas (`recommendations:snapshot`, 400 perfis da
+  semente 71, três modos, todas as páginas). A comparação direta com a foto da base acusa todas as
+  respostas, porque todo jogo ganhou `releaseDatePrecision`, e os perfis mudam com o jogo que
+  entrou no catálogo entre as duas execuções. Para separar o efeito do B-110, duas fotos a mais
+  sobre os dados novos, com os mesmos perfis da base (o jogo novo fora do sorteio) e as respostas
+  levadas à forma de antes (sem a precisão, com a situação pela data e a data gravada): uma com o
+  comportamento novo e outra com a situação do índice de conteúdo voltada à da data.
+  - **Efeito do B-110, nos mesmos dados:** a lista principal e as prateleiras por jogo, gênero,
+    tema e etiqueta ficam iguais em todas as páginas. Mudam só "Em breve no seu gosto", em 8.596
+    de 11.961 páginas (1.118 dos 1.200 perfis e modos), porque o jogo em acesso antecipado sai
+    dela, e a visão geral que a mostra, em 121 de 1.200; 6 páginas finais deixaram de existir.
+  - **Variação dos dados entre as execuções, com o comportamento antigo:** de 475 de 6.000
+    páginas da lista principal a 1.340 de 12.000 das prateleiras por jogo, do "Want to Play", das
+    análises e do jogo novo; não vem do B-110.
