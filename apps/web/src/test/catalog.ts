@@ -11,6 +11,7 @@ export const sampleGame = (overrides: Partial<GameSummary> = {}): GameSummary =>
   coverImageId: 'co3byy',
   releaseStatus: 'RELEASED',
   firstReleaseDate: '2018-01-25',
+  releaseDatePrecision: 'DAY',
   genres: [
     { slug: 'adventure', name: 'Aventura' },
     { slug: 'platform', name: 'Plataforma' },

@@ -55,6 +55,7 @@ seu gosto, `ember`).
 | 02/12/2026 | Caixas de marcar, pílulas e o menu Ordenar desenhados, no lugar dos controles nativos do plano | Prancha do catálogo (decisão do autor): nenhum controle abre a lista branca do sistema; os nomes acessíveis continuam os de antes |
 | 02/12/2026 | O "Explore por cultura" sai do catálogo | Decisão do autor: o catálogo fica com a busca e os filtros |
 | 03/12/2026 | As análises da Steam aparecem na ficha, na Linha e no Destaque, e não na Capa (B-108) | Decisão do autor: além do espaço, a Capa é o card das fileiras de recomendações, e um dado novo ali mudaria os cliques antes da medição do B-106; volta a ser avaliado depois dele |
+| 03/12/2026 | O selo "Acesso antecipado" é neutro (`umbra-700`), com `SunDim`, e a data aparece na precisão gravada ("Previsto para o 1º tri. de 2027", "Lançado em 1998"); a Capa continua só com o ano (B-110) | Decisão do autor: o âmbar fica para o que está chegando ("Em breve"), e o jogo em acesso antecipado já se joga; um dia inventado para uma data de ano ou trimestre diria mais do que se sabe |
 
 ## Cor
 
@@ -159,7 +160,7 @@ Preenchimento só no estado ligado (favorito, nota). Um ícone, um sentido.
 | --- | --- |
 | Catálogo · Coleções · Recomendações | `LayoutGrid` · `Earth` · `Compass` |
 | Menu · Fechar · Entrar · Sair · Perfil | `Menu` · `X` · `LogIn` · `LogOut` · `UserRound` |
-| Em breve · Pouco conhecido | `Sunrise` · `Eclipse` |
+| Em breve · Acesso antecipado · Pouco conhecido | `Sunrise` · `SunDim` · `Eclipse` |
 | Erro · Informação · Sucesso · Tentar de novo | `TriangleAlert` · `Info` · `CircleCheck` · `RotateCw` |
 | Anterior · Próxima | `ChevronLeft` · `ChevronRight` |
 | Análises da Steam | `ThumbsUp` |
@@ -225,7 +226,8 @@ só a opacidade anima. Cada variante diz o que acende a capa.
   sempre visível; é o mesmo nó, que muda de lugar na grade do card.
 - Selos em capa estreita: a moldura da capa é um `@container`, e a medida é a da capa, não a da tela.
   O selo que não cabe numa linha (8 px de folga de cada lado) quebra em duas e troca a pílula por
-  `rounded-md`: "Em breve" abaixo de 106,7 px de capa, "Pouco conhecido" abaixo de 148 px.
+  `rounded-md`: "Em breve" abaixo de 106,7 px de capa, "Pouco conhecido" abaixo de 148 px e "Acesso
+  antecipado" abaixo de 158 px (medido na vitrine: o selo tem 142 px).
 - Abaixo de 112 px de capa, o selo fica só com o ícone, num círculo de 24 px com o mesmo fundo e a
   mesma cor. O texto vai no `title` e continua para o leitor de tela, na descrição do link. Vale em
   qualquer fileira ou grade, inclusive na fileira de 6 entre 640 e cerca de 820 px.
@@ -247,8 +249,9 @@ só a opacidade anima. Cada variante diz o que acende a capa.
 ### Linha (`GameCard`)
 
 - Painel `umbra-850`, `rounded-lg`, filete de luz no topo, capa de 96 × 136 px.
-- Nome em `text-lg` semibold com os selos ao lado (`badges`); data completa com `CalendarDays`,
-  gêneros com `Shapes` e análises da Steam com `ThumbsUp` (`GameMeta`).
+- Nome em `text-lg` semibold com os selos ao lado (`badges`); data na precisão gravada com
+  `CalendarDays` (o dia, o mês, o trimestre ou o ano: `release-label.ts`), gêneros com `Shapes` e
+  análises da Steam com `ThumbsUp` (`GameMeta`).
 - Análises (`SteamReviewsMeta`): à vista o texto curto, "94% positivas (11.448)", com o milhar em
   português e números tabulares; o leitor de tela lê a frase inteira, "94% positivas em 11.448
   análises da Steam". Abaixo de 10 análises, "Poucas análises (7)", sem porcentagem, como a

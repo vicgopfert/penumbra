@@ -25,6 +25,7 @@ import {
   popularityScale,
   reconstructedCount,
 } from './popularity/popularity';
+import { releaseStatusOf } from './release-status/release-status';
 import { detectReviewFlags, type EvaluatedGame } from './review-flags/review-flags';
 import type { MappedGame } from './model/mapped-game';
 import type { ReviewFlag } from './model/review-flag';
@@ -69,6 +70,8 @@ interface TagLookup {
   tagsOf: (game: MappedGame) => AssignedTags;
   // As análises do id da Steam que as etiquetas escolheram.
   reviewsOf: (game: MappedGame, assigned: AssignedTags) => SteamReviews | null;
+  // O acesso antecipado do mesmo id; null sem id da Steam ou sem resposta da loja.
+  earlyAccessOf: (game: MappedGame, assigned: AssignedTags) => boolean | null;
   unavailableReason?: string;
 }
 
@@ -179,9 +182,12 @@ export class RunIngestionUseCase {
     );
     const catalog: CatalogGame[] = tagged.map(({ game, verdict, assigned }) => {
       const count = reconstructedCount(wantToPlay.get(game.igdbId) ?? 0, scale);
+      const steamEarlyAccess = tags.earlyAccessOf(game, assigned);
       return {
         game,
         verdict,
+        releaseStatus: releaseStatusOf(game, steamEarlyAccess),
+        steamEarlyAccess,
         popularityCount: count,
         popularityNorm: normalizedPopularity(count, scale),
         studioCountry: resolveStudioCountry(game.studioCountryCode, countries.countriesOf(game)),
@@ -199,7 +205,8 @@ export class RunIngestionUseCase {
           igdbId: game.igdbId,
           verdict,
           firstReleaseDate: game.firstReleaseDate,
-          releaseStatus: game.releaseStatus,
+          releaseDatePrecision: game.releaseDatePrecision,
+          releaseStatus: releaseStatusOf(game, null),
         })),
       ...deactivation.games,
     ];
@@ -207,6 +214,9 @@ export class RunIngestionUseCase {
       ...detectReviewFlags({
         evaluated,
         stored,
+        releaseStatus: new Map(
+          catalog.map(({ game, releaseStatus }) => [game.igdbId, releaseStatus]),
+        ),
         companies,
         criteria,
         review: this.settings.review,
@@ -299,12 +309,11 @@ export class RunIngestionUseCase {
     }
   }
 
-  // Etiquetas da comunidade Steam e resumo das análises (B-108), só dos jogos do catálogo e antes da
-  // gravação: nenhuma requisição de usuário chama a Steam. Se a loja falhar, a ingestão segue com as
-  // etiquetas e as análises da Steam já gravadas e com a reserva da IGDB para as etiquetas dos
-  // outros jogos, com o motivo no resumo. Antes da
-  // primeira coleta bem-sucedida não há o que manter: a execução falha sem gravar nada, para o
-  // catálogo não ficar só com a reserva.
+  // Etiquetas da comunidade Steam, resumo das análises (B-108) e acesso antecipado (B-110), só dos
+  // jogos do catálogo e antes da gravação: nenhuma requisição de usuário chama a Steam. Se a loja
+  // falhar, a ingestão segue com o que a Steam deu na última leitura e com a reserva da IGDB para as
+  // etiquetas dos outros jogos, com o motivo no resumo. Antes da primeira coleta bem-sucedida não há
+  // o que manter: a execução falha sem gravar nada, para o catálogo não ficar só com a reserva.
   private async communityTags(games: readonly MappedGame[]): Promise<TagLookup> {
     const appidsStart = Date.now();
     const appids = await this.source.steamAppIds(games.map((game) => game.igdbId));
@@ -328,6 +337,8 @@ export class RunIngestionUseCase {
         tagsOf: (game) => assign(evidence(game), items.tags),
         reviewsOf: (_game, { steamAppId }) =>
           steamAppId === null ? null : (items.reviews.get(steamAppId) ?? null),
+        earlyAccessOf: (_game, { steamAppId }) =>
+          steamAppId === null ? null : (items.earlyAccess.get(steamAppId) ?? null),
       };
     } catch (error) {
       const reason = error instanceof Error ? error.message : String(error);
@@ -339,11 +350,13 @@ export class RunIngestionUseCase {
       }
       this.logger.warn(`Loja da Steam indisponível: ${reason}`);
       const storedReviews = await this.repository.storedSteamReviews();
+      const storedEarlyAccess = await this.repository.storedSteamEarlyAccess();
       const noSteamTags = new Map<number, SteamTag[]>();
       return {
         tagsOf: (game) => stored.get(game.igdbId) ?? assign(evidence(game), noSteamTags),
         reviewsOf: (game) => storedReviews.get(game.igdbId) ?? null,
-        unavailableReason: `${reason}; etiquetas e análises da Steam mantidas da execução anterior`,
+        earlyAccessOf: (game) => storedEarlyAccess.get(game.igdbId) ?? null,
+        unavailableReason: `${reason}; etiquetas, análises e acesso antecipado da Steam mantidos da execução anterior`,
       };
     }
   }

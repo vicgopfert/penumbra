@@ -8,9 +8,21 @@ datasource db {
   provider = "postgresql"
 }
 
+// Acesso antecipado (B-110): versão inacabada, jogável e aberta ao público.
 enum ReleaseStatus {
   RELEASED
+  EARLY_ACCESS
   UPCOMING
+}
+
+// A precisão da data de lançamento na IGDB (B-110): o dia gravado numa data imprecisa é o último
+// do ano ou do trimestre, ou o primeiro do mês. TBD: "a definir", com a data mantida para o critério.
+enum ReleaseDatePrecision {
+  DAY
+  MONTH
+  QUARTER
+  YEAR
+  TBD
 }
 
 enum StudioCountrySource {
@@ -275,43 +287,48 @@ model Feature {
 }
 
 model Game {
-  id                  String               @id @default(uuid()) @db.Uuid
-  igdbId              Int                  @unique
-  slug                String               @unique
-  name                String
-  summary             String
-  coverImageId        String
-  firstReleaseDate    DateTime?            @db.Date
-  releaseStatus       ReleaseStatus
-  popularityCount     Int                  @default(0)
-  popularityNorm      Float                @default(0)
-  inCatalog           Boolean
-  criteriaVerdict     Json
-  criteriaVersion     String
-  storeUrl            String?
-  studioCountryCode   Int?
-  studioCountry       Country?             @relation(fields: [studioCountryCode], references: [code])
-  studioCountrySource StudioCountrySource?
+  id                   String                @id @default(uuid()) @db.Uuid
+  igdbId               Int                   @unique
+  slug                 String                @unique
+  name                 String
+  summary              String
+  coverImageId         String
+  firstReleaseDate     DateTime?             @db.Date
+  // Nula quando a IGDB não traz a precisão da data: a data é mostrada com o dia, como antes.
+  releaseDatePrecision ReleaseDatePrecision?
+  releaseStatus        ReleaseStatus
+  popularityCount      Int                   @default(0)
+  popularityNorm       Float                 @default(0)
+  inCatalog            Boolean
+  criteriaVerdict      Json
+  criteriaVersion      String
+  storeUrl             String?
+  studioCountryCode    Int?
+  studioCountry        Country?              @relation(fields: [studioCountryCode], references: [code])
+  studioCountrySource  StudioCountrySource?
   // Não é único: uma colisão nos dados da IGDB derrubaria a gravação inteira da ingestão.
-  steamAppId          Int?
-  tagSource           TagSource?
+  steamAppId           Int?
+  tagSource            TagSource?
   // Resumo das análises da Steam, como a loja devolve (B-108): o total em todas as línguas e a
   // porcentagem de positivas em número inteiro. As positivas saem dos dois, com erro de até meio
   // ponto percentual. Nulos sem análises ou sem id da Steam.
-  steamReviewTotal    Int?
-  steamReviewPercent  Int?
-  steamReviewPositive Int?
-  syncedAt            DateTime
-  companies           GameCompany[]
-  features            GameFeature[]
-  languages           GameLanguage[]
-  platforms           GamePlatform[]
-  storeLinks          GameStoreLink[]
-  media               GameMedia[]
-  collections         CollectionGame[]
-  ratings             Rating[]
-  listEntries         ListEntry[]
-  productEvents       ProductEvent[]
+  steamReviewTotal     Int?
+  steamReviewPercent   Int?
+  steamReviewPositive  Int?
+  // O que a loja da Steam diz do acesso antecipado na última leitura (B-110); nulo sem id da Steam
+  // ou sem resposta da loja. Fica gravado para a ingestão seguir com ele se a loja falhar.
+  steamEarlyAccess     Boolean?
+  syncedAt             DateTime
+  companies            GameCompany[]
+  features             GameFeature[]
+  languages            GameLanguage[]
+  platforms            GamePlatform[]
+  storeLinks           GameStoreLink[]
+  media                GameMedia[]
+  collections          CollectionGame[]
+  ratings              Rating[]
+  listEntries          ListEntry[]
+  productEvents        ProductEvent[]
 
   @@index([inCatalog, releaseStatus])
   @@index([studioCountryCode])

@@ -15,6 +15,7 @@ export const HOME_EXAMPLE_GAMES: SimilarGame[] = [
       coverImageId: 'co3wsg',
       releaseStatus: 'RELEASED',
       firstReleaseDate: '2014-11-28',
+      releaseDatePrecision: 'DAY',
       genres: [
         { slug: 'adventure', name: 'Aventura' },
         { slug: 'platform', name: 'Plataforma' },
@@ -37,6 +38,7 @@ export const HOME_EXAMPLE_GAMES: SimilarGame[] = [
       coverImageId: 'co5eck',
       releaseStatus: 'RELEASED',
       firstReleaseDate: '2024-05-17',
+      releaseDatePrecision: 'DAY',
       genres: [
         { slug: 'adventure', name: 'Aventura' },
         { slug: 'platform', name: 'Plataforma' },
@@ -59,6 +61,7 @@ export const HOME_EXAMPLE_GAMES: SimilarGame[] = [
       coverImageId: 'cod5dx',
       releaseStatus: 'RELEASED',
       firstReleaseDate: '2026-11-26',
+      releaseDatePrecision: 'DAY',
       genres: [
         { slug: 'adventure', name: 'Aventura' },
         { slug: 'platform', name: 'Plataforma' },
@@ -81,6 +84,7 @@ export const HOME_EXAMPLE_GAMES: SimilarGame[] = [
       coverImageId: 'co6e81',
       releaseStatus: 'RELEASED',
       firstReleaseDate: '2021-10-26',
+      releaseDatePrecision: 'DAY',
       genres: [
         { slug: 'adventure', name: 'Aventura' },
         { slug: 'platform', name: 'Plataforma' },
@@ -103,6 +107,7 @@ export const HOME_EXAMPLE_GAMES: SimilarGame[] = [
       coverImageId: 'co399q',
       releaseStatus: 'RELEASED',
       firstReleaseDate: '2021-07-08',
+      releaseDatePrecision: 'DAY',
       genres: [
         { slug: 'adventure', name: 'Aventura' },
         { slug: 'platform', name: 'Plataforma' },

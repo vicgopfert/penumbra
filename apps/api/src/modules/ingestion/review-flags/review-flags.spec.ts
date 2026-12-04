@@ -34,7 +34,9 @@ const game = (changes: Partial<MappedGame> = {}): MappedGame => ({
   summary: 'Resumo longo o bastante para a ficha completa.',
   coverImageId: 'capa',
   firstReleaseDate: new Date('2025-01-01T00:00:00Z'),
+  releaseDatePrecision: 'DAY',
   releaseStatus: 'RELEASED',
+  igdbEarlyAccess: false,
   isCancelled: false,
   storeUrl: null,
   studioCountryCode: null,
@@ -75,6 +77,7 @@ function detect(changes: Partial<ReviewFlagInput>) {
   return detectReviewFlags({
     evaluated: [],
     stored: new Map(),
+    releaseStatus: new Map(),
     companies,
     criteria,
     review,
@@ -315,6 +318,27 @@ describe('detectReviewFlags', () => {
       expect(kinds(flags)).toEqual([
         ReviewFlagKind.RELEASE_DATE_ASSIGNED,
         ReviewFlagKind.RELEASE_STATUS_CHANGED,
+      ]);
+    });
+
+    it('compara com a situação final gravada, não com a da data', () => {
+      const unchanged = detect({
+        evaluated: [{ game: game(), verdict: ACCEPTED }],
+        stored: new Map([[1, stored({ releaseStatus: 'EARLY_ACCESS' })]]),
+        releaseStatus: new Map([[1, 'EARLY_ACCESS']]),
+      });
+      const leftEarlyAccess = detect({
+        evaluated: [{ game: game(), verdict: ACCEPTED }],
+        stored: new Map([[1, stored({ releaseStatus: 'EARLY_ACCESS' })]]),
+        releaseStatus: new Map([[1, 'RELEASED']]),
+      });
+
+      expect(unchanged).toEqual([]);
+      expect(leftEarlyAccess).toEqual([
+        expect.objectContaining({
+          kind: ReviewFlagKind.RELEASE_STATUS_CHANGED,
+          detail: { from: 'EARLY_ACCESS', to: 'RELEASED', releaseDate: '2025-01-01' },
+        }),
       ]);
     });
 

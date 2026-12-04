@@ -42,6 +42,8 @@ export interface SteamReviews {
 export interface SteamStoreItems {
   tags: Map<number, SteamTag[]>;
   reviews: Map<number, SteamReviews>;
+  // Se a loja marca o jogo como acesso antecipado já aberto (B-110), para todo item devolvido.
+  earlyAccess: Map<number, boolean>;
 }
 
 const tagListSchema = z.object({
@@ -70,11 +72,22 @@ const itemsSchema = z.object({
             })
             .optional()
             .catch(undefined),
+          // O protobuf da loja omite o booleano falso.
+          is_early_access: z.boolean().optional().catch(undefined),
+          release: z
+            .object({
+              is_early_access: z.boolean().optional(),
+              is_coming_soon: z.boolean().optional(),
+            })
+            .optional()
+            .catch(undefined),
         }),
       )
       .default([]),
   }),
 });
+
+type StoreItem = z.infer<typeof itemsSchema>['response']['store_items'][number];
 
 export class SteamStoreError extends Error {
   constructor(
@@ -104,17 +117,22 @@ export class SteamStoreClient {
     return (await this.itemsOf(appids)).tags;
   }
 
-  // As etiquetas e o resumo das análises na mesma requisição. O jogo que a loja não acha, ou que
-  // não tem etiquetas ou análises, fica fora do mapa correspondente.
+  // As etiquetas, o resumo das análises e o acesso antecipado na mesma requisição. O jogo que a
+  // loja não acha, ou que não tem etiquetas ou análises, fica fora do mapa correspondente.
   async itemsOf(appids: readonly number[]): Promise<SteamStoreItems> {
     const tags = new Map<number, SteamTag[]>();
     const reviews = new Map<number, SteamReviews>();
+    const earlyAccess = new Map<number, boolean>();
     for (let start = 0; start < appids.length; start += STEAM_ITEMS_PER_REQUEST) {
       const batch = appids.slice(start, start + STEAM_ITEMS_PER_REQUEST);
       const input = {
         ids: batch.map((appid) => ({ appid })),
         context: { language: 'brazilian', country_code: 'BR' },
-        data_request: { include_tag_count: STEAM_TAGS_PER_GAME, include_reviews: true },
+        data_request: {
+          include_tag_count: STEAM_TAGS_PER_GAME,
+          include_reviews: true,
+          include_release: true,
+        },
       };
       const body = itemsSchema.parse(
         await this.get('IStoreBrowseService/GetItems/v1/', { input_json: JSON.stringify(input) }),
@@ -122,6 +140,7 @@ export class SteamStoreClient {
       for (const item of body.response.store_items) {
         if (item.success !== 1 || item.appid === undefined) continue;
         if (item.tags?.length) tags.set(item.appid, item.tags);
+        earlyAccess.set(item.appid, isOpenEarlyAccess(item));
         const summary = item.reviews?.summary_filtered;
         if (summary && summary.review_count > 0) {
           reviews.set(item.appid, {
@@ -131,7 +150,7 @@ export class SteamStoreClient {
         }
       }
     }
-    return { tags, reviews };
+    return { tags, reviews, earlyAccess };
   }
 
   private async get(route: string, params: Record<string, string>): Promise<unknown> {
@@ -158,6 +177,12 @@ export class SteamStoreClient {
       await sleep(this.options.retryBaseDelayMs * 2 ** (attempt - 1));
     }
   }
+}
+
+// Acesso antecipado anunciado e ainda "em breve" na loja não é jogável (R1 do B-110).
+function isOpenEarlyAccess(item: StoreItem) {
+  const marked = item.is_early_access === true || item.release?.is_early_access === true;
+  return marked && item.release?.is_coming_soon !== true;
 }
 
 function isRetryable(status: number) {

@@ -141,6 +141,10 @@ const DATA_SOURCES: { title: string; text: string }[] = [
     text: 'da IGDB e do id da Steam. As lojas aparecem em ordem alfabética, com o link que a IGDB registra ou o da Steam montado pelo id, sem link de afiliado.',
   },
   {
+    title: 'Situação e data de lançamento',
+    text: 'o jogo está em acesso antecipado quando a loja da Steam o mostra assim, pelo id da Steam; sem a Steam, quando a IGDB o marca como acesso antecipado. Nos outros casos, a data da IGDB separa os lançados dos “Em breve”. A data aparece com a precisão que a IGDB informa: o dia, o mês, o trimestre ou só o ano. Uma alfa ou beta aberta fora da Steam, que a IGDB não marca como acesso antecipado, continua como “Em breve”.',
+  },
+  {
     title: 'Popularidade',
     text: 'quantas pessoas marcaram o jogo como “quero jogar” na IGDB.',
   },

@@ -30,6 +30,12 @@ function portugueseSentence({ name, languages }: Pick<GameDetail, 'name' | 'lang
   return `${name} tem português ${variant}${kinds.length > 0 ? `: ${listFormat.format(kinds)}` : ''}.`;
 }
 
+const PLATFORMS_LEAD = {
+  RELEASED: 'Para',
+  EARLY_ACCESS: 'Em acesso antecipado para',
+  UPCOMING: 'Em breve para',
+} as const;
+
 function platformsSentence(
   { releaseStatus, platforms }: Pick<GameDetail, 'releaseStatus' | 'platforms'>,
   shown: number,
@@ -38,7 +44,7 @@ function platformsSentence(
   const names = platforms.slice(0, shown).map(({ name }) => name);
   const rest = platforms.length - names.length;
   const list = listFormat.format(rest > 0 ? [...names, `mais ${rest}`] : names);
-  return releaseStatus === 'UPCOMING' ? `Em breve para ${list}.` : `Para ${list}.`;
+  return `${PLATFORMS_LEAD[releaseStatus]} ${list}.`;
 }
 
 // Com o nome longo, a lista de plataformas encolhe antes de o texto ser cortado.
@@ -59,7 +65,8 @@ const organizations = (names: string[]) => names.map((name) => ({ '@type': 'Orga
 const nonEmpty = <T>(key: string, values: T[]) => (values.length > 0 ? { [key]: values } : {});
 
 // schema.org VideoGame, sem preço nem nota: a ficha não tem esses dados, e o Google só dá
-// resultado enriquecido de software com os dois (docs/seo.md).
+// resultado enriquecido de software com os dois (docs/seo.md). datePublished só com o dia exato de um
+// jogo lançado: o ano ou o trimestre, gravados como um dia, seriam uma data inventada.
 export function gameJsonLd(game: GameDetail) {
   return {
     '@context': 'https://schema.org',
@@ -83,6 +90,7 @@ export function gameJsonLd(game: GameDetail) {
     ...nonEmpty('author', organizations(game.developers)),
     ...nonEmpty('publisher', organizations(game.publishers)),
     ...(game.releaseStatus === 'RELEASED' &&
+      game.releaseDatePrecision === 'DAY' &&
       game.firstReleaseDate && { datePublished: game.firstReleaseDate }),
   };
 }

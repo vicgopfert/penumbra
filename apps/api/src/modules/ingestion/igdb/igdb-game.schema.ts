@@ -10,6 +10,14 @@ export const igdbGameSchema = z.object({
   summary: z.string().optional(),
   first_release_date: z.number().int().optional(),
   game_status: z.number().int().optional(),
+  release_dates: z
+    .array(
+      z.object({
+        date: z.number().int().optional(),
+        date_format: z.number().int().optional(),
+      }),
+    )
+    .default([]),
   cover: z.object({ image_id: z.string() }).optional(),
   genres: z.array(namedEntity).default([]),
   themes: z.array(namedEntity).default([]),
@@ -51,6 +59,8 @@ export const IGDB_GAME_FIELDS = [
   'summary',
   'first_release_date',
   'game_status',
+  'release_dates.date',
+  'release_dates.date_format',
   'cover.image_id',
   'genres.name',
   'themes.name',

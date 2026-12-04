@@ -89,7 +89,7 @@ export class RecommendationRepository {
   findGames(ids: string[]): Promise<RecommendedGameRow[]> {
     return this.prisma.$queryRaw<RecommendedGameRow[]>`
       SELECT g."id", g."slug", g."name", g."coverImageId", g."releaseStatus", g."firstReleaseDate",
-        g."steamReviewTotal", g."steamReviewPercent", g."inCatalog",
+        g."releaseDatePrecision", g."steamReviewTotal", g."steamReviewPercent", g."inCatalog",
         coalesce((
           SELECT json_agg(json_build_object('feature', json_build_object('slug', f."slug", 'name', f."name")))
           FROM "GameFeature" gf JOIN "Feature" f ON f."id" = gf."featureId"

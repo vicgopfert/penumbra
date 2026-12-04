@@ -210,6 +210,7 @@ describe('Catálogo', () => {
           coverImageId: 'cover-celeste',
           releaseStatus: 'RELEASED',
           firstReleaseDate: '2018-01-25',
+          releaseDatePrecision: null,
           genres: [
             { slug: 'adventure', name: 'Aventura' },
             { slug: 'platform', name: 'Plataforma' },
@@ -244,6 +245,32 @@ describe('Catálogo', () => {
       expect(await names(query)).toEqual(['Hollow Knight: Silksong', 'Hollow Knight']);
       expect(await names({ ...query, status: 'released' })).toEqual(['Hollow Knight']);
       expect(await names({ ...query, status: 'upcoming' })).toEqual(['Hollow Knight: Silksong']);
+    });
+
+    it('acesso antecipado é uma situação à parte, com a precisão da data no resumo', async () => {
+      const prisma = app.get(PrismaService);
+      const hollowKnight = { slug: 'hollow-knight' };
+      await prisma.game.update({
+        where: hollowKnight,
+        data: { releaseStatus: ReleaseStatus.EARLY_ACCESS, releaseDatePrecision: 'YEAR' },
+      });
+      try {
+        const query = { genre: 'platform', theme: 'fantasy' };
+
+        expect(await names({ ...query, status: 'early-access' })).toEqual(['Hollow Knight']);
+        expect(await names({ ...query, status: 'released' })).toEqual([]);
+        expect(await names({ ...query, status: 'upcoming' })).toEqual(['Hollow Knight: Silksong']);
+        expect((await games({ ...query, status: 'early-access' })).items[0]).toMatchObject({
+          releaseStatus: 'EARLY_ACCESS',
+          firstReleaseDate: '2017-02-24',
+          releaseDatePrecision: 'YEAR',
+        });
+      } finally {
+        await prisma.game.update({
+          where: hollowKnight,
+          data: { releaseStatus: ReleaseStatus.RELEASED, releaseDatePrecision: null },
+        });
+      }
     });
 
     it('português: pt-BR ou pt-PT em qualquer tipo de suporte, nenhum ou não informado', async () => {
@@ -377,6 +404,7 @@ describe('Catálogo', () => {
         coverImageId: 'cover-celeste',
         releaseStatus: 'RELEASED',
         firstReleaseDate: '2018-01-25',
+        releaseDatePrecision: null,
         genres: [
           { slug: 'adventure', name: 'Aventura' },
           { slug: 'platform', name: 'Plataforma' },

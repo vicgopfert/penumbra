@@ -11,6 +11,7 @@ export type Choice = { value: string; label: string };
 export const STATUS_CHOICES: Choice[] = [
   { value: '', label: 'Todas' },
   { value: 'released', label: 'Lançados' },
+  { value: 'early-access', label: 'Acesso antecipado' },
   { value: 'upcoming', label: 'Em breve' },
 ];
 

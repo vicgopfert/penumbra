@@ -202,7 +202,7 @@ export function coldStartProfiles(
   });
 }
 
-// A ordem de GET /api/me/onboarding/games (LibraryRepository.findOnboardingGames): os lançados de
+// A ordem de GET /api/me/onboarding/games (LibraryRepository.findOnboardingGames): os jogáveis de
 // cada preferência por popularidade, nome e id, em rodadas. Os `limit` primeiros de cada
 // preferência bastam para os `limit` primeiros da lista.
 export function onboardingGames(
@@ -223,7 +223,7 @@ export function onboardingGames(
   const round = new Map<number, number>();
   for (const preference of preferences) {
     postings[preference]!.filter(
-      (game) => index.games[game]!.releaseStatus === ReleaseStatus.RELEASED,
+      (game) => index.games[game]!.releaseStatus !== ReleaseStatus.UPCOMING,
     )
       .sort(compare)
       .slice(0, limit)
