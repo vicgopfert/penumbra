@@ -19,7 +19,7 @@ import {
 } from './game-facts';
 import { releaseLabel } from './release-label';
 import { SteamReviewsLine } from './steam-reviews';
-import { UpcomingBadge } from './upcoming-badge';
+import { ReleaseBadge } from './release-badge';
 import { WhereToPlay } from './where-to-play';
 
 const catalogFilteredBy = (param: string, value: string) =>
@@ -34,7 +34,7 @@ export function GameDetails({ game }: { game: GameDetail }) {
         <div className="min-w-0 flex-1 space-y-6">
           <header className="space-y-2">
             <h1 className="title-1">{game.name}</h1>
-            <UpcomingBadge releaseStatus={game.releaseStatus} />
+            <ReleaseBadge releaseStatus={game.releaseStatus} />
             <p className="text-sm text-muted-foreground">{releaseLabel(game)}</p>
             <SteamReviewsLine reviews={game.steamReviews} steamAppId={game.steamAppId} />
           </header>

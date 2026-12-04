@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { CARD_NAME_ATTRIBUTE, CardCoverLink } from './cover-light';
 import { GameCover } from './game-cover';
 import { GameMeta } from './game-meta';
-import { UpcomingBadge } from './upcoming-badge';
+import { ReleaseBadge } from './release-badge';
 
 // A variante Linha: painel com a capa à esquerda, o nome com os selos, a data e os gêneros; o
 // motivo e as ações (notas, listas) chegam como filhos, no fim do painel. Alinhada pelo topo, para
@@ -45,7 +45,7 @@ export function GameCard({
               game.name
             )}
           </Heading>
-          <UpcomingBadge releaseStatus={game.releaseStatus} />
+          <ReleaseBadge releaseStatus={game.releaseStatus} />
           {badges}
         </div>
         <GameMeta game={game} className="text-ash" />

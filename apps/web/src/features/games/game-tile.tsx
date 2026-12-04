@@ -7,7 +7,7 @@ import { LowKnownBadge } from '@/features/recommendations/low-known-badge';
 import { cn } from '@/lib/utils';
 import { COVER_FRAME, CoverGlow } from './cover-light';
 import { GameCover } from './game-cover';
-import { UpcomingBadge } from './upcoming-badge';
+import { hasReleaseBadge, ReleaseBadge } from './release-badge';
 
 // Com ponteiro, a faixa sobe sobre a base da capa no hover e no foco, no fundo de umbra-950 a 88%
 // ou mais sob o texto; no toque, o motivo é uma linha abaixo do ano, sempre visível. relative põe a
@@ -29,7 +29,8 @@ const GLOW = 'group-hover:opacity-100 group-focus-visible:opacity-100';
 // em qualquer fileira ou grade. Abaixo de 112 px, fica só o ícone, num círculo de 24 px com o mesmo
 // fundo e a mesma cor (o texto vai no title e continua na descrição do link). De 112 px até a largura
 // em que cabe numa linha (o selo mais 16 px de folga: 106,7 px para "Em breve", 148 px para "Pouco
-// conhecido"), quebra em duas linhas e troca a pílula por rounded-md.
+// conhecido", 158 px para "Acesso antecipado"), quebra em duas linhas e troca a pílula por
+// rounded-md.
 const ICON_ONLY =
   '@max-[112px]:size-6 @max-[112px]:min-h-0 @max-[112px]:justify-center @max-[112px]:gap-0 @max-[112px]:rounded-full @max-[112px]:p-0';
 const ICON_ONLY_LABEL = '@max-[112px]:sr-only';
@@ -37,6 +38,11 @@ const UPCOMING_WRAP = cn(
   'max-w-full @max-[106.7px]:h-auto @max-[106.7px]:min-h-6 @max-[106.7px]:rounded-md @max-[106.7px]:py-1 @max-[106.7px]:leading-tight @max-[106.7px]:whitespace-normal',
   ICON_ONLY,
 );
+const EARLY_ACCESS_WRAP = cn(
+  'max-w-full @max-[158px]:h-auto @max-[158px]:min-h-6 @max-[158px]:rounded-md @max-[158px]:py-1 @max-[158px]:leading-tight @max-[158px]:whitespace-normal',
+  ICON_ONLY,
+);
+const RELEASE_WRAP = { UPCOMING: UPCOMING_WRAP, EARLY_ACCESS: EARLY_ACCESS_WRAP, RELEASED: '' };
 const LOW_KNOWN_WRAP = cn(
   'max-w-full @max-[148px]:h-auto @max-[148px]:min-h-6 @max-[148px]:rounded-md @max-[148px]:py-1 @max-[148px]:leading-tight @max-[148px]:whitespace-normal',
   ICON_ONLY,
@@ -68,9 +74,9 @@ export function GameTile({
   const meta = [game.firstReleaseDate?.slice(0, 4), game.genres[0]?.name]
     .filter(Boolean)
     .join(' · ');
-  const upcoming = badges && game.releaseStatus === 'UPCOMING';
+  const releaseBadge = badges && hasReleaseBadge(game);
   const showLowKnown = badges && lowKnown;
-  const hasBadges = upcoming || showLowKnown;
+  const hasBadges = releaseBadge || showLowKnown;
   const hasReason = !!reason && reason.length > 0;
   const describedBy = [
     meta && `${id}-meta`,
@@ -103,10 +109,10 @@ export function GameTile({
             id={`${id}-badges`}
             className="absolute top-2 right-2 left-2 flex flex-col items-start gap-1"
           >
-            {upcoming && (
-              <UpcomingBadge
+            {releaseBadge && (
+              <ReleaseBadge
                 releaseStatus={game.releaseStatus}
-                className={UPCOMING_WRAP}
+                className={RELEASE_WRAP[game.releaseStatus]}
                 labelClassName={ICON_ONLY_LABEL}
               />
             )}{' '}

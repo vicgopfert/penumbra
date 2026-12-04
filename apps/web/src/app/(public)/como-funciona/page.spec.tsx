@@ -71,4 +71,13 @@ describe('Como funciona', () => {
       sources.getByText(/abaixo de 10 análises, aparece só “Poucas análises”/),
     ).toBeInTheDocument();
   });
+
+  it('diz de onde vêm a situação e a precisão da data', () => {
+    render(<HowItWorksPage />);
+
+    const title = HOW_IT_WORKS_SECTIONS.find(({ id }) => id === 'dados')!.title;
+    const sources = within(screen.getByRole('region', { name: title }));
+    expect(sources.getByText('Situação e data de lançamento:')).toBeInTheDocument();
+    expect(sources.getByText(/quando a loja da Steam o mostra assim/)).toBeInTheDocument();
+  });
 });

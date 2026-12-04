@@ -8,7 +8,11 @@ import { CATALOG_PATH, catalogHref } from './search-params';
 type ListField = 'platform' | 'genre' | 'theme' | 'tag' | 'country';
 type Chip = { key: string; label: string; href: string };
 
-const STATUS_LABELS: Record<string, string> = { released: 'Lançados', upcoming: 'Em breve' };
+const STATUS_LABELS: Record<string, string> = {
+  released: 'Lançados',
+  'early-access': 'Acesso antecipado',
+  upcoming: 'Em breve',
+};
 const PORTUGUESE_LABELS: Record<string, string> = {
   yes: 'Com português',
   no: 'Sem português',

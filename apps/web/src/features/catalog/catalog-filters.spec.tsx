@@ -141,8 +141,13 @@ describe('CatalogFilters', () => {
     expect(status.getAllByRole('radio').map((radio) => radio.getAttribute('value'))).toEqual([
       '',
       'released',
+      'early-access',
       'upcoming',
     ]);
+    expect(status.getByRole('radio', { name: 'Acesso antecipado' })).toHaveAttribute(
+      'value',
+      'early-access',
+    );
     expect(status.getByRole('radio', { name: 'Todas' })).toBeChecked();
     expect(within(group('Português')).getByRole('radio', { name: 'Qualquer' })).toBeChecked();
   });

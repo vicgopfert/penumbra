@@ -43,6 +43,18 @@ describe('GameTile', () => {
     expect(screen.queryByText('Pouco conhecido')).not.toBeInTheDocument();
   });
 
+  it('o jogo em acesso antecipado leva o selo, com o ano de início', () => {
+    render(
+      <GameTile
+        game={sampleGame({ releaseStatus: 'EARLY_ACCESS', firstReleaseDate: '2023-03-03' })}
+      />,
+    );
+
+    expect(screen.getByRole('link', { name: 'Celeste' })).toHaveAccessibleDescription(
+      '2023 · Aventura Acesso antecipado',
+    );
+  });
+
   it('sem motivo, a faixa do hover traz os gêneros, fora da descrição', () => {
     render(<GameTile game={sampleGame()} />);
 

@@ -62,6 +62,12 @@ describe('gameDescription', () => {
     expect(gameDescription(game)).toContain('Em breve para PC e PS5.');
   });
 
+  it('o jogo em acesso antecipado diz que já se joga, inacabado', () => {
+    const game = sampleGameDetail({ releaseStatus: 'EARLY_ACCESS', platforms: platforms('PC') });
+
+    expect(gameDescription(game)).toContain('Em acesso antecipado para PC.');
+  });
+
   it('mostra até 5 plataformas e conta as outras', () => {
     const game = sampleGameDetail({
       platforms: platforms('Android', 'iOS', 'Mac', 'PC', 'PS4', 'PS5', 'Switch'),
@@ -142,6 +148,18 @@ describe('gameJsonLd', () => {
     );
 
     expect(jsonLd).not.toHaveProperty('datePublished');
+  });
+
+  it('só publica a data do jogo lançado com o dia exato', () => {
+    const datePublished = (overrides: Parameters<typeof sampleGameDetail>[0]) =>
+      gameJsonLd(sampleGameDetail(overrides)).datePublished;
+
+    expect(datePublished({ releaseDatePrecision: 'DAY' })).toBe('2018-01-25');
+    expect(datePublished({ releaseDatePrecision: 'YEAR' })).toBeUndefined();
+    expect(datePublished({ releaseDatePrecision: null })).toBeUndefined();
+    expect(
+      datePublished({ releaseStatus: 'EARLY_ACCESS', releaseDatePrecision: 'DAY' }),
+    ).toBeUndefined();
   });
 
   it('a URL usa o slug da API', () => {

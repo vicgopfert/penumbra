@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { CARD_NAME_ATTRIBUTE, CardCoverLink } from '@/features/games/cover-light';
 import { GameCover } from '@/features/games/game-cover';
 import { GameMeta } from '@/features/games/game-meta';
-import { UpcomingBadge } from '@/features/games/upcoming-badge';
+import { hasReleaseBadge, ReleaseBadge } from '@/features/games/release-badge';
 import { igdbImageUrl } from '@/lib/igdb';
 import { LowKnownBadge } from './low-known-badge';
 import { ReasonTerms } from './reason-terms';
@@ -22,7 +22,7 @@ export function FeaturedGameCard({
   headingLevel?: 'h2' | 'h3';
 }) {
   const href = `/jogos/${game.slug}`;
-  const upcoming = game.releaseStatus === 'UPCOMING';
+  const releaseBadge = hasReleaseBadge(game);
   return (
     <article className="group/card relative isolate flex items-start gap-4 overflow-hidden rounded-xl bg-umbra-850 p-4 shadow-[inset_0_1px_0_rgb(255_255_255/0.04)] sm:gap-6 sm:p-6 lg:p-8">
       <div aria-hidden="true" className="absolute inset-0 -z-10">
@@ -43,9 +43,9 @@ export function FeaturedGameCard({
         <GameCover name={game.name} coverImageId={game.coverImageId} size="fluid" />
       </CardCoverLink>
       <div className="flex min-w-0 flex-1 flex-col items-start gap-3">
-        {(upcoming || lowKnown) && (
+        {(releaseBadge || lowKnown) && (
           <div className="flex flex-wrap gap-1.5">
-            <UpcomingBadge releaseStatus={game.releaseStatus} />
+            <ReleaseBadge releaseStatus={game.releaseStatus} />
             {lowKnown && <LowKnownBadge />}
           </div>
         )}
