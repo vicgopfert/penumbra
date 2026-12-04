@@ -161,6 +161,65 @@ describe('mapIgdbGame', () => {
     expect(mapped.websites).toEqual([]);
   });
 
+  describe('precisão da data e acesso antecipado', () => {
+    const FIRST = 1_800_000_000;
+    const withDates = (release_dates: IgdbGame['release_dates'], extra: Partial<IgdbGame> = {}) =>
+      mapIgdbGame(
+        {
+          ...fixtureGame('Amnesia: The Dark Descent'),
+          first_release_date: FIRST,
+          release_dates,
+          ...extra,
+        },
+        NOW,
+      );
+
+    it.each([
+      [0, 'DAY'],
+      [1, 'MONTH'],
+      [2, 'YEAR'],
+      [3, 'QUARTER'],
+      [6, 'QUARTER'],
+      [7, 'TBD'],
+    ])('lê o formato %i da IGDB como %s', (format, precision) => {
+      expect(withDates([{ date: FIRST, date_format: format }]).releaseDatePrecision).toBe(
+        precision,
+      );
+    });
+
+    it('com mais de uma data no mesmo dia, fica a mais precisa', () => {
+      const dates = [
+        { date: FIRST, date_format: 2 },
+        { date: FIRST, date_format: 0 },
+        { date: FIRST, date_format: 1 },
+      ];
+      expect(withDates(dates).releaseDatePrecision).toBe('DAY');
+    });
+
+    it('sem data igual ao primeiro lançamento, ou sem formato, a precisão fica sem valor', () => {
+      expect(withDates([{ date: FIRST + 86_400, date_format: 0 }]).releaseDatePrecision).toBeNull();
+      expect(withDates([{ date: FIRST }]).releaseDatePrecision).toBeNull();
+      expect(withDates([]).releaseDatePrecision).toBeNull();
+    });
+
+    it('sem primeiro lançamento, não há precisão', () => {
+      const game = structuredClone(fixtureGame('Amnesia: The Dark Descent'));
+      delete game.first_release_date;
+      expect(
+        mapIgdbGame({ ...game, release_dates: [{ date: FIRST, date_format: 0 }] }, NOW)
+          .releaseDatePrecision,
+      ).toBeNull();
+    });
+
+    it('marca o acesso antecipado da IGDB só no game_status 4, sem mudar a situação pela data', () => {
+      const early = withDates([], { game_status: 4 });
+      expect(early.igdbEarlyAccess).toBe(true);
+      expect(early.releaseStatus).toBe('UPCOMING');
+      expect(withDates([], { game_status: 3 }).igdbEarlyAccess).toBe(false);
+      expect(withDates([]).igdbEarlyAccess).toBe(false);
+    });
+  });
+
   it('recusa uma resposta sem os campos obrigatórios', () => {
     expect(() => igdbGameSchema.parse({ id: 1, slug: 'sem-nome' })).toThrow();
   });

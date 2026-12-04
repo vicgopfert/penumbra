@@ -14,6 +14,7 @@ export type FilterFeatureType = LabeledFeatureType | typeof FeatureType.TAG;
 
 const STATUS: Record<NonNullable<GameSearchQuery['status']>, ReleaseStatus> = {
   released: ReleaseStatus.RELEASED,
+  'early-access': ReleaseStatus.EARLY_ACCESS,
   upcoming: ReleaseStatus.UPCOMING,
 };
 
@@ -41,6 +42,7 @@ export const gameSummarySelect = {
   coverImageId: true,
   releaseStatus: true,
   firstReleaseDate: true,
+  releaseDatePrecision: true,
   steamReviewTotal: true,
   steamReviewPercent: true,
   features: {

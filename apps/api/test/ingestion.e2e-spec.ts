@@ -96,6 +96,7 @@ class FakeCatalog {
   steamAppIds = new Map<number, number[]>();
   steamTags = new Map<number, SteamTag[]>();
   steamReviews = new Map<number, { review_count: number; percent_positive: number }>();
+  steamEarlyAccess = new Set<number>();
   steamDown = false;
   media = new Map<number, Record<string, unknown>>();
   mediaDown = false;
@@ -110,6 +111,10 @@ class FakeCatalog {
         success: 1,
         tags: this.steamTags.get(appid),
         reviews: { summary_filtered: this.steamReviews.get(appid) },
+        ...(this.steamEarlyAccess.has(appid) && {
+          is_early_access: true,
+          release: { is_early_access: true },
+        }),
       }));
       return { response: { store_items: items } };
     }
@@ -548,7 +553,7 @@ describe('Ingestão', () => {
 
       expect(result.status).toBe(IngestionStatus.SUCCEEDED);
       expect(result.errorSummary).toContain(
-        'etiquetas e análises da Steam mantidas da execução anterior',
+        'etiquetas, análises e acesso antecipado da Steam mantidos da execução anterior',
       );
       expect(await reviewsOf(onSteam!.id)).toMatchObject({ steamReviewTotal: 230 });
       expect(await gameRow(onSteam!.id)).toMatchObject({
@@ -563,6 +568,82 @@ describe('Ingestão', () => {
       );
       expect(await gameRow(offSteam!.id)).toMatchObject({ tagSource: TagSource.IGDB });
     });
+
+    describe('acesso antecipado', () => {
+      const blindDescent = accepted.find((g) => g.name === 'Blind Descent')!;
+      const statusOf = (igdbId: number) =>
+        prisma.game.findUniqueOrThrow({
+          where: { igdbId },
+          select: { releaseStatus: true, steamEarlyAccess: true },
+        });
+
+      it('a Steam decide onde responde; sem ela, o game_status da IGDB', async () => {
+        catalog.steamEarlyAccess.add(500);
+        catalog.steamAppIds.set(blindDescent.id, [900]);
+
+        await ingest.execute(NOW);
+
+        expect(await statusOf(onSteam!.id)).toEqual({
+          releaseStatus: 'EARLY_ACCESS',
+          steamEarlyAccess: true,
+        });
+        // A IGDB marca Blind Descent como acesso antecipado, mas a Steam responde que não.
+        expect(await statusOf(blindDescent.id)).toEqual({
+          releaseStatus: 'UPCOMING',
+          steamEarlyAccess: false,
+        });
+
+        catalog.steamAppIds.delete(blindDescent.id);
+        await ingest.execute(NOW);
+        expect(await statusOf(blindDescent.id)).toEqual({
+          releaseStatus: 'EARLY_ACCESS',
+          steamEarlyAccess: null,
+        });
+      });
+
+      it('com a Steam fora do ar, mantém a leitura gravada dela', async () => {
+        catalog.steamEarlyAccess.add(500);
+        await ingest.execute(NOW);
+        catalog.steamDown = true;
+
+        await ingest.execute(NOW);
+
+        expect(await statusOf(onSteam!.id)).toEqual({
+          releaseStatus: 'EARLY_ACCESS',
+          steamEarlyAccess: true,
+        });
+      });
+
+      it('a entrada em acesso antecipado é alerta de mudança de situação uma vez só', async () => {
+        await ingest.execute(NOW);
+        catalog.steamEarlyAccess.add(500);
+
+        const entering = await ingest.execute(NOW);
+        const again = await ingest.execute(NOW);
+
+        const statusChanges = (await flagsOf(entering.runId)).filter(
+          (f) => f.kind === ReviewFlagKind.RELEASE_STATUS_CHANGED,
+        );
+        expect(statusChanges.map((f) => [f.igdbId, f.detail])).toEqual([
+          [onSteam!.id, expect.objectContaining({ to: 'EARLY_ACCESS' }) as unknown],
+        ]);
+        expect(await flagsOf(again.runId)).toEqual([]);
+      });
+    });
+  });
+
+  it('grava a precisão da data igual ao primeiro lançamento, a mais precisa', async () => {
+    const [dated] = accepted.filter((g) => g.first_release_date !== undefined);
+    const raw = catalog.games.find((g) => g.id === dated!.id)!;
+    raw.release_dates = [
+      { date: raw.first_release_date, date_format: 2 },
+      { date: raw.first_release_date, date_format: 1 },
+      { date: Number(raw.first_release_date) + 86_400, date_format: 0 },
+    ];
+
+    await ingest.execute(NOW);
+
+    expect(await gameRow(dated!.id)).toMatchObject({ releaseDatePrecision: 'MONTH' });
   });
 
   it('a primeira execução grava o catálogo e sai sem alertas de empresa já revisada', async () => {
@@ -733,9 +814,11 @@ describe('Ingestão', () => {
       criteriaVerdict: { accepted: false, reason: 'INCOMPLETE_ENTRY' },
     });
     expect(await gameRow(vanished!.id)).toMatchObject({ inCatalog: false });
+    // Pela data seria "Em breve", mas a IGDB marca o jogo como acesso antecipado e ele não está na
+    // Steam (R1 do B-110).
     expect(await gameRow(undated!.id)).toMatchObject({
       inCatalog: true,
-      releaseStatus: 'UPCOMING',
+      releaseStatus: 'EARLY_ACCESS',
     });
   });
 

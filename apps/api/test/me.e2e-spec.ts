@@ -352,10 +352,15 @@ describe('Biblioteca, preferências e modo (/me)', () => {
       );
     });
 
-    it('os mais populares de cada preferência, em rodadas, só lançados e fora da biblioteca', async () => {
+    it('os mais populares de cada preferência, em rodadas, só jogáveis e fora da biblioteca', async () => {
       await catalog.game({ name: 'Puzzle Um', genres: ['Puzzle'], popularity: 0.9 });
       await catalog.game({ name: 'Puzzle Dois', genres: ['Puzzle'], popularity: 0.8 });
-      await catalog.game({ name: 'Puzzle Tres', genres: ['Puzzle'], popularity: 0.7 });
+      await catalog.game({
+        name: 'Puzzle Tres',
+        genres: ['Puzzle'],
+        status: 'EARLY_ACCESS',
+        popularity: 0.7,
+      });
       await catalog.game({
         name: 'Rogue Um',
         genres: ['Puzzle'],

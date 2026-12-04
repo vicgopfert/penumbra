@@ -167,8 +167,8 @@ export class LibraryRepository {
   }
 
   // Rodadas: o mais popular de cada preferência, depois o segundo de cada uma, e assim por diante;
-  // o jogo de duas preferências fica na primeira rodada em que aparece. Só os lançados, que o
-  // jogador pode ter jogado, e fora da biblioteca dele.
+  // o jogo de duas preferências fica na primeira rodada em que aparece. Só os jogáveis (lançados e
+  // em acesso antecipado), que o jogador pode ter jogado, e fora da biblioteca dele.
   async findOnboardingGames(userId: string, limit: number): Promise<GameSummaryRow[]> {
     const ranked = await this.prisma.$queryRaw<{ id: string }[]>`
       WITH ranked AS (
@@ -180,7 +180,7 @@ export class LibraryRepository {
         JOIN "GameFeature" gf ON gf."featureId" = p."featureId"
         JOIN "Game" g ON g."id" = gf."gameId"
         WHERE p."userId" = ${userId}::uuid
-          AND g."inCatalog" AND g."releaseStatus" = 'RELEASED'
+          AND g."inCatalog" AND g."releaseStatus" IN ('RELEASED', 'EARLY_ACCESS')
           AND NOT EXISTS (
             SELECT 1 FROM "Rating" r WHERE r."userId" = p."userId" AND r."gameId" = g."id"
           )

@@ -15,7 +15,7 @@ import type {
 } from '@indie/contracts';
 import { GameVideoSchema, ImageIdSchema } from '@indie/contracts';
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
-import type { MediaKind } from '../../generated/prisma/client';
+import { type MediaKind, ReleaseDatePrecision, ReleaseStatus } from '../../generated/prisma/client';
 import {
   CatalogRepository,
   type FilterFeatureType,
@@ -198,9 +198,46 @@ function summaryFields(game: GameSummaryRow | GameDetailRow): Omit<GameSummary, 
     name: game.name,
     coverImageId: game.coverImageId,
     releaseStatus: game.releaseStatus,
-    firstReleaseDate: game.firstReleaseDate?.toISOString().slice(0, 10) ?? null,
+    ...releaseDate(game),
     steamReviews: steamReviews(game),
   };
+}
+
+// Data "a definir" (TBD) sai sem data, como "Sem data prevista"; a data gravada fica para o critério
+// (decisão 7 do B-110). No acesso antecipado, a data cujo período ainda não começou é a do
+// lançamento completo planejado, e não a do início: sai sem data, como "Em acesso antecipado".
+function releaseDate(
+  { releaseStatus, firstReleaseDate, releaseDatePrecision }: GameSummaryRow,
+  now = new Date(),
+): Pick<GameSummary, 'firstReleaseDate' | 'releaseDatePrecision'> {
+  if (
+    !firstReleaseDate ||
+    releaseDatePrecision === ReleaseDatePrecision.TBD ||
+    (releaseStatus === ReleaseStatus.EARLY_ACCESS &&
+      periodStart(firstReleaseDate, releaseDatePrecision) > now)
+  ) {
+    return { firstReleaseDate: null, releaseDatePrecision: null };
+  }
+  return {
+    firstReleaseDate: firstReleaseDate.toISOString().slice(0, 10),
+    releaseDatePrecision,
+  };
+}
+
+// O primeiro dia do período que a data gravada representa: a IGDB grava o ano no dia 31/12 e o
+// trimestre no último dia dele.
+function periodStart(date: Date, precision: ReleaseDatePrecision | null) {
+  const year = date.getUTCFullYear();
+  switch (precision) {
+    case ReleaseDatePrecision.YEAR:
+      return new Date(Date.UTC(year, 0, 1));
+    case ReleaseDatePrecision.QUARTER:
+      return new Date(Date.UTC(year, Math.floor(date.getUTCMonth() / 3) * 3, 1));
+    case ReleaseDatePrecision.MONTH:
+      return new Date(Date.UTC(year, date.getUTCMonth(), 1));
+    default:
+      return date;
+  }
 }
 
 function steamReviews({

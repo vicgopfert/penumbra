@@ -3,6 +3,7 @@ import {
   IngestionStatus,
   MediaKind,
   type Prisma,
+  type ReleaseStatus,
   StudioCountrySource,
   TagSource,
 } from '../../../generated/prisma/client';
@@ -22,6 +23,9 @@ import type { AssignedTags } from '../../tags/tags';
 export interface CatalogGame {
   game: MappedGame;
   verdict: unknown;
+  // A situação gravada (R1 do B-110), com o acesso antecipado; a do `game` é só pela data.
+  releaseStatus: ReleaseStatus;
+  steamEarlyAccess: boolean | null;
   popularityCount: number;
   popularityNorm: number;
   studioCountry: StudioCountry;
@@ -37,7 +41,8 @@ export interface OutOfCatalogGame {
   igdbId: number;
   verdict: unknown;
   firstReleaseDate?: Date | null;
-  releaseStatus?: MappedGame['releaseStatus'];
+  releaseDatePrecision?: MappedGame['releaseDatePrecision'];
+  releaseStatus?: ReleaseStatus;
 }
 
 export interface CatalogWrite {
@@ -160,6 +165,14 @@ export class IngestionRepository {
         { total: steamReviewTotal!, percentPositive: steamReviewPercent! },
       ]),
     );
+  }
+
+  async storedSteamEarlyAccess() {
+    const rows = await this.prisma.game.findMany({
+      where: { inCatalog: true, steamEarlyAccess: { not: null } },
+      select: { igdbId: true, steamEarlyAccess: true },
+    });
+    return new Map(rows.map(({ igdbId, steamEarlyAccess }) => [igdbId, steamEarlyAccess!]));
   }
 
   async storedGames(previous: PreviousRun | null) {
@@ -292,13 +305,13 @@ export class IngestionRepository {
       (rows) => this.prisma.$executeRaw`
       INSERT INTO "Game" AS g (
         "id", "igdbId", "slug", "name", "summary", "coverImageId", "firstReleaseDate",
-        "releaseStatus", "popularityCount", "popularityNorm", "inCatalog", "storeUrl",
+        "releaseDatePrecision", "releaseStatus", "steamEarlyAccess", "popularityCount", "popularityNorm", "inCatalog", "storeUrl",
         "studioCountryCode", "studioCountrySource", "steamAppId", "tagSource",
         "steamReviewTotal", "steamReviewPercent", "steamReviewPositive", "syncedAt",
         "criteriaVerdict", "criteriaVersion"
       )
       SELECT gen_random_uuid(), t.igdb_id, t.slug, t.name, t.summary, t.cover, t.released::date,
-        t.status::"ReleaseStatus", t.raw, t.norm, true, t.store, c."code",
+        t.precision::"ReleaseDatePrecision", t.status::"ReleaseStatus", t.steam_early_access, t.raw, t.norm, true, t.store, c."code",
         CASE WHEN c."code" IS NULL THEN NULL ELSE t.country_source::"StudioCountrySource" END,
         t.steam_app_id, t.tag_source::"TagSource", t.review_total, t.review_percent,
         t.review_positive, ${evaluatedAt}, t.verdict::jsonb, ${criteriaVersion}
@@ -309,7 +322,9 @@ export class IngestionRepository {
         ${rows.map((r) => r.game.summary)}::text[],
         ${rows.map((r) => r.game.coverImageId)}::text[],
         ${rows.map((r) => day(r.game.firstReleaseDate))}::text[],
-        ${rows.map((r) => r.game.releaseStatus)}::text[],
+        ${rows.map((r) => r.game.releaseDatePrecision)}::text[],
+        ${rows.map((r) => r.releaseStatus)}::text[],
+        ${rows.map((r) => r.steamEarlyAccess)}::bool[],
         ${rows.map((r) => r.popularityCount)}::int[],
         ${rows.map((r) => r.popularityNorm)}::float8[],
         ${rows.map((r) => r.game.storeUrl)}::text[],
@@ -321,12 +336,14 @@ export class IngestionRepository {
         ${rows.map((r) => r.steamReviews?.percentPositive ?? null)}::int[],
         ${rows.map((r) => (r.steamReviews ? positiveReviews(r.steamReviews) : null))}::int[],
         ${rows.map((r) => JSON.stringify(r.verdict))}::text[]
-      ) AS t(igdb_id, slug, name, summary, cover, released, status, raw, norm, store, country, country_source, steam_app_id, tag_source, review_total, review_percent, review_positive, verdict)
+      ) AS t(igdb_id, slug, name, summary, cover, released, precision, status, steam_early_access, raw, norm, store, country, country_source, steam_app_id, tag_source, review_total, review_percent, review_positive, verdict)
       LEFT JOIN "Country" c ON c."code" = t.country
       ON CONFLICT ("igdbId") DO UPDATE SET
         "slug" = EXCLUDED."slug", "name" = EXCLUDED."name", "summary" = EXCLUDED."summary",
         "coverImageId" = EXCLUDED."coverImageId", "firstReleaseDate" = EXCLUDED."firstReleaseDate",
-        "releaseStatus" = EXCLUDED."releaseStatus", "popularityCount" = EXCLUDED."popularityCount",
+        "releaseDatePrecision" = EXCLUDED."releaseDatePrecision",
+        "releaseStatus" = EXCLUDED."releaseStatus", "steamEarlyAccess" = EXCLUDED."steamEarlyAccess",
+        "popularityCount" = EXCLUDED."popularityCount",
         "popularityNorm" = EXCLUDED."popularityNorm", "inCatalog" = true,
         "storeUrl" = EXCLUDED."storeUrl", "studioCountryCode" = EXCLUDED."studioCountryCode",
         "studioCountrySource" = EXCLUDED."studioCountrySource", "steamAppId" = EXCLUDED."steamAppId",
@@ -335,13 +352,14 @@ export class IngestionRepository {
         "steamReviewPositive" = EXCLUDED."steamReviewPositive", "syncedAt" = EXCLUDED."syncedAt",
         "criteriaVerdict" = EXCLUDED."criteriaVerdict", "criteriaVersion" = EXCLUDED."criteriaVersion"
       WHERE (
-        g."slug", g."name", g."summary", g."coverImageId", g."firstReleaseDate", g."releaseStatus",
-        g."popularityCount", g."popularityNorm", g."inCatalog", g."storeUrl", g."studioCountryCode",
+        g."slug", g."name", g."summary", g."coverImageId", g."firstReleaseDate",
+        g."releaseDatePrecision", g."releaseStatus", g."steamEarlyAccess", g."popularityCount", g."popularityNorm", g."inCatalog", g."storeUrl", g."studioCountryCode",
         g."studioCountrySource", g."steamAppId", g."tagSource", g."steamReviewTotal",
         g."steamReviewPercent", g."steamReviewPositive", g."criteriaVerdict", g."criteriaVersion"
       ) IS DISTINCT FROM (
         EXCLUDED."slug", EXCLUDED."name", EXCLUDED."summary", EXCLUDED."coverImageId",
-        EXCLUDED."firstReleaseDate", EXCLUDED."releaseStatus", EXCLUDED."popularityCount",
+        EXCLUDED."firstReleaseDate", EXCLUDED."releaseDatePrecision", EXCLUDED."releaseStatus",
+        EXCLUDED."steamEarlyAccess", EXCLUDED."popularityCount",
         EXCLUDED."popularityNorm", true, EXCLUDED."storeUrl", EXCLUDED."studioCountryCode",
         EXCLUDED."studioCountrySource", EXCLUDED."steamAppId", EXCLUDED."tagSource",
         EXCLUDED."steamReviewTotal", EXCLUDED."steamReviewPercent", EXCLUDED."steamReviewPositive",
@@ -361,23 +379,28 @@ export class IngestionRepository {
         "criteriaVersion" = ${criteriaVersion},
         "syncedAt" = ${evaluatedAt},
         "firstReleaseDate" = n.released,
+        "releaseDatePrecision" = n.precision,
         "releaseStatus" = n.status
       FROM (
         SELECT t.igdb_id, t.verdict::jsonb AS verdict,
           CASE WHEN t.refreshed THEN t.released::date ELSE g2."firstReleaseDate" END AS released,
+          CASE WHEN t.refreshed THEN t.precision::"ReleaseDatePrecision"
+            ELSE g2."releaseDatePrecision" END AS precision,
           COALESCE(t.status::"ReleaseStatus", g2."releaseStatus") AS status
         FROM unnest(
           ${rows.map((r) => r.igdbId)}::int[],
           ${rows.map((r) => JSON.stringify(r.verdict))}::text[],
           ${rows.map((r) => r.firstReleaseDate !== undefined)}::bool[],
           ${rows.map((r) => day(r.firstReleaseDate))}::text[],
+          ${rows.map((r) => r.releaseDatePrecision ?? null)}::text[],
           ${rows.map((r) => r.releaseStatus ?? null)}::text[]
-        ) AS t(igdb_id, verdict, refreshed, released, status)
+        ) AS t(igdb_id, verdict, refreshed, released, precision, status)
         JOIN "Game" g2 ON g2."igdbId" = t.igdb_id
       ) AS n
       WHERE g."igdbId" = n.igdb_id
-        AND (g."inCatalog", g."criteriaVerdict", g."criteriaVersion", g."firstReleaseDate", g."releaseStatus")
-          IS DISTINCT FROM (false, n.verdict, ${criteriaVersion}, n.released, n.status)`,
+        AND (g."inCatalog", g."criteriaVerdict", g."criteriaVersion", g."firstReleaseDate",
+          g."releaseDatePrecision", g."releaseStatus")
+          IS DISTINCT FROM (false, n.verdict, ${criteriaVersion}, n.released, n.precision, n.status)`,
     );
   }
 

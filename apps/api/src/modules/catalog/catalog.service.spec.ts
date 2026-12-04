@@ -33,6 +33,7 @@ const celeste: GameSummaryRow = {
   coverImageId: 'co3byy',
   releaseStatus: 'RELEASED',
   firstReleaseDate: new Date('2018-01-25T00:00:00Z'),
+  releaseDatePrecision: 'DAY',
   steamReviewTotal: null,
   steamReviewPercent: null,
   features: [genre('puzzle', 'Puzzle'), genre('indie', 'Indie'), genre('adventure', 'Adventure')],
@@ -97,6 +98,7 @@ const celesteDetail: GameDetailRow = {
   steamReviewTotal: 230,
   steamReviewPercent: 87,
   firstReleaseDate: new Date('2018-01-25T00:00:00Z'),
+  releaseDatePrecision: 'DAY',
   summary: 'Ajude Madeline a escalar a montanha.',
   storeUrl: 'https://www.celestegame.com',
   studioCountrySource: 'WIKIDATA',
@@ -230,6 +232,7 @@ describe('CatalogService', () => {
           coverImageId: 'co3byy',
           releaseStatus: 'RELEASED',
           firstReleaseDate: '2018-01-25',
+          releaseDatePrecision: 'DAY',
           genres: [
             { slug: 'adventure', name: 'Aventura' },
             { slug: 'puzzle', name: 'Quebra-cabeça' },
@@ -248,6 +251,85 @@ describe('CatalogService', () => {
       );
 
       expect(page.items[0]?.firstReleaseDate).toBeNull();
+      expect(page.items[0]?.releaseDatePrecision).toBeNull();
+    });
+
+    it('jogo com data "a definir" sai sem data e sem precisão', async () => {
+      const query = GameSearchQuerySchema.parse({});
+      const tbd = {
+        ...celeste,
+        releaseStatus: 'UPCOMING' as const,
+        firstReleaseDate: new Date('2027-12-31T00:00:00Z'),
+        releaseDatePrecision: 'TBD' as const,
+      };
+
+      const page = await service(new FakeCatalog({ total: 1, games: [tbd] })).searchGames(query);
+
+      expect(page.items[0]).toMatchObject({ firstReleaseDate: null, releaseDatePrecision: null });
+    });
+
+    it('passa adiante a precisão e o acesso antecipado', async () => {
+      const query = GameSearchQuerySchema.parse({ status: 'early-access' });
+      const early = {
+        ...celeste,
+        releaseStatus: 'EARLY_ACCESS' as const,
+        releaseDatePrecision: 'QUARTER' as const,
+      };
+
+      const page = await service(new FakeCatalog({ total: 1, games: [early] })).searchGames(query);
+
+      expect(page.items[0]).toMatchObject({
+        releaseStatus: 'EARLY_ACCESS',
+        firstReleaseDate: '2018-01-25',
+        releaseDatePrecision: 'QUARTER',
+      });
+    });
+
+    describe('acesso antecipado com data cujo período ainda não começou', () => {
+      beforeEach(() => {
+        jest.useFakeTimers({ now: new Date('2026-12-03T12:00:00Z') });
+      });
+      afterEach(() => jest.useRealTimers());
+
+      const dateOf = async (
+        firstReleaseDate: string,
+        releaseDatePrecision: GameSummaryRow['releaseDatePrecision'],
+        releaseStatus: GameSummaryRow['releaseStatus'] = 'EARLY_ACCESS',
+      ) => {
+        const game = {
+          ...celeste,
+          releaseStatus,
+          firstReleaseDate: new Date(`${firstReleaseDate}T00:00:00Z`),
+          releaseDatePrecision,
+        };
+        const page = await service(new FakeCatalog({ total: 1, games: [game] })).searchGames(
+          GameSearchQuerySchema.parse({}),
+        );
+        return page.items[0]?.firstReleaseDate;
+      };
+
+      it.each([
+        ['2027-04-01', 'DAY'],
+        ['2027-01-01', 'DAY'],
+        ['2027-03-31', 'QUARTER'],
+        ['2027-12-31', 'YEAR'],
+        ['2027-01-01', null],
+      ] as const)('sai sem data (%s, %s)', async (date, precision) => {
+        expect(await dateOf(date, precision)).toBeNull();
+      });
+
+      it.each([
+        ['2026-12-31', 'YEAR'],
+        ['2026-12-31', 'QUARTER'],
+        ['2026-12-01', 'MONTH'],
+        ['2026-12-03', 'DAY'],
+      ] as const)('com o período já começado, mantém a data (%s, %s)', async (date, precision) => {
+        expect(await dateOf(date, precision)).toBe(date);
+      });
+
+      it('só no acesso antecipado: "Em breve" mantém a data prevista', async () => {
+        expect(await dateOf('2027-04-01', 'DAY', 'UPCOMING')).toBe('2027-04-01');
+      });
     });
   });
 
@@ -262,6 +344,7 @@ describe('CatalogService', () => {
         coverImageId: 'co3byy',
         releaseStatus: 'RELEASED',
         firstReleaseDate: '2018-01-25',
+        releaseDatePrecision: 'DAY',
         genres: [
           { slug: 'adventure', name: 'Aventura' },
           { slug: 'puzzle', name: 'Quebra-cabeça' },

@@ -1,4 +1,4 @@
-import { ReviewFlagKind } from '../../../generated/prisma/client';
+import { type ReleaseStatus, ReviewFlagKind } from '../../../generated/prisma/client';
 import type { IgdbCompanyNode } from '../model/igdb-records';
 import type { MappedGame } from '../model/mapped-game';
 import type { ReviewFlag } from '../model/review-flag';
@@ -15,6 +15,8 @@ export interface EvaluatedGame {
 export interface ReviewFlagInput {
   evaluated: readonly EvaluatedGame[];
   stored: ReadonlyMap<number, StoredGame>;
+  // A situação que vai ser gravada, com o acesso antecipado (B-110); sem ela, a do jogo, pela data.
+  releaseStatus: ReadonlyMap<number, ReleaseStatus>;
   companies: ReadonlyMap<number, IgdbCompanyNode>;
   criteria: IndieCriteria;
   review: IngestionReview;
@@ -69,10 +71,11 @@ function transitionFlags({ game, verdict }: EvaluatedGame, input: ReviewFlagInpu
     });
   }
   // Só o que o site mostrava e continua mostrando: entrar ou sair do catálogo já é VERDICT_CHANGED.
-  if (before.inCatalog && verdict.accepted && before.releaseStatus !== game.releaseStatus) {
+  const releaseStatus = input.releaseStatus.get(game.igdbId) ?? game.releaseStatus;
+  if (before.inCatalog && verdict.accepted && before.releaseStatus !== releaseStatus) {
     flag(ReviewFlagKind.RELEASE_STATUS_CHANGED, {
       from: before.releaseStatus,
-      to: game.releaseStatus,
+      to: releaseStatus,
       releaseDate: game.firstReleaseDate?.toISOString().slice(0, 10) ?? null,
     });
   }

@@ -68,7 +68,7 @@ describe('GameSearchQuerySchema', () => {
     [{ page: '1.5' }, 'A página deve ser um número inteiro.'],
     [{ genre: ['a', 'b', 'c', 'd', 'e', 'f'] }, 'Até 5 valores por filtro.'],
     [{ genre: '' }, 'Filtro vazio.'],
-    [{ status: 'cancelado' }, 'Situação deve ser released ou upcoming.'],
+    [{ status: 'cancelado' }, 'Situação deve ser released, early-access ou upcoming.'],
     [{ sort: 'random' }, 'Ordenação deve ser popular, newest ou name.'],
     [{ q: 'x'.repeat(101) }, 'A busca tem no máximo 100 caracteres.'],
     [{ q: ['a', 'b'] }, 'Informe a busca uma vez só.'],

@@ -1,4 +1,4 @@
-import { FeatureType, ReleaseStatus } from '../../../generated/prisma/client';
+import { FeatureType, ReleaseDatePrecision, ReleaseStatus } from '../../../generated/prisma/client';
 import type {
   MappedCompany,
   MappedFeature,
@@ -8,8 +8,27 @@ import type {
 } from '../model/mapped-game';
 import type { IgdbGame } from './igdb-game.schema';
 
-// Códigos conferidos na API da IGDB (game_statuses, website_types, language_support_types).
+// Códigos conferidos na API da IGDB (game_statuses, date_formats, website_types,
+// language_support_types).
+const EARLY_ACCESS_STATUS = 4;
 const CANCELLED_STATUS = 6;
+const PRECISION_BY_DATE_FORMAT: ReadonlyMap<number, ReleaseDatePrecision> = new Map([
+  [0, ReleaseDatePrecision.DAY],
+  [1, ReleaseDatePrecision.MONTH],
+  [2, ReleaseDatePrecision.YEAR],
+  [3, ReleaseDatePrecision.QUARTER],
+  [4, ReleaseDatePrecision.QUARTER],
+  [5, ReleaseDatePrecision.QUARTER],
+  [6, ReleaseDatePrecision.QUARTER],
+  [7, ReleaseDatePrecision.TBD],
+]);
+const PRECISION_ORDER: readonly ReleaseDatePrecision[] = [
+  ReleaseDatePrecision.DAY,
+  ReleaseDatePrecision.MONTH,
+  ReleaseDatePrecision.QUARTER,
+  ReleaseDatePrecision.YEAR,
+  ReleaseDatePrecision.TBD,
+];
 const OFFICIAL_WEBSITE = 1;
 const STORE_WEBSITES_BY_PREFERENCE = [13, 15, 16, 17]; // Steam, itch.io, Epic, GOG
 const LANGUAGE_SUPPORT = { audio: 1, subtitles: 2, interface: 3 } as const;
@@ -26,10 +45,12 @@ export function mapIgdbGame(game: IgdbGame, now: Date): MappedGame {
     summary: game.summary?.trim() || null,
     coverImageId: game.cover?.image_id ?? null,
     firstReleaseDate,
+    releaseDatePrecision: releaseDatePrecision(game),
     releaseStatus:
       firstReleaseDate !== null && firstReleaseDate <= now
         ? ReleaseStatus.RELEASED
         : ReleaseStatus.UPCOMING,
+    igdbEarlyAccess: game.game_status === EARLY_ACCESS_STATUS,
     isCancelled: game.game_status === CANCELLED_STATUS,
     storeUrl: pickStoreUrl(game.websites),
     studioCountryCode:
@@ -47,6 +68,19 @@ export function mapIgdbGame(game: IgdbGame, now: Date): MappedGame {
     platforms: mapPlatforms(game.platforms),
     websites: game.websites,
   };
+}
+
+// A precisão é a da data de lançamento igual ao first_release_date; havendo mais de uma, a mais
+// precisa (R3 do B-110, docs/ingestao.md).
+function releaseDatePrecision({ first_release_date: first, release_dates: dates }: IgdbGame) {
+  if (first === undefined) return null;
+  const found = new Set(
+    dates.flatMap(({ date, date_format: format }) => {
+      const precision = format === undefined ? undefined : PRECISION_BY_DATE_FORMAT.get(format);
+      return date === first && precision ? [precision] : [];
+    }),
+  );
+  return PRECISION_ORDER.find((precision) => found.has(precision)) ?? null;
 }
 
 function mapPlatforms(platforms: IgdbGame['platforms']): MappedPlatform[] {

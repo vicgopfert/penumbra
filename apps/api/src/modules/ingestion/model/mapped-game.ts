@@ -1,4 +1,8 @@
-import type { FeatureType, ReleaseStatus } from '../../../generated/prisma/client';
+import type {
+  FeatureType,
+  ReleaseDatePrecision,
+  ReleaseStatus,
+} from '../../../generated/prisma/client';
 import type { IgdbWebsite } from '../igdb/store-links';
 
 // O jogo como a ingestão o entende, já traduzido da IGDB: é o que critério, alertas e gravação usam.
@@ -40,7 +44,11 @@ export interface MappedGame {
   summary: string | null;
   coverImageId: string | null;
   firstReleaseDate: Date | null;
+  releaseDatePrecision: ReleaseDatePrecision | null;
+  // Pela data, como o critério a usa. A situação gravada, com o acesso antecipado, sai de
+  // `releaseStatusOf` (B-110), que precisa da Steam.
   releaseStatus: ReleaseStatus;
+  igdbEarlyAccess: boolean;
   isCancelled: boolean;
   storeUrl: string | null;
   studioCountryCode: number | null;

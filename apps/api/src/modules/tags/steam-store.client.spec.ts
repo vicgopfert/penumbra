@@ -12,7 +12,11 @@ describe('SteamStoreClient', () => {
   const inputOf = (endpoint: string) =>
     JSON.parse(new URL(endpoint, 'http://x/').searchParams.get('input_json')!) as {
       ids: { appid: number }[];
-      data_request: { include_tag_count: number; include_reviews?: boolean };
+      data_request: {
+        include_tag_count: number;
+        include_reviews?: boolean;
+        include_release?: boolean;
+      };
     };
 
   beforeAll(() => {
@@ -103,9 +107,38 @@ describe('SteamStoreClient', () => {
     expect(inputOf(server.requests[0]!.endpoint).data_request).toEqual({
       include_tag_count: 20,
       include_reviews: true,
+      include_release: true,
     });
     expect([...reviews]).toEqual([[1, { total: 230, percentPositive: 87 }]]);
     expect(tags.size).toBe(0);
+  });
+
+  it('lê o acesso antecipado aberto, que não conta quando a loja ainda diz "em breve"', async () => {
+    server.respond = () => ({
+      status: 200,
+      body: {
+        response: {
+          store_items: [
+            { appid: 1, success: 1, is_early_access: true, release: { is_early_access: true } },
+            { appid: 2, success: 1, release: { is_early_access: true, is_coming_soon: true } },
+            { appid: 3, success: 1, release: { is_coming_soon: true } },
+            { appid: 4, success: 1 },
+            { appid: 5, success: 1, is_early_access: 'sim', release: 'x' },
+            { appid: 6, success: 2, is_early_access: true },
+          ],
+        },
+      },
+    });
+
+    const { earlyAccess } = await client().itemsOf([1, 2, 3, 4, 5, 6]);
+
+    expect([...earlyAccess]).toEqual([
+      [1, true],
+      [2, false],
+      [3, false],
+      [4, false],
+      [5, false],
+    ]);
   });
 
   it('tenta de novo depois de 429 ou 5xx, e desiste sem repetir num 4xx', async () => {

@@ -7,7 +7,10 @@ export const GAMES_FILTER_MAX_VALUES = 5;
 export const GAMES_SEARCH_MAX_LENGTH = 100;
 
 export const GAMES_SORTS = ['popular', 'newest', 'name'] as const;
-export const RELEASE_STATUS_FILTERS = ['released', 'upcoming'] as const;
+export const RELEASE_STATUS_FILTERS = ['released', 'early-access', 'upcoming'] as const;
+export const RELEASE_STATUSES = ['RELEASED', 'EARLY_ACCESS', 'UPCOMING'] as const;
+// A precisão da data de lançamento (B-110). Data "a definir" chega sem data e sem precisão.
+export const RELEASE_DATE_PRECISIONS = ['DAY', 'MONTH', 'QUARTER', 'YEAR'] as const;
 export const FEATURE_TYPE_FILTERS = ['genre', 'theme', 'tag'] as const;
 export const TAG_SOURCES = ['STEAM', 'IGDB'] as const;
 export const PORTUGUESE_FILTERS = ['yes', 'no', 'unknown'] as const;
@@ -60,7 +63,9 @@ export const GameSearchQuerySchema = z.object({
   theme: slugList,
   tag: slugList,
   status: z
-    .enum(RELEASE_STATUS_FILTERS, { error: 'Situação deve ser released ou upcoming.' })
+    .enum(RELEASE_STATUS_FILTERS, {
+      error: 'Situação deve ser released, early-access ou upcoming.',
+    })
     .optional(),
   portuguese: z
     .enum(PORTUGUESE_FILTERS, { error: 'Português deve ser yes, no ou unknown.' })
@@ -95,8 +100,10 @@ export const GameSummarySchema = z.object({
   slug: z.string(),
   name: z.string(),
   coverImageId: z.string(),
-  releaseStatus: z.enum(['RELEASED', 'UPCOMING']),
+  releaseStatus: z.enum(RELEASE_STATUSES),
   firstReleaseDate: z.iso.date().nullable(),
+  // Sem o campo, como na API anterior ao B-110, vale nulo: a data é mostrada com o dia.
+  releaseDatePrecision: z.enum(RELEASE_DATE_PRECISIONS).nullable().default(null),
   genres: z.array(FeatureLabelSchema),
   // Sem o campo, como na API anterior ao B-108, vale nulo.
   steamReviews: SteamReviewsSchema.nullable().default(null),
