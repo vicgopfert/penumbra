@@ -56,6 +56,7 @@ seu gosto, `ember`).
 | 02/12/2026 | O "Explore por cultura" sai do catálogo | Decisão do autor: o catálogo fica com a busca e os filtros |
 | 03/12/2026 | As análises da Steam aparecem na ficha, na Linha e no Destaque, e não na Capa (B-108) | Decisão do autor: além do espaço, a Capa é o card das fileiras de recomendações, e um dado novo ali mudaria os cliques antes da medição do B-106; volta a ser avaliado depois dele |
 | 03/12/2026 | O selo "Acesso antecipado" é neutro (`umbra-700`), com `SunDim`, e a data aparece na precisão gravada ("Previsto para o 1º tri. de 2027", "Lançado em 1998"); a Capa continua só com o ano (B-110) | Decisão do autor: o âmbar fica para o que está chegando ("Em breve"), e o jogo em acesso antecipado já se joga; um dia inventado para uma data de ano ou trimestre diria mais do que se sabe |
+| 11/12/2026 | Nos cards do catálogo a 1280 px, o selo "Acesso antecipado" fica em duas linhas, por enquanto (B-110) | Decisão do autor: a Capa ali tem ~156 px, abaixo dos 158 px em que o selo cabe numa linha, e a regra de quebra continua a da seção "Cards de jogo" |
 
 ## Cor
 
