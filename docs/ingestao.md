@@ -122,8 +122,11 @@ Decisões do autor em 24/11/2026:
   desativação pulada) só gera um aviso `::warning::` no resumo, sem issue: o catálogo foi
   gravado e mantém o que já estava, pelas regras da tabela de falhas.
 - **Situação de lançamento.** O resumo, também no log, lista os jogos que estavam no catálogo,
-  continuam nele e mudaram de situação (`RELEASE_STATUS_CHANGED`), separados em "Em breve →
-  lançado" e "lançado → Em breve". Esses alertas ficam fora da seção "Alertas da execução",
+  continuam nele e mudaram de situação (`RELEASE_STATUS_CHANGED`), com a passagem entre as três
+  situações (lançado, acesso antecipado e Em breve) e a contagem de cada passagem antes da lista,
+  que mostra até 200 jogos. Até 11/12/2026, a lista só separava "Em breve → lançado" de "lançado
+  → Em breve", e a entrada em acesso antecipado aparecia como esta última (B-110). Esses alertas
+  ficam fora da seção "Alertas da execução",
   mas entram no `flagsRaised`. A comparação é com o que estava gravado, então é exata mesmo
   quando a IGDB corrige uma data.
 - **Limpeza de sessões e tokens vencidos**, que roda no fim da ingestão, passa a ser diária. A
@@ -1155,3 +1158,28 @@ e a nova com o código do B-110 (18:45 a 19:05 UTC).
   - **Variação dos dados entre as execuções, com o comportamento antigo:** de 475 de 6.000
     páginas da lista principal a 1.340 de 12.000 das prateleiras por jogo, do "Want to Play", das
     análises e do jogo novo; não vem do B-110.
+
+### Produção (04 a 11/12/2026)
+
+- **Primeira ingestão com o B-110:** execução manual de 04/12/2026, das 13:24 às 13:39 UTC, sem
+  aviso de loja indisponível. 24.282 jogos no catálogo: 16.733 lançados, 1.566 em acesso
+  antecipado e 5.983 "Em breve".
+- **Primeira leva de alertas (decisão 11):** 1.607, contra 1.577 na ingestão local.
+  - 1.589 de mudança de situação. 28 são de jogos "Em breve" que saíram naquele dia, a mudança
+    normal de toda noite. Os outros 1.561 têm outro destino, e o resumo da época não separava a
+    entrada em acesso antecipado de "lançado → Em breve"; a medição local previa 1.562 entradas em
+    acesso antecipado.
+  - 15 de empresas, como na ingestão local: 14 com a controladora fora das grandes e 1 de uma
+    grande sem controle.
+  - 3 das mudanças normais de toda noite: 1 data de lançamento nova, 1 saída do conjunto de
+    candidatos e 1 jogo sem desenvolvedor visível.
+- **Noites seguintes:** de 05 a 11/12/2026, sete ingestões agendadas, todas bem-sucedidas, com 16 a
+  88 alertas cada. Em 11/12/2026, 24.502 jogos no catálogo: 16.947 lançados, 1.580 em acesso
+  antecipado e 5.975 "Em breve".
+- **Fichas no cache:** a ficha guarda a resposta da API por até 1 dia (`docs/cache.md`) e, vencido
+  o prazo, entrega a cópia guardada uma última vez enquanto busca a nova. Em 04/12/2026, Celeste e
+  Star Citizen ainda saíam como antes do B-110. Em 11/12/2026, 52 fichas foram comparadas com a
+  API: as 8 de acesso antecipado e de "Em breve" mais populares de cada situação, lançados e os
+  casos acima. Três ainda vieram com a cópia antiga na primeira visita (Manor Lords sem o selo,
+  Journey e Meccha Chameleon sem o `datePublished`), e todas vieram certas na segunda. Celeste com
+  o `datePublished` de 25/01/2018; Star Citizen com o selo e sem o `datePublished`.
