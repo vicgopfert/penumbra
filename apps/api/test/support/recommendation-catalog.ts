@@ -20,9 +20,21 @@ const families: { prefix: string; count: number; spec: Omit<GameSpec, 'name'> }[
     spec: { genres: ['Adventure'], themes: ['Mystery'], tags: ['Detective'] },
   },
   { prefix: 'Quebra-cabeca', count: 12, spec: { genres: ['Puzzle'] } },
+  // Pelas popularidades da sequência, os sem data ficam entre os datados na ordem só pela
+  // pontuação, nos modos Popular e Descobertas (B-111).
   {
     prefix: 'Em breve',
-    count: 6,
+    count: 3,
+    spec: {
+      genres: ['Platform'],
+      themes: ['Fantasy'],
+      status: ReleaseStatus.UPCOMING,
+      releasedOn: '2027-06-01',
+    },
+  },
+  {
+    prefix: 'Em breve sem data',
+    count: 3,
     spec: { genres: ['Platform'], themes: ['Fantasy'], status: ReleaseStatus.UPCOMING },
   },
   { prefix: 'Enchimento', count: 55, spec: { genres: ['Racing'] } },

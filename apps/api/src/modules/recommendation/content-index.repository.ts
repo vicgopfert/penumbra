@@ -30,6 +30,8 @@ export class ContentIndexRepository {
             FROM "Feature" WHERE "idf" > 0
           )
           SELECT g."id", g."slug", g."releaseStatus", g."popularityNorm",
+            (g."firstReleaseDate" IS NOT NULL
+              AND g."releaseDatePrecision" IS DISTINCT FROM 'TBD') AS "dated",
             coalesce(
               array_agg(f."position" ORDER BY f."position") FILTER (WHERE f."position" IS NOT NULL),
               '{}'

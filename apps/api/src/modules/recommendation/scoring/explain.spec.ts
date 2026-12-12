@@ -117,6 +117,7 @@ describe('explain sem atributo que vire motivo', () => {
     id: 'g-candidate',
     slug: 'candidate',
     releaseStatus: ReleaseStatus.RELEASED,
+    dated: true,
     popularityNorm: 0.5,
     ...vector([1, 0]),
   };

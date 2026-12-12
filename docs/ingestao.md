@@ -1183,3 +1183,142 @@ e a nova com o código do B-110 (18:45 a 19:05 UTC).
   casos acima. Três ainda vieram com a cópia antiga na primeira visita (Manor Lords sem o selo,
   Journey e Meccha Chameleon sem o `datePublished`), e todas vieram certas na segunda. Celeste com
   o `datePublished` de 25/01/2018; Star Citizen com o selo e sem o `datePublished`.
+
+## Anúncios parados (B-111)
+
+Um "Em breve" sem data fica "Em breve" para sempre: The Last Night continua no catálogo assim,
+sem data (observado em produção em 24/11/2026). Em 11/12/2026, eram 2.985 dos 5.962 "Em breve" de
+produção, contando a data "a definir", que a API devolve sem data desde o B-110. O jogo parado sai
+das recomendações e ganha o selo "Sem previsão", sem perder a ficha, por uma regra fixada depois de
+ver a distribuição dos sinais e antes de aplicá-la.
+
+### Medição antes de implementar
+
+**Regras fixadas pelo autor antes de medir** (plano aprovado em 11/12/2026; regras registradas às
+17:04 UTC de 11/12/2026, antes de escrever o script e da primeira execução):
+
+- **Universo:** os jogos do catálogo "Em breve" sem data, isto é, sem `firstReleaseDate` ou com a
+  precisão "a definir" (decisão 1 do autor), lidos do banco local depois de uma ingestão nova.
+- **Grupo de controle:** os "Em breve" do catálogo com data de precisão de dia ou de mês entre a
+  data da ingestão e 6 meses depois. São jogos vivos por definição, e servem para ver se um sinal
+  separa o vivo do parado.
+- **Sinais medidos** (decisão 2 do autor), todos com a data em que foram lidos:
+  - **S1:** o `updated_at` do jogo na IGDB (última edição do registro);
+  - **S2:** o `updated_at` mais recente das datas de lançamento do jogo na IGDB;
+  - **S3:** a data da última notícia do estúdio na Steam (`ISteamNews/GetNewsForApp`, só o canal
+    de anúncios da comunidade, `steam_community_announcements`), pelo id da Steam gravado; jogo
+    sem id ou sem notícia não tem S3;
+  - **S4:** o `created_at` do jogo na IGDB (idade do registro).
+- **Regras candidatas:** para cada sinal de atividade S (S1, S2, S3 e o "último sinal", o mais
+  recente dos três que o jogo tiver) e cada limite L de 12, 18, 24 e 36 meses, o jogo do universo
+  é parado quando o registro tem pelo menos L meses (S4) e S tem mais de L meses. Sem o sinal S, o
+  jogo não é parado por aquela regra (decisão 9 do autor).
+- **Critério do controle:** uma regra candidata só serve se marcar como parado no máximo 5% do
+  grupo de controle, aplicada a ele como se não tivesse data.
+- **Proposta ao autor:** entre as regras que passam no controle, a de menor L; no empate, a que
+  marca menos jogos do controle. O autor fixa o limite depois de ver a distribuição e a lista dos
+  afetados.
+- **Conferência à mão** (decisão 3 do autor):
+  - **amostra:** 20 jogos do universo pela regra proposta, semente 111: 10 marcados como parados
+    com o sinal entre L e L + 6 meses, e 10 não marcados com o sinal entre L − 6 meses e L. Faixa
+    com menos de 10 jogos entra inteira, e a amostra fica menor, sem completar com outra faixa.
+  - **gabarito** (definido pelo autor às 17:04 UTC de 11/12/2026, independente dos sinais
+    medidos):
+    - **vivo:** algum sinal público de desenvolvimento nos últimos 12 meses fora da IGDB (post do
+      estúdio, atualização na página da loja, devlog, vídeo novo, ou página da Steam com data
+      prevista ou campanha ativa);
+    - **parado:** nenhum sinal desses em 12 meses, ou pausa ou cancelamento anunciado pelo
+      estúdio;
+    - **não confirmado:** sem lugar onde o estúdio publique; conta como erro.
+
+    O gabarito não usa o `updated_at` da IGDB nem as notícias da Steam, que são os sinais da
+    regra. O script prepara a lista só com o nome e os links, numa ordem embaralhada e sem dizer o
+    que a regra decidiu; o que a regra decidiu fica num arquivo à parte, aberto depois da leitura.
+  - **certo:** parado pela regra e "parado" no gabarito, ou não parado pela regra e "vivo" no
+    gabarito.
+  - **aprovada com 18 de 20 certos.** The Last Night fica fora do sorteio e é conferido à parte,
+    só como registro.
+- **Regra de parada:** se nenhuma regra candidata passar no controle, ou se a conferência ficar
+  abaixo de 18 certos, a medição para e os números vão ao autor, sem testar outra regra neste item
+  sem decisão dele.
+
+**Resultado da primeira execução (11/12/2026).** Ingestão local nova, das 17:06 às 17:23 UTC,
+num banco vazio: 23.366 jogos no catálogo, contra 24.520 em produção no mesmo dia, porque o banco
+local não tem o histórico das execuções anteriores. O universo ficou com 2.986 jogos (2.985 em
+produção) e o controle com 514. IGDB lida às 17:23 UTC; Steam das 17:23 às 17:50 UTC, 3.164 ids,
+9 sem resposta. Relatório, cache e scripts em `~/indie-discovery-b111-dados`, fora do repositório.
+
+- **S1 (edição do registro na IGDB) não separa nada:** 99,9% do universo e 100% do controle foram
+  editados nos últimos 6 meses (mediana de 8,6 dias, 99% em até 67 dias). A IGDB edita os
+  registros o tempo todo, por motivos que não dizem nada do desenvolvimento do jogo.
+- **S2 (edição das datas na IGDB) e S3 (última notícia na Steam) separam:** no controle, 96,9% têm
+  S2 em até 6 meses e nenhum passa de 18 meses; no universo, 21,4% têm S2 com mais de 24 meses.
+  S3 existe para 60,4% do universo e 66,3% do controle.
+- **Regras candidatas:** todas as 16 passaram no critério do controle (no máximo 5% do controle
+  marcado). As de S1 e do "último sinal", que inclui S1, passam porque não marcam quase ninguém:
+  2 jogos do universo com L = 12 meses e nenhum com 24.
+- **Proposta pelas regras fixadas:** a de menor L, com o empate pelo controle, é S1 com L = 12
+  meses (empatada com o "último sinal"). Ela marca 2 jogos e não marca The Last Night, que tem S2
+  com 32,7 meses e S3 com 104,3 meses. A amostra da conferência teria 1 jogo.
+- **Leitura:** o critério do controle mede só o falso positivo e não exige que a regra marque
+  alguém, então aceita uma regra que não faz nada. A medição parou aqui, sem testar outra regra,
+  para decisão do autor.
+
+**Exceção explícita do autor** (registrada às 18:03 UTC de 11/12/2026, depois da primeira execução
+e antes da amostra):
+
+- **S1 e o "último sinal" ficam excluídos**, por não separarem o vivo do parado: a IGDB edita quase
+  todo registro o tempo todo.
+- **Falha do critério do controle:** ele media só o falso positivo, a parte do controle marcada
+  como parada, e não exigia que a regra marcasse alguém; por isso aprovava até uma regra que não
+  marca ninguém. Pela mesma razão, a proposta automática (a de menor L) deixou de valer, e a
+  escolha entre as regras já medidas passou a ser do autor. Os critérios registrados às 17:04 UTC
+  ficam como estavam.
+- **Regra escolhida pelo autor:** S2 com L = 24 meses. O jogo é parado quando o registro na IGDB
+  tem pelo menos 24 meses e a edição mais recente das datas de lançamento na IGDB tem mais de 24
+  meses. Jogo sem S2 conta como "não parado". Na primeira execução, ela marcou 638 dos 2.986 jogos
+  do universo (21,4%) e nenhum dos 514 do controle.
+- **Conferência:** a amostra de 20, o gabarito e a aprovação com 18 certos seguem como fixados às
+  17:04 UTC, agora para a S2 com L = 24 meses. A leitura das páginas é preparada com apoio de IA,
+  com captura de cada página, e os casos ambíguos ficam para o autor. Se reprovar, a medição para
+  e os erros vão ao autor por tipo, sem testar outra regra.
+
+**Conferência da S2 com L = 24 meses (11/12/2026).** Amostra da semente 111: 10 jogos marcados
+como parados, com S2 entre 24 e 30 meses (de 139), e 10 não marcados, com S2 entre 18 e 24 meses
+(de 250). Leitura preparada com apoio de IA, com captura de cada página, registrada às 18:12 UTC,
+antes de abrir o que a regra decidiu, e revisada pelo autor. Fontes: as páginas que a IGDB
+registra para cada jogo e a da Steam, a API pública do Bluesky e buscas na web sem a IGDB e sem as
+notícias da Steam. X, Instagram, Facebook e Discord pedem login e não foram lidos.
+
+- **Certos (4):** Kriegsfront Tactics, Leenie's Tale, The Fading of Nicole Wilson (renomeado Curse
+  of the Crimson Stag em maio de 2026) e Vampire's Veil, todos vivos e não marcados.
+- **Erros (3), reprovada, abaixo dos 18 certos:**
+  - **falso parado, de estúdios que publicam fora da IGDB e da Steam:** Korobo (devlog no YouTube
+    5 meses antes) e Scouter (diários mensais no YouTube e trailer publicado na véspera). A edição
+    das datas na IGDB não acompanha a atividade deles;
+  - **falso "não parado", de jogo sem sinal do estúdio no último ano:** Getting Goopy (jogo de game
+    jam de 2024; no itch.io, só comentários de jogadores; Steam "Coming soon" sem data; nenhum
+    sinal datado do estúdio desde 11/12/2025 e nenhum canal não lido), conferido pelo autor. As
+    datas dele foram editadas na IGDB 18,5 meses antes;
+  - **não confirmados:** nenhum decidido. É o tipo esperado nos jogos só com a página da Steam ou
+    com canais que pedem login, como NightFall Hollow, Supermarket e 100 Tokyo Cats (página da
+    Steam retirada).
+- **Não decididos pelo autor (13):** dos 14 lidos como ambíguos (o relatório ao autor disse 13,
+  por erro de contagem), só Getting Goopy foi decidido. Ficam Starbuster, Shred and Tear,
+  Kubberz, After The End, NightFall Hollow, City of Voices, 100 Tokyo Cats, Maui The Shapeshifter,
+  Supermarket, We Harvest Shadows, Hero.EXE, Yellow House e Interlopers. Nenhuma decisão deles
+  muda o resultado: com 3 erros, o máximo é 17 certos. Quase todos ficaram ambíguos porque o canal
+  do estúdio é o X ou o Discord, que pedem login.
+- **The Last Night,** fora da amostra: parado pela regra, e a leitura também aponta parado (última
+  notícia no site do estúdio em 09/02/2024).
+
+**Medição parada às 18:23 UTC de 11/12/2026,** pela regra de parada, sem testar outra regra. A
+decisão sobre o B-111 fica com o autor.
+
+**Decisão do autor (11/12/2026).** Nenhum sinal automático disponível (edições na IGDB, notícias
+da Steam) decide se um anúncio está parado, porque os estúdios pequenos publicam no YouTube, no X
+e no Discord. Em vez de tirar jogos das recomendações, "Em breve no seu gosto" passa a mostrar
+primeiro os jogos com data prevista e depois os sem data, cada grupo pela afinidade. Nenhum jogo
+sai da prateleira nem de outras listas, e não há selo "Sem previsão": a ficha e o catálogo
+continuam como estão. Ficam como possibilidades futuras, sem item: uma lista manual de anúncios
+parados em `config/`, mantida pelo autor com motivo e fonte, e uma nova medição com outro sinal.
