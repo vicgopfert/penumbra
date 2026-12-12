@@ -1685,3 +1685,14 @@ The Last Night aparece em 75 listas; a posição mediana passou de 37 para 98.
 nos 400 perfis do modo: de 41.425 para 29.388 marcados na lista completa e de 875 para 719 dos
 2.000 jogos mostrados. Os datados que sobem para o começo das duas listas são em boa parte os
 mesmos, e por isso menos deles ficam fora do começo da referência.
+
+### Conferência em produção (12/12/2026)
+
+Depois do merge do PR #129, com a sessão do autor e só com leituras:
+
+- Nos três modos, a lista completa de "Em breve no seu gosto" tem 200 jogos, com todos os datados
+  antes dos sem data: 76 datados no Mais conhecidos, 91 no Só pelo seu gosto e 104 no Fora do óbvio.
+- A prateleira mostrada na visão geral tem só datados nos três modos.
+- A página de recomendações e o "ver mais" não têm rolagem lateral a 375, 768 e 1280 px.
+- Sem sessão, a prévia do "Experimentar" (B-105) mostra só as 2 primeiras prateleiras, e "Em breve",
+  a última, não aparece nela.
