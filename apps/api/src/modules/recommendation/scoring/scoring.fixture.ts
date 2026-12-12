@@ -212,6 +212,7 @@ function fixtureIndex(
   features: FixtureFeature[],
   games: FixtureGames,
   without: readonly string[],
+  undated: readonly string[] = [],
 ): ContentIndex {
   const position = new Map(features.map((f, i) => [f.slug, i]));
   return buildContentIndex(
@@ -223,6 +224,7 @@ function fixtureIndex(
           id: gameId(slug),
           slug,
           releaseStatus,
+          dated: !undated.includes(slug),
           popularityNorm,
           featurePositions: slugs.map((f) => position.get(f)!),
         })),
@@ -248,8 +250,9 @@ export function scoringIndex({ without = [] }: { without?: string[] } = {}): Con
   return fixtureIndex(FEATURES, GAMES, without);
 }
 
-export function tasteIndex(): ContentIndex {
-  return fixtureIndex(TASTE_FEATURES, TASTE_GAMES, []);
+// undated: os jogos sem data prevista; os outros têm data.
+export function tasteIndex({ undated = [] }: { undated?: string[] } = {}): ContentIndex {
+  return fixtureIndex(TASTE_FEATURES, TASTE_GAMES, [], undated);
 }
 
 export function genericIndex(): ContentIndex {

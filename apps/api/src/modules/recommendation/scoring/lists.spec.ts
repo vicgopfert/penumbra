@@ -197,6 +197,80 @@ describe('buildLists', () => {
   });
 });
 
+// O caso de The Last Night: anunciado sem data e com afinidade alta, ficava no topo da prateleira.
+describe('buildLists: "em breve" com jogo sem data (B-111)', () => {
+  const MODES = [DiscoveryMode.POPULAR, DiscoveryMode.BALANCED, DiscoveryMode.DISCOVERY];
+
+  function listsOf(undated: string[], mode: DiscoveryMode, lists: Partial<ListsConfig> = {}) {
+    const index = tasteIndex({ undated });
+    const hidden = new Set([featurePosition(index, 'indie')]);
+    const library = TASTE_LIBRARY.map((slug) => rated(index, slug, 5));
+    const profile = buildProfile(library, [], index.features.length, scoringConfig);
+    const interests = pickInterests(profile, [], index, hidden, scoringConfig);
+    const excludedGameIds = new Set(library.map(({ gameId }) => gameId));
+    const scored = scoreCandidates(index, profile, { mode, excludedGameIds }, scoringConfig);
+    const built = buildLists(
+      scored,
+      index,
+      { mode, popularityWeight: 0, interests, likedGames: [], tieBreak: seededTieBreak('u-1') },
+      { ...scoringConfig.lists, ...lists },
+    );
+    return new Map(built.map((list) => [list.key, list]));
+  }
+  const upcomingOf = (lists: Map<string, RankedList>) => lists.get('upcoming')!;
+  const slugs = (games: readonly IndexedGame[] | null) => games!.map(({ slug }) => slug);
+
+  it.each(MODES)(
+    '(%s) o jogo sem data vai para depois dos datados, mesmo com mais afinidade',
+    (mode) => {
+      // Com data, saga-soon vem primeiro: tem RPG e Fantasia, como o gosto dominante.
+      expect(slugs(upcomingOf(listsOf([], mode)).games)).toEqual(['saga-soon', 'fright-soon']);
+      expect(slugs(upcomingOf(listsOf(['saga-soon'], mode)).games)).toEqual([
+        'fright-soon',
+        'saga-soon',
+      ]);
+    },
+  );
+
+  it('cada grupo fica na ordem de antes', () => {
+    expect(
+      slugs(upcomingOf(listsOf(['saga-soon', 'fright-soon'], DiscoveryMode.BALANCED)).games),
+    ).toEqual(['saga-soon', 'fright-soon']);
+  });
+
+  it('a separação vem depois do teto: nenhum jogo sai da prateleira', () => {
+    const capped = { shelfCap: 1 };
+
+    expect(slugs(upcomingOf(listsOf([], DiscoveryMode.BALANCED, capped)).games)).toEqual([
+      'saga-soon',
+    ]);
+    expect(slugs(upcomingOf(listsOf(['saga-soon'], DiscoveryMode.BALANCED, capped)).games)).toEqual(
+      ['saga-soon'],
+    );
+  });
+
+  it('no modo Descobertas, a lista com λ = 0 também traz os datados primeiro', () => {
+    const { bySimilarity } = upcomingOf(listsOf(['saga-soon'], DiscoveryMode.DISCOVERY));
+
+    expect(slugs(bySimilarity)).toEqual(['fright-soon', 'saga-soon']);
+  });
+
+  it.each(MODES)('(%s) as outras listas não mudam', (mode) => {
+    const dated = listsOf([], mode);
+    const undated = listsOf(['saga-soon'], mode);
+    const others = (lists: Map<string, RankedList>) =>
+      [...lists.values()]
+        .filter(({ key }) => key !== 'upcoming')
+        .map(({ key, games, bySimilarity }) => [
+          key,
+          ids(games),
+          bySimilarity && ids(bySimilarity),
+        ]);
+
+    expect(others(undated)).toEqual(others(dated));
+  });
+});
+
 describe('buildLists com etiquetas', () => {
   const index = taggedIndex();
   const profile = buildProfile(

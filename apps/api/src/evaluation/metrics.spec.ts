@@ -23,6 +23,7 @@ const game = (
   id,
   slug: id,
   releaseStatus,
+  dated: true,
   popularityNorm,
   featurePositions: Int32Array.from(features),
   weights: Float64Array.from(features, () => 1),

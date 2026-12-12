@@ -246,8 +246,14 @@ function rankers(
         config.mainCap,
       );
     },
-    upcoming: () => top(upcoming, config.shelfCap),
+    upcoming: () => datedFirst(top(upcoming, config.shelfCap)),
   };
+}
+
+// "Em breve no seu gosto": os jogos com data prevista antes dos sem data, cada grupo na ordem que
+// tinha (B-111). A separação vem depois do teto, para a prateleira continuar com os mesmos jogos.
+export function datedFirst(games: readonly IndexedGame[]): IndexedGame[] {
+  return [...games.filter(({ dated }) => dated), ...games.filter(({ dated }) => !dated)];
 }
 
 // Posição a posição, entra o próximo jogo ainda não usado da prateleira com o maior déficit em

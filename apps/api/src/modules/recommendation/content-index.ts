@@ -23,6 +23,7 @@ export interface ContentIndexRows {
     id: string;
     slug: string;
     releaseStatus: ReleaseStatus;
+    dated: boolean;
     popularityNorm: number;
     featurePositions: number[];
   }[];
@@ -89,6 +90,8 @@ export interface IndexedGame extends ContentVector {
   id: string;
   slug: string;
   releaseStatus: ReleaseStatus;
+  // Tem data prevista: a data existe e não é "a definir" (TBD), como na ficha e no catálogo.
+  dated: boolean;
   popularityNorm: number;
 }
 

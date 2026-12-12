@@ -29,6 +29,7 @@ const game = (id: string, popularityNorm: number, upcoming = false): IndexedGame
   id,
   slug: id,
   releaseStatus: upcoming ? ReleaseStatus.UPCOMING : ReleaseStatus.RELEASED,
+  dated: true,
   popularityNorm,
   featurePositions: Int32Array.from([0]),
   weights: Float64Array.from([1]),

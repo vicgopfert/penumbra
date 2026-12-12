@@ -47,6 +47,7 @@ function rowsFor(games: Record<string, ContentFeature[]>): ContentIndexRows {
       id: `g-${slug}`,
       slug,
       releaseStatus: ReleaseStatus.RELEASED,
+      dated: true,
       popularityNorm: i / 10,
       featurePositions: list
         .map((f) => position.get(featureKey(f)))

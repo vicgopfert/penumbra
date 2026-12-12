@@ -220,6 +220,18 @@ describe('Listas de recomendação de ponta a ponta (B-36)', () => {
     expect(mains.get('balanced')).not.toEqual(mains.get('discovery'));
   });
 
+  it.each(MODES)(
+    '(%s) "Em breve no seu gosto" traz os jogos com data prevista antes dos sem data (B-111)',
+    async (mode) => {
+      const { pages } = await client.allPages(jogadora.cookie, 'upcoming', mode);
+      const dated = pages
+        .flatMap(({ items }) => items)
+        .map(({ game }) => game.firstReleaseDate !== null);
+
+      expect(dated).toEqual([true, true, true, false, false, false]);
+    },
+  );
+
   describe('visão geral', () => {
     it.each(MODES)(
       '(%s) traz cada espécie de lista na ordem da página, sem repetir jogos, nos tamanhos da configuração',
