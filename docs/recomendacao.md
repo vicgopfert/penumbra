@@ -335,7 +335,8 @@ e é a ordem das prateleiras na página.
   inteiro, com o mesmo desempate; sobem primeiro os que também batem com os outros gostos (no
   caso de produção, o jogo de RPG e terror abre a prateleira de terror). "Em breve": os
   candidatos não lançados, na mesma ordem; desde o B-110, sem os em acesso antecipado, que já se
-  jogam.
+  jogam. Desde o B-111, cortada em 200, a prateleira traz primeiro os jogos com data prevista e
+  depois os sem data, cada grupo nessa ordem (seção "'Em breve': datados primeiro (B-111)").
 - **Lista principal:** posição a posição, entra o próximo jogo ainda não usado da prateleira
   com o maior déficit em relação à cota (`cota · n − c_k`); no empate, a de maior cota.
   Esgotadas as prateleiras, segue pelos candidatos restantes, na ordem da pontuação. Com cotas
@@ -1640,3 +1641,47 @@ de uma conta com o mesmo estado usava a principal de 20, e na base de teste não
 prateleiras: ela comparava prateleiras vazias. O teste passou a rodar com a principal de 6 e de 3,
 prateleiras de 2 e mínimo de 1, e confere que a prévia mostra as 2 prateleiras, iguais às da conta,
 nos três modos.
+
+## "Em breve": datados primeiro (B-111)
+
+A medição do B-111 (`docs/ingestao.md`, "Anúncios parados") mostrou que nenhum sinal automático
+disponível decide se um anúncio sem data está parado. Por decisão do autor (11/12/2026), nenhum jogo
+sai das recomendações: em "Em breve no seu gosto", os jogos com data prevista vêm antes dos sem
+data, cada grupo na ordem da pontuação de antes.
+
+- **Sem data:** a data não existe ou é "a definir" (TBD), a mesma regra da ficha e do catálogo
+  desde o B-110. O índice de conteúdo guarda isso por jogo (`dated`), lido na mesma consulta.
+- **Depois do teto:** a prateleira continua cortada em 200 pela pontuação, e só então é separada.
+  Separar antes traria jogos datados de fora dos 200 e tiraria jogos sem data da lista.
+- **Descobertas:** a lista com λ = 0, que decide o "pouco conhecido", recebe a mesma separação.
+- **Onde vale:** na conta e na prévia sem conta (B-105), que montam as listas pelo mesmo código. O
+  catálogo, a ficha, "Para você" e as outras prateleiras não mudam.
+
+### Foto antes e depois (12/12/2026)
+
+No banco local da ingestão de 11/12/2026 (23.366 jogos), nos 400 perfis da semente 71 e nos três
+modos, com a mesma base antes e depois:
+
+- **`recommendations:snapshot`:** das 55.029 respostas, 13.115 mudaram, todas da visão geral (1.151)
+  ou do "ver mais" de `upcoming` (11.964). Nenhuma página de outra lista mudou.
+- **Conteúdo, por um script de conferência fora do repositório** que guarda os jogos de cada lista
+  nos 1.200 pares de perfil e modo:
+  - a principal, as outras prateleiras da visão geral e a base são idênticas nos 1.200;
+  - em `upcoming`, o conjunto de jogos e o tamanho são os mesmos nos 1.200, e só a ordem muda: os
+    datados vêm todos antes dos sem data, e cada grupo mantém a ordem de antes;
+  - a prateleira mostrada na visão geral (5 jogos) mudou em 1.151 pares, e em 1.107 deles vieram
+    outros jogos da mesma lista, porque os datados sobem; o `hasMore` não mudou em nenhum.
+
+| Prateleira mostrada | Sem data antes | Sem data depois | Abria com jogo sem data |
+| --- | --- | --- | --- |
+| Popular | 1.305 de 2.000 (65%) | 0 | 276 de 400 perfis |
+| Equilibrado | 1.069 de 2.000 (53%) | 0 | 262 |
+| Descobertas | 819 de 2.000 (41%) | 0 | 182 |
+
+Na lista completa, os jogos sem data são 61% no Popular, 50% no Equilibrado e 41% no Descobertas.
+The Last Night aparece em 75 listas; a posição mediana passou de 37 para 98.
+
+**"Pouco conhecido" no Descobertas.** Como a lista de referência também foi separada, o selo mudou
+nos 400 perfis do modo: de 41.425 para 29.388 marcados na lista completa e de 875 para 719 dos
+2.000 jogos mostrados. Os datados que sobem para o começo das duas listas são em boa parte os
+mesmos, e por isso menos deles ficam fora do começo da referência.
