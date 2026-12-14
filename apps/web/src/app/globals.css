@@ -9,6 +9,18 @@
    aparece no hover fica sempre visível. */
 @custom-variant can-hover (@media (hover: hover));
 
+/* Dentro de um card de portal (group/portal) aberto: com o mouse por cima ou com o foco do teclado. */
+@custom-variant portal-open {
+  &:where(:is(.group\/portal:focus-visible) *) {
+    @slot;
+  }
+  @media (hover: hover) {
+    &:where(:is(.group\/portal:hover) *) {
+      @slot;
+    }
+  }
+}
+
 /* Identidade Penumbra: a interface é a sombra, os jogos são a luz. Regras e decisões em
    docs/identidade-visual.md. Tema só escuro (decisão do autor, 30/11/2026). */
 
