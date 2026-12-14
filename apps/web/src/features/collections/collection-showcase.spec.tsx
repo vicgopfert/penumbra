@@ -1,10 +1,14 @@
 import type { CollectionSummary } from '@indie/contracts';
-import { screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { Suspense } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { sampleCollection } from '@/test/catalog';
 import { renderAwaitingData } from '@/test/render';
-import { CollectionShowcase } from './collection-showcase';
+import {
+  CollectionCount,
+  CollectionShowcase,
+  CollectionShowcaseSkeleton,
+} from './collection-showcase';
 
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
@@ -45,6 +49,23 @@ describe('CollectionShowcase', () => {
     expect(screen.getByText('1 jogo')).toBeInTheDocument();
   });
 
+  it('cada card é um link com o nome como nome acessível, a descrição e a contagem como descrição, e capas decorativas', async () => {
+    await renderShowcase([
+      sampleCollection({ coverImageIds: ['co1aaa', 'co1bbb', 'co1ccc', 'co1ddd'] }),
+    ]);
+
+    const link = await screen.findByRole('link', { name: 'Brasil' });
+    expect(link).toHaveAccessibleDescription(
+      'Folclore, povos originários, história e cotidiano do Brasil. 29 jogos',
+    );
+    const covers = link.querySelectorAll('img');
+    expect(covers).toHaveLength(4);
+    covers.forEach((cover) => {
+      expect(cover).toHaveAttribute('alt', '');
+      expect(cover.closest('[aria-hidden="true"]')).not.toBeNull();
+    });
+  });
+
   it('se a API falhar, avisa que o servidor está acordando, sem tirar a página do índice', async () => {
     await renderShowcase(null);
 
@@ -55,5 +76,43 @@ describe('CollectionShowcase', () => {
     // Só depois das tentativas automáticas o link aparece (/colecoes).
     expect(screen.queryByRole('link', { name: 'Tentar de novo' })).not.toBeInTheDocument();
     expect(document.head.querySelector('meta[name="robots"][content="noindex"]')).toBeNull();
+  });
+});
+
+describe('CollectionCount', () => {
+  const renderCount = (collections: CollectionSummary[] | null) =>
+    renderAwaitingData(
+      <Suspense fallback={null}>
+        <CollectionCount collections={Promise.resolve(collections)} />
+      </Suspense>,
+    );
+
+  it('conta as coleções pela lista, não pelos jogos', async () => {
+    const list = Array.from({ length: 10 }, (_, i) =>
+      sampleCollection({ slug: `colecao-${i}`, gameCount: 100 }),
+    );
+    const { container } = await renderCount(list);
+
+    expect(container).toHaveTextContent(/^10 coleções$/);
+  });
+
+  it('usa o singular com uma coleção e não mostra nada se a lista falhar', async () => {
+    const single = await renderCount([sampleCollection()]);
+    expect(single.container).toHaveTextContent(/^1 coleção$/);
+    single.unmount();
+
+    const failed = await renderCount(null);
+    expect(failed.container).toBeEmptyDOMElement();
+  });
+});
+
+describe('CollectionShowcaseSkeleton', () => {
+  it('anuncia o carregamento e reserva os 10 cards fora da árvore de acessibilidade', () => {
+    const { container } = render(<CollectionShowcaseSkeleton />);
+
+    expect(screen.getByRole('status')).toHaveTextContent('Carregando coleções…');
+    const grid = container.querySelector('[aria-hidden="true"]');
+    expect(grid?.children).toHaveLength(10);
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 });
