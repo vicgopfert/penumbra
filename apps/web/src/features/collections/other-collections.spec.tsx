@@ -27,6 +27,7 @@ describe('nextCollections', () => {
       'brasil',
       'japao',
       'egito-antigo',
+      'mundo-celta',
     ]);
   });
 });
