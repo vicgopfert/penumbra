@@ -9,6 +9,18 @@
    aparece no hover fica sempre visível. */
 @custom-variant can-hover (@media (hover: hover));
 
+/* Dentro de um card de portal (group/portal) aberto: com o mouse por cima ou com o foco do teclado. */
+@custom-variant portal-open {
+  &:where(:is(.group\/portal:focus-visible) *) {
+    @slot;
+  }
+  @media (hover: hover) {
+    &:where(:is(.group\/portal:hover) *) {
+      @slot;
+    }
+  }
+}
+
 /* Identidade Penumbra: a interface é a sombra, os jogos são a luz. Regras e decisões em
    docs/identidade-visual.md. Tema só escuro (decisão do autor, 30/11/2026). */
 
@@ -268,7 +280,8 @@
    depois do anterior, até 8 escalonados; o resto entra junto. Só por animação, então vale na primeira
    pintura, sem JavaScript, e não atrasa os hovers. enter-stagger escalona os filhos (--enter-from é o
    número do primeiro), enter-item anima um elemento só (--enter-i) e enter-fade só esmaece
-   (--enter-delay). Abaixo da dobra, o <Reveal> marca data-reveal: pending esconde o grupo, e shown o
+   (--enter-delay). --enter-step troca os 40 ms entre um item e o seguinte (60 ms nas listas de
+   coleções, como na prancha). Abaixo da dobra, o <Reveal> marca data-reveal: pending esconde o grupo, e shown o
    faz entrar. */
 @keyframes enter-rise {
   from {
@@ -283,9 +296,19 @@
   }
 }
 
+/* A deriva do mosaico do topo da coleção: o grid girado e ampliado anda devagar, ida e volta. */
+@keyframes mosaic-drift {
+  from {
+    transform: rotate(-6deg) scale(1.25);
+  }
+  to {
+    transform: rotate(-6deg) scale(1.25) translate3d(-60px, -24px, 0);
+  }
+}
+
 @utility enter-item {
   animation: enter-rise 480ms var(--ease-out-soft) backwards;
-  animation-delay: calc(min(var(--enter-i, 0), 8) * 40ms);
+  animation-delay: calc(min(var(--enter-i, 0), 8) * var(--enter-step, 40ms));
 }
 
 @utility enter-fade {
@@ -296,7 +319,7 @@
 @utility enter-stagger {
   & > * {
     animation: enter-rise 480ms var(--ease-out-soft) backwards;
-    animation-delay: calc(min(var(--enter-i, 8), 8) * 40ms);
+    animation-delay: calc(min(var(--enter-i, 8), 8) * var(--enter-step, 40ms));
   }
   & > :nth-child(1) {
     --enter-i: calc(var(--enter-from, 0) + 0);
@@ -331,7 +354,7 @@
 [data-reveal='shown'] {
   & > * {
     animation: enter-rise 480ms var(--ease-out-soft) backwards;
-    animation-delay: calc(min(var(--enter-i, 8), 8) * 40ms);
+    animation-delay: calc(min(var(--enter-i, 8), 8) * var(--enter-step, 40ms));
   }
   & > :nth-child(1) {
     --enter-i: calc(var(--enter-from, 0) + 0);

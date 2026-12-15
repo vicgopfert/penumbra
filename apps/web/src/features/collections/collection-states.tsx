@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ServerWaking } from '@/components/server-waking';
+import { buttonVariants } from '@/components/ui/button';
 
 export const COLLECTIONS_LOADING = 'Carregando coleções…';
 
@@ -25,11 +26,11 @@ export function CollectionUnavailable({ retryHref }: { retryHref: string }) {
 
 export function PageBeyondCollection({ firstPageHref }: { firstPageHref: string }) {
   return (
-    <p>
-      Esta página não existe nesta coleção.{' '}
-      <Link href={firstPageHref} className="underline">
+    <div className="flex flex-col items-start gap-4">
+      <p className="text-mist">Esta página não existe nesta coleção.</p>
+      <Link href={firstPageHref} className={buttonVariants({ variant: 'outline' })}>
         Voltar para a primeira página
       </Link>
-    </p>
+    </div>
   );
 }

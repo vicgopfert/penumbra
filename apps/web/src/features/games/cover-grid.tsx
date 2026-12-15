@@ -3,12 +3,13 @@ import { cn } from '@/lib/utils';
 import { GameTile, GameTileSkeleton } from './game-tile';
 
 // Colunas de no mínimo 148 px: 2 no celular, mesmo nos de 360 px. O catálogo é denso (5 a 1280 px ao
-// lado dos filtros); a coleção respira, com 160 px a partir de 768 px (4 a 768 px, 6 a 1280 px). Em
-// tela larga, ganham colunas.
+// lado dos filtros). A coleção respira e só usa contagens que dividem a página de 24 jogos (2, 3, 4,
+// 6, 8 e 12), pela largura da grade, para a última fileira fechar cheia: cada passo entra quando as
+// colunas ainda têm 148 px (até 4) ou 160 px (de 6 em diante).
 const GRID = {
   dense: 'grid-cols-[repeat(auto-fill,minmax(148px,1fr))]',
   roomy:
-    'grid-cols-[repeat(auto-fill,minmax(148px,1fr))] md:grid-cols-[repeat(auto-fill,minmax(160px,1fr))]',
+    'grid-cols-2 @min-[29.25rem]:grid-cols-3 @min-[40rem]:grid-cols-4 @min-[66.25rem]:grid-cols-6 @min-[88.75rem]:grid-cols-8 @min-[133.75rem]:grid-cols-12',
 } as const;
 
 // As capas da primeira fileira carregam de início: uma delas costuma ser o LCP da página.
@@ -31,7 +32,7 @@ export function CoverGrid({
   games: readonly GameSummary[];
   density?: Density;
 }) {
-  return (
+  const grid = (
     <ul className={gridClass(density)}>
       {games.map((game, index) => (
         <li key={game.slug}>
@@ -40,6 +41,7 @@ export function CoverGrid({
       ))}
     </ul>
   );
+  return density === 'roomy' ? <div className="@container">{grid}</div> : grid;
 }
 
 // No catálogo, enquanto o servidor monta a página.

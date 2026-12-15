@@ -57,6 +57,12 @@ seu gosto, `ember`).
 | 03/12/2026 | As análises da Steam aparecem na ficha, na Linha e no Destaque, e não na Capa (B-108) | Decisão do autor: além do espaço, a Capa é o card das fileiras de recomendações, e um dado novo ali mudaria os cliques antes da medição do B-106; volta a ser avaliado depois dele |
 | 03/12/2026 | O selo "Acesso antecipado" é neutro (`umbra-700`), com `SunDim`, e a data aparece na precisão gravada ("Previsto para o 1º tri. de 2027", "Lançado em 1998"); a Capa continua só com o ano (B-110) | Decisão do autor: o âmbar fica para o que está chegando ("Em breve"), e o jogo em acesso antecipado já se joga; um dia inventado para uma data de ano ou trimestre diria mais do que se sabe |
 | 11/12/2026 | Nos cards do catálogo a 1280 px, o selo "Acesso antecipado" fica em duas linhas, por enquanto (B-110) | Decisão do autor: a Capa ali tem ~156 px, abaixo dos 158 px em que o selo cabe numa linha, e a regra de quebra continua a da seção "Cards de jogo" |
+| 14/12/2026 | A vitrine de coleções tem 3 colunas a partir de 1600 px (B-139) | Pedido do autor: em 1920 px, 2 colunas davam cards grandes e espaçados demais; abaixo de 1600 px, 3 colunas dariam cards na versão do celular |
+| 14/12/2026 | Esqueletos na vitrine e em "Outras coleções", na altura exata dos cards prontos (B-139) | Decisão do autor: sem eles, o CLS da vitrine chegava a 0,43; o aumento do LCP pelo título em Fraunces ficou registrado no PR, como no B-137 |
+| 15/12/2026 | "Outras coleções" segue a prancha: o card largo sem a descrição e com 3 capas, no lugar do compacto do plano (B-139) | Decisão do autor |
+| 15/12/2026 | O mosaico da coleção é um `<canvas>`, e não imagens (B-139) | Com `<img>`, o desfoque fazia uma peça do mosaico virar o LCP (4,7 → 5,1 s); canvas não conta para o LCP |
+| 15/12/2026 | O mosaico fica a 42% depois da entrada, como no plano (B-139) | A animação de entrada da prancha termina em 100% e deixa o mosaico mais vivo do que os 42% que ela declara |
+| 15/12/2026 | A grade da coleção só usa colunas que dividem os 24 jogos da página, e "Outras coleções" ganha um 4º e um 5º card em telas largas (B-139) | Pedido do autor: com `auto-fill`, a 1309 px eram 7 colunas e a última fileira ficava com 3 jogos; os cards de "Outras coleções" passavam de 570 px a 1820 px |
 
 ## Cor
 
@@ -242,9 +248,12 @@ só a opacidade anima. Cada variante diz o que acende a capa.
   18rem, alinhadas à esquerda. `showReason` mostra o "Em comum" e `showBadges` os selos.
 - Grade: `auto-fill` com colunas de no mínimo 148 px. No catálogo (denso), intervalo de 12 × 24 px
   no celular e 20 × 28 px a partir de 1024 px, 2 colunas no celular e 6 a 1440 px ao lado dos
-  filtros; na coleção (`density="roomy"`), intervalo de 12, 16 e 20 px e colunas de
-  160 px a partir de 768 px, com 4 colunas a 768 px e 6 a 1280 px. As 6 primeiras capas carregam de
-  início, porque uma delas costuma ser o LCP.
+  filtros. Na coleção (`density="roomy"`), intervalo de 12, 16 e 20 px e só contagens de colunas
+  que dividem a página de 24 jogos (2, 3, 4, 6, 8 e 12), escolhidas pela largura da própria grade
+  (`@container`), para a última fileira fechar cheia: cada passo entra quando a coluna ainda tem
+  148 px (até 4) ou 160 px (de 6 em diante). Ficam 2 colunas no celular, 4 a 768 px, 6 de 1280 a
+  1440 px, 8 a 1920 px e 12 a partir de cerca de 2280 px. As 6 primeiras capas carregam de início,
+  porque uma delas costuma ser o LCP.
 - Esqueletos no formato da Capa (`GameTileSkeleton`, `CoverGridSkeleton`).
 
 ### Linha (`GameCard`)
@@ -319,10 +328,11 @@ plataformas e lojas).
 
 - "Explore por cultura", com "Ver todas as coleções" ao lado do título a partir de 768 px. Fileira que
   rola no celular, duas colunas a partir de 768 px e quatro a partir de 1280 px.
-- Card de portal (`features/collections/collection-portal-card.tsx`, que o B-139 reaproveita): o card
-  inteiro é o link, com o nome como nome acessível e a contagem como descrição. Nome e contagem em
-  cima; embaixo, numa faixa própria, a pilha de até três capas presa ao canto de baixo, à direita, em
-  leque (−10°, −2° e 7°; opacidade de 75%, 90% e 100%).
+- Card de portal compacto (`features/collections/collection-portal-card.tsx`; as outras variantes
+  estão em "Coleções"): o card inteiro é o link, com o nome como nome acessível e a contagem como
+  descrição. Nome e contagem em cima; embaixo, numa faixa própria, a pilha de até três capas presa ao
+  canto de baixo, à direita, girada em repouso (−10°, −2° e 7°; opacidade de 75%, 90% e 100%). No card
+  aberto, as capas acendem e abrem em leque (−12°, 0° e 12°), e o card inclina (B-139).
 - O card é um `@container`. Até 336 px de largura, ficam as medidas da prancha (capa de 84 px, passo
   de 30 px); acima, a capa cresce até 128 px, e o passo na mesma proporção. Altura de 0,6 da largura,
   de 220 a 280 px. O nome fica em 26 px e só diminui no card mais estreito; um nome longo faz o card
@@ -370,6 +380,84 @@ Prancha do catálogo (desktop, lista no celular e painel de filtros no celular).
 - **Estados:** sem resultados, um painel `umbra-850` com `Telescope`, a frase e "Limpar filtros"; na
   página além da última, a frase e "Voltar para a primeira página"; esqueleto com o topo, a coluna
   e a grade.
+
+## Coleções
+
+Pranchas da vitrine e da coleção, no desktop e no celular. Os arquivos estão em
+`features/collections/` e `app/(public)/colecoes/`. Cada coleção é um portal escuro, e as capas
+acendem quando recebem atenção; o que diferencia uma coleção da outra são as capas, sem cores nem
+ornamentos por cultura.
+
+### Card de portal
+
+Três variantes do `CollectionPortalCard`, todas com o card inteiro como link, o nome como nome
+acessível e as capas fora do leitor de tela:
+
+- **Compacto** (página inicial): descrito em "Página inicial".
+- **Largo** (`wide`, vitrine): painel `umbra-850` de raio 24 px com o filete de luz no topo. À
+  esquerda, o nome em Fraunces 30/600, a descrição em `mist` (até 34ch) e, embaixo, a contagem com
+  `Earth` e uma seta que anda 4 px e fica âmbar no card aberto; a descrição e a contagem são a
+  descrição do link. À direita, 4 capas cortadas pela borda de baixo, giradas −6°, −2°, 2° e 6°, com
+  brilho de 72% e saturação de 85%. O card é um `@container`: a partir de 448 px de card, capa de
+  84 px (card de 459 px) a 104 px (577 px ou mais), 292 px de altura; abaixo, a versão do celular,
+  com capa de 64 px, texto menor, sem a seta e com a ordem da pilha invertida (a capa mais perto do
+  texto fica na frente).
+- **Breve** (`brief`, "Outras coleções"): o largo sem a descrição e com 3 capas, como na prancha da
+  coleção. Vira desktop a 352 px de card, com capa de 84 a 104 px (de 352 a 440 px), nome de 26 px e
+  os mesmos 292 px de altura; abaixo, a versão do celular, de 144 px no mínimo.
+- **Card aberto** (hover com mouse ou foco por teclado, a variante `portal-open`): o painel clareia
+  para `umbra-800` e ganha o contorno âmbar a 28% e o brilho `0 24px 60px -24px` âmbar a 35%; as
+  capas acendem e abrem em leque (de −15° a 15° no largo, com as do meio subindo mais), em 420 ms
+  com `ease-out-soft`. Com "reduzir movimento", o leque não abre; só a cor e o brilho mudam.
+- **Inclinação e reflexo** (`PortalTilt`, em "Movimento"): até 3° no eixo X e 4° no Y, com
+  `perspective(1000px)`, e um reflexo âmbar a 13% que segue o mouse. Nunca na grade de capas.
+
+### Vitrine (`/colecoes`)
+
+- **Topo:** sobretítulo "Coleções curadas", "Explore por cultura" em Fraunces de 40 a 64 px
+  (`clamp`), o texto em `mist` e, à direita (embaixo, no celular), "10 coleções" com `Earth`,
+  contado pela lista: não soma os jogos, porque um jogo pode estar em mais de uma coleção. Ao fundo,
+  uma luz âmbar e o eclipse em anel da marca, em `moon` a baixa opacidade, cortado pela borda; é o
+  único ornamento.
+- **Grade:** cards largos na ordem da curadoria, 1 coluna no celular, 2 a partir de 1024 px e 3 a
+  partir de 1600 px, onde o card ainda tem 474 px ou mais e fica na versão larga. Intervalo de 14 px
+  no celular e 24 px a partir de 640 px. Entrada escalonada da primeira pintura, com 60 ms entre os
+  cards (`--enter-step`).
+- **Esqueleto:** a contagem e a grade têm os próprios Suspense, e os esqueletos reservam a altura
+  exata dos prontos (a contagem em 19,5 e 22,5 px; 10 cards largos com as capas como blocos, com
+  borda na cor do painel para não se fundirem). "Carregando coleções…" fica só para o leitor de tela
+  (`role="status"`). Com isso, o CLS foi de 0,43 (em 8 de 20 execuções) para 0.
+
+### Página da coleção (`/colecoes/[slug]`)
+
+- **Mosaico:** as capas dos jogos da página (`cover_small`), sem repetir, num grid de 6 colunas (12 a
+  partir de 768 px) girado −6° e ampliado 1,25×, desfocado em 14 px, a 42% e com saturação de 110%.
+  Uma máscara dissolve o mosaico para baixo, um véu escuro (radial no desktop, atrás do texto) fica
+  sob o texto, e uma luz âmbar difusa fica atrás do título a partir de 768 px. Entra em 1,4 s e
+  deriva por 60 s, ida e volta (`mosaic-drift`); com "reduzir movimento", fica parado. É decorativo
+  (`aria-hidden`).
+- **O mosaico é um `<canvas>`** (`mosaic-canvas.tsx`), desenhado depois da hidratação com as capas
+  em prioridade baixa. Com `<img>`, o desfoque aumenta a área pintada de cada capa (50.793 px² contra
+  47.715 da primeira capa da grade), uma peça do mosaico virava o LCP e o LCP passava de 4,7 para
+  5,1 s, esperando uma imagem de prioridade baixa. Canvas não conta para o LCP. Sem JavaScript, o
+  mosaico não aparece.
+- **Topo:** a pílula "Todas as coleções" com `ArrowLeft` (44 px no celular, 40 px no desktop),
+  sobretítulo "Coleção", o nome em Fraunces de 48 a 80 px (`clamp`), a descrição em `light` a 85%
+  (até 65ch) e a meta com `Earth`, a contagem em `light` e, com mais de uma página, "• Página 1 de 6".
+  O texto entra com `enter-item`. Contraste sobre o mosaico medido no pior ponto, em 4 coleções, a
+  1440 e 390 px, com e sem "reduzir movimento": descrição 10,1:1, meta 7,2:1, sobretítulo 5,9:1 e
+  pílula 6,3:1, ou mais.
+- **Grade e paginação:** a `CoverGrid` (`roomy`) e a `Pagination`.
+- **"Outras coleções":** no fim, separada por `umbra-800`: "Continue explorando", "Outras coleções"
+  em Fraunces de 28 a 32 px e "Ver todas as coleções" com a seta âmbar. As coleções seguintes na
+  ordem da curadoria, voltando ao começo, em cards breves: uma fileira que rola até 1023 px, com 3;
+  em colunas, 3 a partir de 1024 px, 4 a partir de 1680 px e 5 a partir de 2240 px, para o card
+  ficar perto dos 430 px da prancha em vez de crescer com a tela. Usa a mesma lista em cache da
+  vitrine, num Suspense próprio com esqueleto; se a lista falhar, a seção não aparece, sem aviso.
+- **Estados:** sem `loading.tsx`, para o 404 sair com o status certo: a página chega inteira, e só
+  "Outras coleções" vem depois. "Coleção não encontrada" tem o topo novo, sem mosaico, com o título
+  de 40 a 64 px e "Ver todas as coleções" como botão principal; na página além da última, a frase e
+  "Voltar para a primeira página" como botão secundário.
 
 ## Página de texto
 
@@ -426,6 +514,19 @@ largo atrás do conteúdo e um foco menor por cima, em `soft-light`, que clareia
 passa. Só com mouse (`(hover: hover) and (pointer: fine)`) e sem "reduzir movimento"; as camadas são
 carregadas à parte, depois que o navegador fica ocioso. Um `pointermove`, limitado a um por quadro,
 grava `--mx` e `--my`, e as camadas andam por `translate`. Ao sair da área, a luz apaga em 280 ms.
+
+**Só com mouse** (`components/motion/use-pointer-motion.ts`). `usePointerMotion` liga os efeitos que
+seguem o ponteiro só com `(hover: hover) and (pointer: fine)`, sem "reduzir movimento" e depois que o
+navegador fica ocioso; desliga se a preferência ou o dispositivo mudar. Vale para a luz no cursor e a
+inclinação dos cards.
+
+**Inclinação dos cards de portal** (`components/motion/portal-tilt.tsx`). `<PortalTilt>` envolve uma
+lista (`display: contents`) e, com `usePointerMotion`, carrega à parte o efeito, que dá a cada
+`[data-tilt]` um `pointermove` limitado a um por quadro: grava `--rx` e `--ry` (a inclinação) e `--mx`
+e `--my` (o reflexo). Ao sair, as variáveis somem e o card volta em 280 ms. No celular, o código nem é
+baixado.
+
+**Listas de cards** usam `--enter-step: 60ms` entre um card e o seguinte, no lugar dos 40 ms.
 
 ## Acessibilidade
 
