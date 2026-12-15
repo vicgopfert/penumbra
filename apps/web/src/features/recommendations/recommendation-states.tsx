@@ -1,6 +1,6 @@
 'use client';
 
-import { RotateCw } from 'lucide-react';
+import { RotateCw, UserRoundPen } from 'lucide-react';
 import type { DiscoveryMode, Recommendation, RecommendationOverview } from '@indie/contracts';
 import Link from 'next/link';
 import { LoadingMessage } from '@/components/loading-message';
@@ -9,8 +9,8 @@ import { Button } from '@/components/ui/button';
 import { ONBOARDING_PATH } from '@/features/onboarding/paths';
 import { PROFILE_PATH } from '@/features/profile/paths';
 import { errorMessage } from '@/lib/api-client';
-import { useSaveDiscoveryMode } from './hooks';
-import { ModeSelector } from './mode-selector';
+import type { ModeDial } from './hooks';
+import { LightDial } from './light-dial';
 import { lowKnownEffect } from './modes';
 
 type Basis = RecommendationOverview['basis'];
@@ -46,37 +46,34 @@ export function RecommendationsError({
   );
 }
 
-// Com a lista vazia ou de populares, o modo não muda nada, e trocá-lo pareceria quebrado.
+// Com a lista vazia ou de populares, o modo não muda nada, e trocá-lo pareceria quebrado. O aviso de
+// "Salvando…" e "Atualizando…" fica embaixo da trilha do dial, ou sozinho sem ele.
 export function ModeControls({
-  mode,
+  dial,
   basis,
   updating,
-  onSaved,
 }: {
-  mode: DiscoveryMode;
+  dial: ModeDial;
   basis: Basis;
   updating: boolean;
-  onSaved?: () => void;
 }) {
-  const saveMode = useSaveDiscoveryMode();
-  return (
+  const status = (
     <>
-      {basis === 'profile' && (
-        <ModeSelector
-          mode={mode}
-          saving={saveMode.isPending}
-          onSelect={(next) => saveMode.mutate(next, { onSuccess: () => onSaved?.() })}
-        />
-      )}
-      <p aria-live="polite" className="text-sm text-muted-foreground">
-        {saveMode.isPending ? 'Salvando…' : updating ? 'Atualizando…' : ''}
+      <p aria-live="polite" className="min-h-5 text-[0.8125rem] text-mist">
+        {dial.saving ? 'Salvando…' : updating ? 'Atualizando…' : ''}
       </p>
-      {saveMode.isError && (
+      {dial.error && (
         <p role="alert" className="text-sm text-destructive">
-          {errorMessage(saveMode.error)}
+          {errorMessage(dial.error)}
         </p>
       )}
     </>
+  );
+  if (basis !== 'profile') return status;
+  return (
+    <div className="enter-item [--enter-i:1.5]">
+      <LightDial dial={dial} status={status} />
+    </div>
   );
 }
 
@@ -91,14 +88,16 @@ export function EmptyProfile() {
   );
 }
 
-// No perfil, a pessoa vê os gostos e as notas antes de refazer a partida a frio.
+// No perfil, a pessoa vê os gostos e as notas antes de refazer a partida a frio. Um link com a
+// forma do botão secundário.
 export function ChangeTastesLink() {
   return (
-    <p className="text-sm">
-      <Link href={PROFILE_PATH} className="underline">
+    <Button asChild variant="outline" className="max-md:h-10 max-md:text-sm">
+      <Link href={PROFILE_PATH}>
+        <UserRoundPen aria-hidden />
         Ver e mudar meus gostos
       </Link>
-    </p>
+    </Button>
   );
 }
 

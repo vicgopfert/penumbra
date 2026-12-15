@@ -71,7 +71,7 @@ describe('RecommendationsPreview', () => {
     expect(items[0]).toHaveTextContent('Em breve');
     expect(items[1]).toHaveTextContent('Pouco conhecido');
     expect(items[2]).not.toHaveTextContent(/Em breve|Pouco conhecido/);
-    expect(preview().getByText('Modo: Só pelo seu gosto.')).toBeInTheDocument();
+    expect(preview().getByText('Modo: Meia-luz.')).toBeInTheDocument();
     expect(preview().getByRole('link', { name: 'Ver todas as recomendações' })).toHaveAttribute(
       'href',
       '/recomendacoes',

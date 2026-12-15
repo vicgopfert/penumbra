@@ -8,7 +8,7 @@ import { Pagination } from '@/components/pagination';
 import { SessionGate, useClearAccountWhenUnauthorized } from '@/features/auth/session-gate';
 import { TrackedList } from '@/features/metrics/tracked-list';
 import { isNotFound } from '@/lib/api-client';
-import { useRecommendationPage } from './hooks';
+import { useModeDial, useRecommendationPage } from './hooks';
 import { listHref, listKind, listTitle, RECOMMENDATIONS_PATH } from './lists';
 import { RecommendationGrid } from './recommendation-grid';
 import {
@@ -46,6 +46,10 @@ export function RecommendationListView({ listKey, page }: ListProps) {
 function RecommendationList({ listKey, page, mode }: ListProps & { mode: DiscoveryMode }) {
   const router = useRouter();
   const list = useRecommendationPage(listKey, mode, page);
+  // A página N de outro modo é outra lista: gravado o modo, a lista recomeça.
+  const dial = useModeDial(mode, () => {
+    if (page > 1) router.replace(listHref(listKey));
+  });
   useClearAccountWhenUnauthorized(list.error);
 
   // A lista deixou de existir: o perfil mudou depois de a visão geral ser lida.
@@ -79,15 +83,7 @@ function RecommendationList({ listKey, page, mode }: ListProps & { mode: Discove
   return (
     <>
       {heading}
-      {/* A página N de outro modo é outra lista: gravado o modo, a lista recomeça. */}
-      <ModeControls
-        mode={mode}
-        basis={list.data.basis}
-        updating={list.isPlaceholderData}
-        onSaved={() => {
-          if (page > 1) router.replace(listHref(listKey));
-        }}
-      />
+      <ModeControls dial={dial} basis={list.data.basis} updating={list.isPlaceholderData} />
       <ListGames list={list.data} updating={list.isPlaceholderData} />
     </>
   );

@@ -9,8 +9,7 @@ import { useClearAccountWhenUnauthorized } from '@/features/auth/session-gate';
 import { TrackedList } from '@/features/metrics/tracked-list';
 import { useRecommendationOverview } from '@/features/recommendations/hooks';
 import { RECOMMENDATIONS_PATH } from '@/features/recommendations/lists';
-import { MODE_ECLIPSE } from '@/features/recommendations/mode-eclipse';
-import { DISCOVERY_MODE_TEXTS } from '@/features/recommendations/modes';
+import { MODE_ECLIPSE, MODE_LIGHT } from '@/features/recommendations/mode-eclipse';
 import {
   BasisNote,
   EmptyProfile,
@@ -133,7 +132,7 @@ function ModeName({ mode }: { mode: DiscoveryMode }) {
   return (
     <p className="flex items-center gap-1.5 text-[0.8125rem] leading-[1.2] text-mist">
       <Eclipse coverage={coverage} tone={tone} className="size-3.5" />
-      Modo: {modeName(mode)}.
+      Modo: {MODE_LIGHT[mode].level}.
     </p>
   );
 }
@@ -145,8 +144,5 @@ function OnboardingInvite() {
     </HomeClickArea>
   );
 }
-
-const modeName = (mode: DiscoveryMode) =>
-  DISCOVERY_MODE_TEXTS.find((text) => text.mode === mode)?.name;
 
 const slugsOf = (items: readonly Recommendation[]) => items.map(({ game }) => game.slug);

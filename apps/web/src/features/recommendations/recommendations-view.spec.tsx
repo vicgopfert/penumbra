@@ -70,6 +70,62 @@ describe('RecommendationsView', () => {
     );
   });
 
+  it('o dial é um grupo de três botões de alternar, com o nome do modo sem o nível de luz', async () => {
+    stubList(sampleRecommendationOverview());
+    renderWithQuery(<RecommendationsView />);
+
+    const dial = await screen.findByRole('group', { name: 'Modo de descoberta' });
+    const buttons = within(dial).getAllByRole('button');
+    expect(buttons.map((button) => button.getAttribute('aria-pressed'))).toEqual([
+      'false',
+      'true',
+      'false',
+    ]);
+    expect(buttons[0]).toHaveAccessibleName('Mais conhecidos');
+    expect(buttons[1]).toHaveAccessibleName('Só pelo seu gosto');
+    expect(buttons[2]).toHaveAccessibleName('Fora do óbvio');
+  });
+
+  it('o topo tem o título e o sobretítulo, e o dial vai com a luz do modo', async () => {
+    stubList(sampleRecommendationOverview());
+    const { container } = renderWithQuery(<RecommendationsView />);
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Recomendações' })).toBeInTheDocument();
+    expect(screen.getByText('Suas recomendações')).toBeInTheDocument();
+    await screen.findByRole('group', { name: 'Modo de descoberta' });
+    expect(container.querySelector('[data-mode]')).toHaveAttribute('data-mode', 'BALANCED');
+  });
+
+  it('enquanto grava, a luz vai ao modo escolhido, o foco fica no botão, e volta se falhar', async () => {
+    let fail = () => {};
+    const saving = new Promise<Response>((resolve) => {
+      fail = () => resolve(apiError(500, 'Erro interno no servidor.'));
+    });
+    stubRecommendations((_, method) =>
+      method === 'PATCH'
+        ? (saving as unknown as Response)
+        : Response.json(sampleRecommendationOverview()),
+    );
+    const { container } = renderWithQuery(<RecommendationsView />);
+    const light = () => container.querySelector('[data-mode]');
+
+    const button = await modeButton('Mais conhecidos');
+    await userEvent.click(button);
+
+    expect(await screen.findByText('Salvando…')).toBeInTheDocument();
+    expect(light()).toHaveAttribute('data-mode', 'POPULAR');
+    expect(button).toHaveAttribute('aria-pressed', 'false');
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+    expect(button).not.toBeDisabled();
+    expect(button).toHaveFocus();
+
+    fail();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Erro interno no servidor.');
+    expect(light()).toHaveAttribute('data-mode', 'BALANCED');
+    expect(await modeButton('Só pelo seu gosto')).toHaveAttribute('aria-pressed', 'true');
+  });
+
   it('mostra a principal no topo e as prateleiras abaixo, na ordem da API', async () => {
     const game = (slug: string, name: string) =>
       sampleRecommendation({ game: sampleGame({ slug, name }) });
@@ -228,7 +284,7 @@ describe('RecommendationsView', () => {
 
   it('sem avaliações, listas nem preferências, leva à partida a frio, sem o seletor', async () => {
     stubList(sampleRecommendationOverview({ basis: 'empty', items: [] }));
-    renderWithQuery(<RecommendationsView />);
+    const { container } = renderWithQuery(<RecommendationsView />);
 
     expect(await screen.findByText(/Conte do que você gosta/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Escolher meus gostos' })).toHaveAttribute(
@@ -237,6 +293,7 @@ describe('RecommendationsView', () => {
     );
     expect(screen.queryByRole('link', { name: 'Ver e mudar meus gostos' })).not.toBeInTheDocument();
     expect(screen.queryByRole('group', { name: 'Modo de descoberta' })).not.toBeInTheDocument();
+    expect(container.querySelector('[data-mode]')).toBeNull();
   });
 
   it('com perfil, leva ao perfil para ver e mudar os gostos', async () => {

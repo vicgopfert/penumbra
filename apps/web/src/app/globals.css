@@ -276,6 +276,41 @@
   padding-inline: var(--spacing-gutter);
 }
 
+/* A luz ambiente das recomendações (B-140), na cor do modo, como no dial: as cores são propriedades
+   registradas, porque um degradê não anima a troca sozinho; com elas, a luz cruza em 900 ms. A sombra
+   escurece o fundo na penumbra (de umbra-900 a #0b0b11) e deixa o grão aparecer. */
+@property --ambient-light {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: transparent;
+}
+
+@property --ambient-shade {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: transparent;
+}
+
+@utility ambient-light {
+  background:
+    radial-gradient(1100px 520px at 70% -160px, var(--ambient-light), transparent 70%),
+    linear-gradient(var(--ambient-shade), var(--ambient-shade));
+  transition:
+    --ambient-light 900ms var(--ease-out-soft),
+    --ambient-shade 900ms var(--ease-out-soft);
+
+  &[data-mode='POPULAR'] {
+    --ambient-light: rgb(255 181 71 / 0.16);
+  }
+  &[data-mode='BALANCED'] {
+    --ambient-light: rgb(255 138 110 / 0.1);
+  }
+  &[data-mode='DISCOVERY'] {
+    --ambient-light: rgb(169 177 255 / 0.07);
+    --ambient-shade: rgb(0 0 0 / 0.15);
+  }
+}
+
 /* Entrada escalonada (identidade, "Movimento"): cada item surge com opacidade e 8 px de subida, 40 ms
    depois do anterior, até 8 escalonados; o resto entra junto. Só por animação, então vale na primeira
    pintura, sem JavaScript, e não atrasa os hovers. enter-stagger escalona os filhos (--enter-from é o
