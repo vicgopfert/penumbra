@@ -10,9 +10,9 @@ import { collectionHref, gameCountLabel } from './paths';
 type CardProps = { collection: CollectionSummary; titleAs: 'h2' | 'h3' };
 
 // O card de portal de uma coleção: o card inteiro é o link, com o nome como nome acessível. O
-// compacto (home e "Outras coleções") tem o nome e a contagem em cima e 3 capas embaixo; o largo
-// (vitrine) tem o texto à esquerda, com a descrição, e 4 capas à direita. Dentro de um <PortalTilt>,
-// o card inclina na direção do mouse.
+// compacto (home) tem o nome e a contagem em cima e 3 capas embaixo; o largo (vitrine) tem o texto
+// à esquerda, com a descrição, e 4 capas à direita; o breve ("Outras coleções") é o largo sem a
+// descrição e com 3 capas. Dentro de um <PortalTilt>, o card inclina na direção do mouse.
 export function CollectionPortalCard({
   collection,
   titleAs = 'h3',
@@ -21,13 +21,17 @@ export function CollectionPortalCard({
 }: {
   collection: CollectionSummary;
   titleAs?: 'h2' | 'h3';
-  variant?: 'compact' | 'wide';
+  variant?: 'compact' | 'wide' | 'brief';
   covers?: number;
 }) {
-  return variant === 'wide' ? (
-    <WideCard collection={collection} titleAs={titleAs} />
-  ) : (
+  return variant === 'compact' ? (
     <CompactCard collection={collection} titleAs={titleAs} covers={covers} />
+  ) : (
+    <WideCard
+      collection={collection}
+      titleAs={titleAs}
+      layout={variant === 'wide' ? 'full' : 'brief'}
+    />
   );
 }
 
@@ -130,13 +134,49 @@ const WIDE_STACK = [
 
 // No largo, as capas ficam apagadas em repouso (brilho 72%, saturação 85%) e acendem no card aberto.
 const WIDE_COVER = cn(
-  'absolute right-[calc(var(--cover)*(var(--edge)+var(--pace)*var(--k)))] z-(--k) @md:z-auto bottom-[calc(var(--cover)*-0.327)] w-(--cover) overflow-hidden rounded-[10px] shadow-[0_10px_28px_rgb(0_0_0/0.5)] brightness-72 saturate-85 [transition:translate_420ms_var(--ease-out-soft),rotate_420ms_var(--ease-out-soft),filter_280ms_var(--ease-standard)] portal-open:brightness-100 portal-open:saturate-100',
+  'absolute right-[calc(var(--cover)*(var(--edge)+var(--pace)*var(--k)))] z-(--k) bottom-[calc(var(--cover)*-0.327)] w-(--cover) overflow-hidden rounded-[10px] shadow-[0_10px_28px_rgb(0_0_0/0.5)] brightness-72 saturate-85 [transition:translate_420ms_var(--ease-out-soft),rotate_420ms_var(--ease-out-soft),filter_280ms_var(--ease-standard)] portal-open:brightness-100 portal-open:saturate-100',
   FAN,
 );
 
-function WideCard({ collection, titleAs: Title }: CardProps) {
+// As duas versões do largo. A da vitrine, com a descrição e 4 capas, vira desktop a 448 px de card.
+// A breve ("Outras coleções", como na prancha da coleção), sem a descrição e com 3 capas numa faixa
+// de 1,83 capa, vira desktop a 352 px: capa de 84 px a 352 px até 104 px a 440 px (o card da
+// prancha), nome de 26 px e a mesma altura de 292 px. Abaixo disso, a do celular, com 144 px no mínimo.
+const WIDE_LAYOUT = {
+  full: {
+    covers: 4,
+    size: cn(WIDE_SIZE, 'py-5 pl-5 @md:min-h-73 @md:py-7 @md:pl-8'),
+    link: '@md:rounded-3xl',
+    text: '@md:gap-2.5',
+    title: '@md:text-[1.875rem] @md:leading-[1.1] @md:tracking-[-0.01em]',
+    count: '@md:gap-2 @md:pt-0 @md:text-[0.8125rem]',
+    earth: '@md:size-[15px]',
+    arrow: '@md:block',
+    cover: '@md:z-auto',
+  },
+  brief: {
+    covers: 3,
+    size: '[--cover:64px] [--edge:0.125] [--pace:0.344] grid-cols-[minmax(0,1fr)_calc(var(--cover)*2)] min-h-36 py-5 pl-5 @min-[22rem]:[--cover:clamp(84px,calc(22.73cqw_+_4px),104px)] @min-[22rem]:[--edge:0.115] @min-[22rem]:[--pace:0.365] @min-[22rem]:grid-cols-[minmax(0,1fr)_calc(var(--cover)*1.83)] @min-[22rem]:min-h-73 @min-[22rem]:py-7 @min-[22rem]:pl-8',
+    link: '@min-[22rem]:rounded-3xl',
+    text: '@min-[22rem]:gap-2.5',
+    title:
+      '@min-[22rem]:text-[1.625rem] @min-[22rem]:leading-[1.1] @min-[22rem]:tracking-[-0.01em]',
+    count: '@min-[22rem]:gap-2 @min-[22rem]:pt-0 @min-[22rem]:text-[0.8125rem]',
+    earth: '@min-[22rem]:size-[15px]',
+    arrow: '@min-[22rem]:block',
+    cover: '@min-[22rem]:z-auto',
+  },
+} as const;
+
+function WideCard({
+  collection,
+  titleAs: Title,
+  layout,
+}: CardProps & { layout: keyof typeof WIDE_LAYOUT }) {
   const id = useId();
-  const stack = collection.coverImageIds.slice(0, WIDE_STACK.length);
+  const sizes = WIDE_LAYOUT[layout];
+  const described = layout === 'full';
+  const stack = collection.coverImageIds.slice(0, sizes.covers);
   const slots = WIDE_STACK.slice(WIDE_STACK.length - stack.length);
 
   return (
@@ -144,44 +184,58 @@ function WideCard({ collection, titleAs: Title }: CardProps) {
       <Link
         href={collectionHref(collection.slug)}
         aria-labelledby={`${id}-name`}
-        aria-describedby={`${id}-description ${id}-count`}
+        aria-describedby={described ? `${id}-description ${id}-count` : `${id}-count`}
         className={cn(
           PORTAL,
-          'rounded-[20px] shadow-[inset_0_1px_0_rgb(255_255_255/0.05)] @md:rounded-3xl',
+          'rounded-[20px] shadow-[inset_0_1px_0_rgb(255_255_255/0.05)]',
+          sizes.link,
         )}
       >
-        <div
-          className={cn('grid h-full gap-4 py-5 pl-5 @md:min-h-73 @md:py-7 @md:pl-8', WIDE_SIZE)}
-        >
-          <div className="relative z-10 flex min-w-0 flex-col gap-2 @md:gap-2.5">
+        <div className={cn('grid h-full gap-4', sizes.size)}>
+          <div className={cn('relative z-10 flex min-w-0 flex-col gap-2', sizes.text)}>
             <Title
               id={`${id}-name`}
-              className="font-display text-[1.375rem] leading-[1.15] font-semibold @md:text-[1.875rem] @md:leading-[1.1] @md:tracking-[-0.01em]"
+              className={cn(
+                'font-display text-[1.375rem] leading-[1.15] font-semibold',
+                sizes.title,
+              )}
             >
               {collection.name}
             </Title>
-            <p
-              id={`${id}-description`}
-              className="text-[0.8125rem] leading-normal text-mist @md:max-w-[34ch] @md:text-sm @md:leading-[1.55]"
-            >
-              {collection.description}
-            </p>
+            {described && (
+              <p
+                id={`${id}-description`}
+                className="text-[0.8125rem] leading-normal text-mist @md:max-w-[34ch] @md:text-sm @md:leading-[1.55]"
+              >
+                {collection.description}
+              </p>
+            )}
             <p
               id={`${id}-count`}
-              className="mt-auto flex items-center gap-1.5 pt-1 text-xs text-ash tabular-nums @md:gap-2 @md:pt-0 @md:text-[0.8125rem]"
+              className={cn(
+                'mt-auto flex items-center gap-1.5 pt-1 text-xs text-ash tabular-nums',
+                sizes.count,
+              )}
             >
-              <Earth aria-hidden strokeWidth={1.5} className="size-3.5 shrink-0 @md:size-[15px]" />
+              <Earth
+                aria-hidden
+                strokeWidth={1.5}
+                className={cn('size-3.5 shrink-0', sizes.earth)}
+              />
               {gameCountLabel(collection.gameCount)}
               <ArrowRight
                 aria-hidden
                 strokeWidth={1.75}
-                className="ml-1.5 hidden size-4 shrink-0 text-mist transition-[translate,color] duration-160 ease-standard @md:block portal-open:text-lume motion-safe:portal-open:translate-x-1"
+                className={cn(
+                  'ml-1.5 hidden size-4 shrink-0 text-mist transition-[translate,color] duration-160 ease-standard portal-open:text-lume motion-safe:portal-open:translate-x-1',
+                  sizes.arrow,
+                )}
               />
             </p>
           </div>
           <div aria-hidden="true" className="relative">
             {stack.map((coverImageId, i) => (
-              <div key={i} className={cn(WIDE_COVER, slots[i])}>
+              <div key={i} className={cn(WIDE_COVER, sizes.cover, slots[i])}>
                 <GameCover name={collection.name} coverImageId={coverImageId} size="fluid" />
               </div>
             ))}

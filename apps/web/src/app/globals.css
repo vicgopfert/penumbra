@@ -296,6 +296,16 @@
   }
 }
 
+/* A deriva do mosaico do topo da coleção: o grid girado e ampliado anda devagar, ida e volta. */
+@keyframes mosaic-drift {
+  from {
+    transform: rotate(-6deg) scale(1.25);
+  }
+  to {
+    transform: rotate(-6deg) scale(1.25) translate3d(-60px, -24px, 0);
+  }
+}
+
 @utility enter-item {
   animation: enter-rise 480ms var(--ease-out-soft) backwards;
   animation-delay: calc(min(var(--enter-i, 0), 8) * var(--enter-step, 40ms));
