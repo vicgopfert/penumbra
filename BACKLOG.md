@@ -464,6 +464,20 @@ Entrega: a interface inteira na identidade Penumbra antes do teste de usabilidad
   - [x] CI verde, implantado e conferido em produção: a 375, 768, 1024, 1280 e 1920 px com e sem sessão, sem rolagem lateral; filtro, chip, Ordenar, painel do celular (o Esc devolve o foco), estados e a paginação no catálogo, na coleção e no "ver mais"
   - [x] Aprovado pelo autor
 - [ ] **B-139** (M, E15) Coleções: vitrine com os cards em portal, topo da página da coleção e paginação. A grade de capas da página da coleção entrou no B-136 (decisão do autor, 01/12/2026). Acrescentado em 30/11/2026, P0. Depende do B-136
+  - [x] Card de portal: o leque das capas no card aberto (hover com mouse ou foco por teclado) e a inclinação com o reflexo âmbar (`PortalTilt`, só com mouse, sem "reduzir movimento" e carregado à parte depois que o navegador fica ocioso); o card compacto da página inicial ganha os dois sem mudar o layout
+  - [x] Vitrine: topo com "Explore por cultura" em Fraunces, a contagem de coleções e o eclipse em anel; cards largos com a descrição e 4 capas, em 1 coluna no celular, 2 a partir de 1024 px e 3 a partir de 1600 px (pedido do autor, 14/12/2026)
+  - [x] Esqueletos da vitrine na altura exata dos cards prontos, com "Carregando coleções…" só para o leitor de tela: o CLS foi de 0,43 (em 8 de 20 execuções) para 0 em todas (decisão do autor, 14/12/2026)
+  - [x] Página da coleção: o mosaico das capas da página atrás do topo, desenhado em `<canvas>` para não virar o LCP; a pílula "Todas as coleções", o nome em Fraunces de 48 a 80 px e a meta com a contagem e a página
+  - [x] "Outras coleções": as seguintes na ordem da curadoria, voltando ao começo, em cards breves (o largo sem a descrição e com 3 capas, como na prancha; decisão do autor), com esqueleto próprio; somem sem aviso se a lista falhar. 3 cards até 1679 px, 4 a partir de 1680 px e 5 a partir de 2240 px (pedido do autor, 15/12/2026)
+  - [x] Grade da coleção só com colunas que dividem os 24 jogos da página, para a última fileira fechar cheia (pedido do autor, 15/12/2026)
+  - [x] Estados: "Coleção não encontrada" com o topo novo e o botão "Ver todas as coleções", ainda com status 404; "Voltar para a primeira página" como botão
+  - [x] Testes: os existentes passando (o de paginação procura "Página 2 de 3" dentro da paginação, porque o texto agora também está na meta); novos para o card largo e o breve, a contagem, o esqueleto, "Outras coleções", o mosaico decorativo e o `PortalTilt`
+  - [x] Lighthouse no celular, 4 rodadas alternadas de 5 execuções de cada lado (local). Vitrine: nota 91,5 → 89, LCP 2,77 → 3,10 s (o título em Fraunces), TBT 177 → 229 ms, CLS 0,43 → 0. Coleção Japão: nota 80 → 77,5, LCP 4,72 → 4,70 s (o mesmo elemento, a primeira capa da grade), TBT 198 → 271 ms (a hidratação do mosaico, do `PortalTilt`, do `<Reveal>` e de "Outras coleções"), CLS 0 → 0. Diferenças registradas no PR
+  - [x] Contraste sobre o mosaico, no pior ponto, em 4 coleções, a 1440 e 390 px, com e sem "reduzir movimento": descrição 10,1:1, meta 7,2:1, sobretítulo 5,9:1 e pílula 6,3:1, ou mais
+  - [x] `docs/identidade-visual.md`: seção "Coleções", a grade da coleção, a inclinação e as decisões desta etapa
+  - [x] Conferência no navegador: lado a lado com as pranchas a 1440 e 390 px; 375, 390, 768, 1024, 1280, 1440, 1920 e 2560 px sem rolagem lateral; teclado, "reduzir movimento" e o esqueleto com a lista atrasada
+  - [ ] CI verde, implantado e conferido em produção
+  - [ ] Aprovado pelo autor
 - [ ] **B-140** (M, E15) Recomendações e o seletor de modo como "dial de luz". Acrescentado em 30/11/2026, P0. Depende do B-136
 - [ ] **B-141** (M, E15) Login e autenticação. Acrescentado em 30/11/2026, P0. Depende do B-135
 - [ ] **B-142** (M, E15) Ficha, partida a frio e experimentar, as telas do B-44 fora das seis áreas. Acrescentado em 30/11/2026, P0. Depende do B-136. Inclui o "capa vira ficha" com o `<ViewTransition>` (adiado do B-136 por decisão do autor, 01/12/2026): pede ligar a opção experimental do Next e dar à capa da ficha o mesmo nome de transição por jogo; hoje só existe a regra de "reduzir movimento" do B-135
