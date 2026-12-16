@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { releaseLabel } from './release-label';
+import { releaseDate, releaseLabel } from './release-label';
 
 describe('releaseLabel', () => {
   it.each([
@@ -42,4 +42,22 @@ describe('releaseLabel', () => {
       releaseLabel({ releaseStatus, firstReleaseDate: null, releaseDatePrecision: null }),
     ).toBe(label);
   });
+});
+
+describe('releaseDate', () => {
+  it.each([
+    ['RELEASED', '2025-09-04', null, '4 de set. de 2025'],
+    ['RELEASED', '2018-12-31', 'YEAR', '2018'],
+    ['RELEASED', '1998-03-31', 'QUARTER', '1º tri. de 1998'],
+    ['UPCOMING', '2027-12-31', 'YEAR', 'Previsto para 2027'],
+    ['EARLY_ACCESS', '2024-05-01', 'MONTH', 'Em acesso antecipado desde mai. de 2024'],
+    ['RELEASED', null, null, 'Data não informada'],
+  ] as const)(
+    '%s em %s com precisão %s: "%s"',
+    (releaseStatus, firstReleaseDate, precision, label) => {
+      expect(
+        releaseDate({ releaseStatus, firstReleaseDate, releaseDatePrecision: precision }),
+      ).toBe(label);
+    },
+  );
 });

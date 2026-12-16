@@ -459,6 +459,28 @@ acessível e as capas fora do leitor de tela:
   de 40 a 64 px e "Ver todas as coleções" como botão principal; na página além da última, a frase e
   "Voltar para a primeira página" como botão secundário.
 
+## Recomendações
+
+Pranchas "Recomendações" (B-140). Esta seção é completada ao fim da etapa.
+
+### Palco e fila de "Para você" (`ForYouSpotlight`)
+
+- **Palco:** o jogo ativo com a capa inclinada 2°, o sobretítulo "Primeiro… Quinto da sua lista",
+  o nome em Fraunces de 28 a 72 px, a meta e "Ver a ficha". Sem motivo e sem selos até o B-106. Fica
+  fora do leitor de tela e do Tab: quem lê a página usa a fila.
+- **Fila ("A fila de hoje"):** a partir de 1280 px, uma coluna com número, miniatura, nome e data;
+  abaixo, uma fileira rolável de miniaturas. O mouse ou o foco num item põe o jogo no palco.
+- **Troca automática (decisão do autor, 15/12/2026):** o palco passa ao jogo seguinte a cada 6 s e
+  para enquanto o mouse ou o foco estão no palco ou na fila. O botão de pausa, ao lado de "Ver
+  mais", fica âmbar quando pausado (WCAG 2.2.2). Com "reduzir movimento", nada troca sozinho e o
+  botão não aparece.
+- **Fundo (pedido do autor, 16/12/2026):** por baixo, a capa do jogo ativo ampliada e desfocada dá a
+  cor; por cima, a arte e as capturas do jogo passam uma a cada 3 s, com 45% de opacidade, dissolvidas
+  para a esquerda, onde ficam a capa e o nome, e um pouco à direita, atrás da fila. A troca cruza em
+  1,2 s, e a imagem atual se aproxima até 108% em 9 s. Continua passando com o mouse em cima, que é
+  quando a pessoa olha o jogo; para com a pausa. Com "reduzir movimento", fica a primeira imagem,
+  parada. Sem imagens, só a capa desfocada.
+
 ## Página de texto
 
 O "Como funciona" (`app/(public)/como-funciona`, peças em `features/how-it-works/`) é o modelo das

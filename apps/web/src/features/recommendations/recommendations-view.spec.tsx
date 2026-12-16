@@ -1,11 +1,12 @@
 import type { RecommendationOverview } from '@indie/contracts';
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sampleGame } from '@/test/catalog';
 import { apiError, sampleUser, stubFetch } from '@/test/fetch';
 import { sampleRecommendation, sampleRecommendationOverview } from '@/test/recommendations';
 import { renderWithQuery } from '@/test/render';
+import { BACKDROP_SLIDE_MS, STAGE_ROTATION_MS } from './for-you-spotlight';
 import { RecommendationsView } from './recommendations-view';
 
 const BALANCED = '/api/recommendations?mode=balanced';
@@ -21,6 +22,21 @@ const discoveryList = sampleRecommendationOverview({
   ],
 });
 
+const recommendationsOf = (names: readonly string[]) =>
+  names.map((name) =>
+    sampleRecommendation({
+      game: sampleGame({ slug: name.toLowerCase().replace(/ /g, '-'), name }),
+      lowKnown: true,
+    }),
+  );
+const FOR_YOU = ['Celeste', 'Hades', 'Tunic', 'Inside', 'Limbo'];
+const forYou = recommendationsOf(FOR_YOU);
+const hiddenGems = recommendationsOf(['Lavaloop', 'Mosa Lina', 'Islets', 'Gris', 'Rain World']);
+
+// O jogo à mostra no palco do "Para você".
+const activeSpot = (container: HTMLElement) =>
+  container.querySelector<HTMLElement>('[data-click-only][data-on]')!;
+
 // Uma API com a sessão no modo Só pelo seu gosto; `reply` responde o resto.
 function stubRecommendations(reply: (path: string, method: string) => Response) {
   return stubFetch((path, method) =>
@@ -31,6 +47,11 @@ function stubRecommendations(reply: (path: string, method: string) => Response) 
 const stubList = (list: RecommendationOverview) => stubRecommendations(() => Response.json(list));
 
 const modeButton = (name: string) => screen.findByRole('button', { name });
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
 
 describe('RecommendationsView', () => {
   it('sem sessão, convida a entrar e volta para as recomendações', async () => {
@@ -199,6 +220,148 @@ describe('RecommendationsView', () => {
       '/recomendacoes/etiqueta-roguelike',
     ]);
     expect(screen.getByRole('link', { name: 'Ver mais: Porque você curte Terror' })).toBeVisible();
+  });
+
+  it('o palco mostra o primeiro da fila, sem motivo nem selos, fora do leitor de tela e do Tab', async () => {
+    stubList(sampleRecommendationOverview({ items: forYou }));
+    const { container } = renderWithQuery(<RecommendationsView />);
+
+    const queue = await screen.findByRole('list', { name: 'Para você' });
+    const links = within(queue).getAllByRole('link');
+    expect(links.map((link) => link.getAttribute('aria-label'))).toEqual(FOR_YOU);
+    expect(links[0]).toHaveAccessibleDescription('25 de jan. de 2018');
+    expect(screen.queryByRole('link', { name: 'Ver a ficha' })).not.toBeInTheDocument();
+
+    const stage = activeSpot(container);
+    expect(stage).toHaveAttribute('data-game-slug', 'celeste');
+    expect(stage).toHaveTextContent('Primeiro da sua lista');
+    expect(stage.closest('[aria-hidden="true"]')).not.toBeNull();
+    for (const link of within(stage).getAllByRole('link', { hidden: true })) {
+      expect(link).toHaveAttribute('tabindex', '-1');
+    }
+    expect(screen.queryByText(/pouco conhecid/i)).toBeNull();
+    expect(screen.queryByText(/Em comum/)).toBeNull();
+  });
+
+  it('o mouse e o foco na fila trocam o jogo do palco, e trocar o modo volta ao primeiro', async () => {
+    stubRecommendations((path, method) => {
+      if (method === 'PATCH') return Response.json({ ...sampleUser, discoveryMode: 'DISCOVERY' });
+      return Response.json(
+        path === DISCOVERY
+          ? sampleRecommendationOverview({ mode: 'DISCOVERY', items: hiddenGems })
+          : sampleRecommendationOverview({ items: forYou }),
+      );
+    });
+    const { container } = renderWithQuery(<RecommendationsView />);
+
+    const links = within(await screen.findByRole('list', { name: 'Para você' })).getAllByRole(
+      'link',
+    );
+    await userEvent.hover(links[2]!);
+    expect(activeSpot(container)).toHaveAttribute('data-game-slug', 'tunic');
+    expect(activeSpot(container)).toHaveTextContent('Terceiro da sua lista');
+
+    act(() => links[3]!.focus());
+    expect(activeSpot(container)).toHaveAttribute('data-game-slug', 'inside');
+
+    await userEvent.click(await modeButton('Fora do óbvio'));
+
+    expect(await screen.findByRole('link', { name: 'Lavaloop' })).toBeInTheDocument();
+    expect(activeSpot(container)).toHaveAttribute('data-game-slug', 'lavaloop');
+    expect(activeSpot(container)).toHaveTextContent('Primeiro da sua lista');
+  });
+
+  it('o palco passa sozinho ao jogo seguinte, para com o mouse em cima e com o botão de pausa', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    stubList(sampleRecommendationOverview({ items: forYou }));
+    const { container } = renderWithQuery(<RecommendationsView />);
+    const queue = await screen.findByRole('list', { name: 'Para você' });
+    const next = () =>
+      act(() => {
+        vi.advanceTimersByTime(STAGE_ROTATION_MS);
+      });
+
+    next();
+    expect(activeSpot(container)).toHaveAttribute('data-game-slug', 'hades');
+
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    await user.hover(within(queue).getAllByRole('link')[4]!);
+    next();
+    expect(activeSpot(container)).toHaveAttribute('data-game-slug', 'limbo');
+
+    await user.unhover(within(queue).getAllByRole('link')[4]!);
+    next();
+    expect(activeSpot(container)).toHaveAttribute('data-game-slug', 'celeste');
+
+    const pause = screen.getByRole('button', { name: 'Pausar a troca automática' });
+    await user.click(pause);
+    expect(pause).toHaveAttribute('aria-pressed', 'true');
+    await user.unhover(pause);
+    act(() => pause.blur());
+    next();
+    expect(activeSpot(container)).toHaveAttribute('data-game-slug', 'celeste');
+
+    await user.click(pause);
+    expect(pause).toHaveAttribute('aria-pressed', 'false');
+    await user.unhover(pause);
+    act(() => pause.blur());
+    next();
+    expect(activeSpot(container)).toHaveAttribute('data-game-slug', 'hades');
+  });
+
+  it('no fundo do palco, a arte e as capturas passam uma a uma, e a pausa para também o fundo', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const [celeste] = recommendationsOf(['Celeste']);
+    stubList(
+      sampleRecommendationOverview({ items: [{ ...celeste!, backdrop: ['ar1', 'sc1', 'sc2'] }] }),
+    );
+    const { container } = renderWithQuery(<RecommendationsView />);
+    await screen.findByRole('list', { name: 'Para você' });
+    const backdrop = () => container.querySelector('img[data-on]')?.getAttribute('src');
+    const next = () =>
+      act(() => {
+        vi.advanceTimersByTime(BACKDROP_SLIDE_MS);
+      });
+
+    expect(backdrop()).toContain('/ar1.jpg');
+    next();
+    expect(backdrop()).toContain('/sc1.jpg');
+
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const pause = screen.getByRole('button', { name: 'Pausar a troca automática' });
+    await user.click(pause);
+    next();
+    expect(backdrop()).toContain('/sc1.jpg');
+
+    await user.click(pause);
+    next();
+    expect(backdrop()).toContain('/sc2.jpg');
+    next();
+    expect(backdrop()).toContain('/ar1.jpg');
+  });
+
+  it('com "reduzir movimento", o palco e o fundo não trocam sozinhos e não há botão de pausa', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query.includes('reduce'),
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+    stubList(
+      sampleRecommendationOverview({
+        items: [{ ...forYou[0]!, backdrop: ['ar1', 'sc1'] }, ...forYou.slice(1)],
+      }),
+    );
+    const { container } = renderWithQuery(<RecommendationsView />);
+    await screen.findByRole('list', { name: 'Para você' });
+
+    act(() => {
+      vi.advanceTimersByTime(STAGE_ROTATION_MS * 2);
+    });
+
+    expect(activeSpot(container)).toHaveAttribute('data-game-slug', 'celeste');
+    expect(container.querySelector('img[data-on]')?.getAttribute('src')).toContain('/ar1.jpg');
+    expect(screen.queryByRole('button', { name: 'Pausar a troca automática' })).toBeNull();
   });
 
   it('nas prateleiras, mostra as capas com o nome no link e abaixo da capa, sem selos nem motivo', async () => {

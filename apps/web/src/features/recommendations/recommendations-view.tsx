@@ -8,6 +8,7 @@ import { SessionGate, useClearAccountWhenUnauthorized } from '@/features/auth/se
 import { CoverRow } from '@/features/games/cover-row';
 import { TrackedList } from '@/features/metrics/tracked-list';
 import { AmbientLight } from './ambient-light';
+import { ForYouSpotlight } from './for-you-spotlight';
 import { useModeDial, useRecommendationOverview } from './hooks';
 import { listHref, listKind, listTitle, RECOMMENDATIONS_PATH } from './lists';
 import {
@@ -79,9 +80,9 @@ function Recommendations({ mode }: { mode: DiscoveryMode }) {
   );
 }
 
-// A principal no topo e as prateleiras na ordem da API (por jogo, por interesse e "Em breve"); a
-// API já tirou as repetições. Todas são fileiras de capas; os cartões completos, com o motivo e os
-// selos, ficam no "ver mais". Enquanto o modo novo carrega, as listas do anterior esmaecem; as do
+// A principal no topo, no palco com a fila, e as prateleiras na ordem da API (por jogo, por interesse
+// e "Em breve"); a API já tirou as repetições. As prateleiras são fileiras de capas; os cartões
+// completos, com o motivo e os selos, ficam no "ver mais". Enquanto o modo novo carrega, as listas do anterior esmaecem; as do
 // novo entram com um fade, porque a chave do bloco é o modo.
 function RecommendedGames({
   overview: { mode, basis, main, shelves },
@@ -99,15 +100,18 @@ function RecommendedGames({
       className="mt-4 animate-[enter-fade_420ms_var(--ease-out-soft)_backwards] space-y-10 transition-[opacity,filter] duration-280 aria-busy:opacity-42 aria-busy:saturate-60 md:mt-6 xl:mt-10"
     >
       <BasisNote basis={basis} mode={mode} />
-      <ListSection listKey="main" title={listTitle('main')} hasMore={main.hasMore}>
-        {main.items.length > 0 ? (
-          <TrackedList list="MAIN" mode={mode} page="RECOMMENDATIONS" games={slugsOf(main.items)}>
-            <CoverRow items={main.items} />
-          </TrackedList>
-        ) : (
+      {main.items.length > 0 ? (
+        <ForYouSpotlight
+          items={main.items}
+          mode={mode}
+          hasMore={main.hasMore}
+          updating={updating}
+        />
+      ) : (
+        <ListSection listKey="main" title={listTitle('main')} hasMore={main.hasMore}>
           <p>{NO_MAIN_ITEMS}</p>
-        )}
-      </ListSection>
+        </ListSection>
+      )}
       {shelves.map((shelf) => (
         <ListSection
           key={shelf.key}

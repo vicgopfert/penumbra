@@ -2,7 +2,7 @@ import type { ProductPage } from '@indie/contracts';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { GAME_SLUG_ATTRIBUTE } from './game-slug-attribute';
+import { CLICK_ONLY_ATTRIBUTE, GAME_SLUG_ATTRIBUTE } from './game-slug-attribute';
 import { TrackedList } from './tracked-list';
 import { track } from './tracker';
 
@@ -110,6 +110,35 @@ describe('TrackedList', () => {
       position: 2,
       page: 'RECOMMENDATION_LIST',
       listPage: 3,
+    });
+  });
+
+  it('um item só de clique não conta exibição, mas conta o clique na posição do jogo', async () => {
+    render(
+      <TrackedList list="MAIN" mode="BALANCED" games={['celeste', 'hades']} page="RECOMMENDATIONS">
+        <div {...{ [GAME_SLUG_ATTRIBUTE]: 'hades', [CLICK_ONLY_ATTRIBUTE]: '' }}>
+          <a href="#palco" onClick={(event) => event.preventDefault()}>
+            palco
+          </a>
+        </div>
+        <ul>
+          <li {...{ [GAME_SLUG_ATTRIBUTE]: 'celeste' }}>celeste</li>
+          <li {...{ [GAME_SLUG_ATTRIBUTE]: 'hades' }}>hades</li>
+        </ul>
+      </TrackedList>,
+    );
+
+    expect(observed.targets.map((target) => target.textContent)).toEqual(['celeste', 'hades']);
+
+    await userEvent.setup().click(screen.getByRole('link', { name: 'palco' }));
+
+    expect(tracked).toHaveBeenCalledWith({
+      kind: 'RECOMMENDATION_CLICK',
+      game: 'hades',
+      list: 'MAIN',
+      mode: 'BALANCED',
+      position: 2,
+      page: 'RECOMMENDATIONS',
     });
   });
 
