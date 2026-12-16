@@ -1,3 +1,4 @@
+import type { Recommendation } from '@indie/contracts';
 import { NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { DiscoveryMode, ListType } from '../../generated/prisma/client';
 import type { CatalogRepository } from '../catalog/catalog.repository';
@@ -12,6 +13,7 @@ import {
   LIST_NOT_FOUND,
 } from './generate-recommendations.use-case';
 import type {
+  BackdropMediaRow,
   RecommendationRepository,
   RecommendedGameRow,
   UnindexedGame,
@@ -47,10 +49,18 @@ const labels = new FeatureLabels(
   }),
 );
 
+const withoutBackdrop = ({ backdrop, ...item }: Recommendation) => {
+  expect(backdrop).toEqual([]);
+  return item;
+};
+
 const slugOf = (id: string) => id.replace(/^g-/, '');
 
 // O banco: o estado do usuário e os jogos, com os atributos de cada um.
-class FakeRepository implements Pick<RecommendationRepository, 'findUserState' | 'findGames'> {
+class FakeRepository implements Pick<
+  RecommendationRepository,
+  'findUserState' | 'findGames' | 'findBackdropMedia'
+> {
   state: Omit<UserState, 'unindexedGames'> = {
     ratings: [],
     listEntries: [],
@@ -59,6 +69,13 @@ class FakeRepository implements Pick<RecommendationRepository, 'findUserState' |
   outOfCatalog = new Set<string>();
   // O que o banco guarda dos jogos que saíram do índice; sem entrada, os do catálogo de pontuação.
   unindexedSources = new Map<string, UnindexedGame>();
+  backdropMedia: BackdropMediaRow[] = [];
+  backdropSlugs: string[][] = [];
+
+  findBackdropMedia(slugs: string[]): Promise<BackdropMediaRow[]> {
+    this.backdropSlugs.push(slugs);
+    return Promise.resolve(this.backdropMedia.filter(({ game }) => slugs.includes(game.slug)));
+  }
 
   findUserState(_userId: string, isIndexed: (gameId: string) => boolean): Promise<UserState> {
     const gameIds = [...this.state.ratings, ...this.state.listEntries].map(({ gameId }) => gameId);
@@ -171,7 +188,9 @@ describe('GenerateRecommendationsUseCase', () => {
     await expect(pageOf('upcoming')).rejects.toThrow(new NotFoundException(LIST_NOT_FOUND));
     const page = await pageOf('main');
     expect(page.basis).toBe('popular');
-    expect(page.items.slice(0, result.main.items.length)).toEqual(result.main.items);
+    expect(page.items.slice(0, result.main.items.length)).toEqual(
+      result.main.items.map(withoutBackdrop),
+    );
   });
 
   it('acha as preferências pelo id do atributo e explica com o nome em português', async () => {
@@ -273,6 +292,22 @@ describe('GenerateRecommendationsUseCase', () => {
 
     expect(before).toContain('spelunky');
     expect(after).toEqual(before.filter((slug) => slug !== 'spelunky'));
+  });
+
+  it('só a lista principal da visão geral traz o fundo do palco, com a arte e as capturas', async () => {
+    rate('dead-cells', 5);
+    const first = slugs(await execute())[0]!;
+    repository.backdropMedia = [
+      { kind: 'SCREENSHOT', position: 0, externalId: 'sc1', game: { slug: first } },
+      { kind: 'ARTWORK', position: 0, externalId: 'ar1', game: { slug: first } },
+    ];
+
+    const { main, shelves } = await execute();
+
+    expect(main.items[0]!.backdrop).toEqual(['ar1', 'sc1']);
+    expect(main.items.slice(1).every(({ backdrop }) => backdrop?.length === 0)).toBe(true);
+    expect(shelves.flatMap(({ items }) => items).some((item) => 'backdrop' in item)).toBe(false);
+    expect((await pageOf('main')).items.some((item) => 'backdrop' in item)).toBe(false);
   });
 
   it('usa o modo pedido e só marca "pouco conhecido" no modo Descobertas', async () => {
@@ -481,8 +516,10 @@ describe('GenerateRecommendationsUseCase', () => {
         );
 
         expect(previewed.shelves).toHaveLength(sizes.shelves);
+        expect(repository.backdropSlugs).toHaveLength(1);
         expect(previewed).toEqual({
           ...account,
+          main: { ...account.main, items: account.main.items.map(withoutBackdrop) },
           shelves: account.shelves.slice(0, sizes.shelves),
         });
       },

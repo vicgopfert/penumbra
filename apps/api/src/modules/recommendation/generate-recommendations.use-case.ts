@@ -9,6 +9,7 @@ import { Inject, Injectable, NotFoundException, ServiceUnavailableException } fr
 import { type DiscoveryMode, ListType } from '../../generated/prisma/client';
 import { CatalogService } from '../catalog/catalog.service';
 import { FeatureLabels } from '../catalog/feature-labels';
+import { backdropsBySlug } from './backdrop';
 import { type ContentIndex, hiddenPositionsOf } from './content-index';
 import { ContentIndexService } from './content-index.service';
 import { type RecommendedGameRow, RecommendationRepository } from './recommendation.repository';
@@ -48,7 +49,22 @@ export class GenerateRecommendationsUseCase {
   async overview(userId: string, mode: DiscoveryMode): Promise<RecommendationOverview> {
     const result = await this.recommend(userId, mode);
     if (result === null) return { mode, basis: 'empty', main: NO_ITEMS, shelves: [] };
-    return this.shape(result, mode, this.config.lists);
+    return this.withBackdrops(await this.shape(result, mode, this.config.lists));
+  }
+
+  // Só a visão geral da conta tem o palco: a prévia e o "ver mais" ficam sem a consulta a mais.
+  private async withBackdrops(overview: RecommendationOverview): Promise<RecommendationOverview> {
+    const { items } = overview.main;
+    const backdrops = backdropsBySlug(
+      await this.repository.findBackdropMedia(items.map(({ game }) => game.slug)),
+    );
+    return {
+      ...overview,
+      main: {
+        ...overview.main,
+        items: items.map((item) => ({ ...item, backdrop: backdrops.get(item.game.slug) ?? [] })),
+      },
+    };
   }
 
   // A prévia do "experimentar" (B-105): o mesmo núcleo, sem conta e sem gravar nada. Os jogos

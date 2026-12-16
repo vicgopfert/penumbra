@@ -1696,3 +1696,27 @@ Depois do merge do PR #129, com a sessão do autor e só com leituras:
 - A página de recomendações e o "ver mais" não têm rolagem lateral a 375, 768 e 1280 px.
 - Sem sessão, a prévia do "Experimentar" (B-105) mostra só as 2 primeiras prateleiras, e "Em breve",
   a última, não aparece nela.
+
+## Fundo do palco (B-140)
+
+Na página de recomendações, "Para você" virou um palco com o jogo em destaque e uma fila com os
+5 jogos (`docs/identidade-visual.md`, seção "Recomendações"). A pedido do autor (16/12/2026), o fundo
+do palco passa a arte e as capturas do jogo ativo, uma a uma, como nas vitrines de loja.
+
+- **Contrato:** cada `Recommendation` ganhou o campo opcional `backdrop`, com ids de imagem da CDN
+  da IGDB: a arte primeiro e depois as primeiras capturas, até `STAGE_BACKDROP_SCREENSHOTS` (4).
+  Vem só nos jogos da lista principal da visão geral (`GET /api/recommendations`); as prateleiras,
+  o "ver mais" e a prévia do "Experimentar" (B-105) ficam sem ele. Opcional porque a Vercel publica
+  a web antes de o Render publicar a API, como no B-58 e no B-134: sem o campo, a web usa o fundo
+  de antes, a capa desfocada.
+- **Consulta:** uma a mais por visão geral, depois de montar a resposta, só com os 5 jogos de
+  "Para você": `GameMedia` pelo slug do jogo, só `ARTWORK` e `SCREENSHOT`. São até 8 capturas e 1
+  arte por jogo gravadas (B-134), então até 45 linhas. A ordem e o corte ficam numa função pura
+  (`recommendation/backdrop.ts`), com o mesmo filtro de formato de id da ficha.
+- **Tempo local (16/12/2026):** a rota inteira, no modo Só pelo seu gosto, com a conta de teste e os
+  5 jogos com fundo, teve mediana de 40 ms e p90 de 68 ms em 30 pedidos seguidos pelo navegador,
+  depois de um de aquecimento. A comparação com a rota de antes fica para a conferência em produção.
+- **Na web:** só o jogo ativo e os vizinhos montam as imagens, e de cada um só a imagem atual e as
+  vizinhas; o `sizes` pede no máximo a de 1280 px, porque a imagem fica apagada atrás do palco.
+- **Trailer:** avaliado e não feito pelo YouTube (privacidade, elementos do player, peso e
+  movimento); ficou para o B-146, com vídeo próprio.

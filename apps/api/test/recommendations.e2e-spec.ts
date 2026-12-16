@@ -117,6 +117,33 @@ describe('Recomendações (GET /recommendations)', () => {
     expect(others.every(({ steamReviews }) => steamReviews === null)).toBe(true);
   });
 
+  it('os jogos de "Para você" trazem o fundo do palco: a arte e as capturas gravadas', async () => {
+    const inside = await prisma.game.findUniqueOrThrow({ where: { slug: 'inside' } });
+    await prisma.gameMedia.createMany({
+      data: [
+        { gameId: inside.id, kind: 'SCREENSHOT', position: 1, externalId: 'sc2' },
+        { gameId: inside.id, kind: 'SCREENSHOT', position: 0, externalId: 'sc1' },
+        { gameId: inside.id, kind: 'ARTWORK', position: 0, externalId: 'ar1' },
+        { gameId: inside.id, kind: 'VIDEO', position: 0, externalId: 'dQw4w9WgXcQ' },
+      ],
+    });
+    await helpers
+      .as(jogadora)
+      .put('/api/me/preferences', { genres: ['puzzle', 'platform'], themes: ['horror'] });
+
+    const items = (await recommendations()).main.items;
+
+    expect(items.find(({ game }) => game.slug === 'inside')?.backdrop).toEqual([
+      'ar1',
+      'sc1',
+      'sc2',
+    ]);
+    expect(
+      items.filter(({ game }) => game.slug !== 'inside').map(({ backdrop }) => backdrop),
+    ).toEqual(expect.arrayContaining([[]]));
+    expect((await listPage('main')).items.every((item) => item.backdrop === undefined)).toBe(true);
+  });
+
   // A consulta das recomendações é SQL e não é conferida pelo tipo. A resposta não serve para
   // comparar: o serviço escreve todo campo do resumo, com null quando a coluna falta. Por isso a
   // comparação é na linha que sai do banco, contra a mesma busca pelo `gameSummarySelect`.
@@ -187,7 +214,8 @@ describe('Recomendações (GET /recommendations)', () => {
     ]);
     const page = await listPage('main');
     expect(page.basis).toBe('popular');
-    expect(page.items.slice(0, list.main.items.length)).toEqual(list.main.items);
+    // A visão geral traz a mais o fundo do palco.
+    expect(list.main.items).toMatchObject(page.items.slice(0, list.main.items.length));
   });
 
   it('sem modo na consulta, usa o salvo; com modo, usa o pedido sem gravá-lo', async () => {
