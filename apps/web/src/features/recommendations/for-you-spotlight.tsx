@@ -13,6 +13,7 @@ import { TrackedList } from '@/features/metrics/tracked-list';
 import { igdbImageUrl, igdbWideSrcSet } from '@/lib/igdb';
 import { cn } from '@/lib/utils';
 import { listHref, listTitle } from './lists';
+import { MoreLink } from './shelves';
 
 // O tempo de cada jogo no palco na troca automática.
 export const STAGE_ROTATION_MS = 6000;
@@ -232,18 +233,7 @@ function Queue({
               )}
             </button>
           )}
-          {moreHref && (
-            <Link
-              href={moreHref}
-              className="group inline-flex items-center gap-1.5 text-sm font-semibold max-xl:min-h-11"
-            >
-              Ver mais<span className="sr-only">: {title}</span>
-              <ArrowRight
-                aria-hidden
-                className="size-4 text-lume transition-[translate] duration-160 group-hover:translate-x-0.75"
-              />
-            </Link>
-          )}
+          {moreHref && <MoreLink href={moreHref} title={title} className="max-xl:min-h-11" />}
         </div>
       </div>
       <ul

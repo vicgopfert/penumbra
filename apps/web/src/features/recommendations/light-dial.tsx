@@ -167,3 +167,39 @@ function DialEclipse({ mode, className }: { mode: DiscoveryMode; className?: str
     </svg>
   );
 }
+
+// A barra do modo, fixa logo abaixo do cabeçalho enquanto o dial está fora da tela: "Modo" e os
+// três botões, com o eclipse de cada um; o nome aparece em todos a partir de 768 px e, abaixo, só no
+// ativo (nos outros, vai para o leitor de tela). Os mesmos botões de alternar e o mesmo estado do
+// dial. Entra descendo 8 px em 280 ms; com "reduzir movimento", aparece direto.
+export function ModeBar({ dial: { mode, shown, saving, onSelect } }: { dial: ModeDialState }) {
+  return (
+    <div className="pointer-events-none fixed inset-x-0 top-16 z-30 motion-safe:animate-[mode-bar-in_280ms_var(--ease-out-soft)]">
+      <div className="shell flex justify-center py-2.5 max-md:bg-[linear-gradient(var(--color-umbra-900)_70%,transparent)]">
+        <div
+          role="group"
+          aria-label="Modo de descoberta"
+          className="pointer-events-auto flex items-center gap-1 rounded-full bg-umbra-850/86 py-2 pr-2 pl-3.5 shadow-[inset_0_0_0_1px_var(--color-umbra-700),0_12px_32px_-16px_rgb(0_0_0/0.8)] backdrop-blur-md md:gap-2"
+        >
+          <span aria-hidden="true" className="eyebrow mr-1">
+            Modo
+          </span>
+          {DISCOVERY_MODE_TEXTS.map(({ mode: option, name }) => (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={option === mode}
+              aria-disabled={saving || undefined}
+              data-lit={option === shown || undefined}
+              onClick={() => !saving && option !== mode && onSelect(option)}
+              className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[0.8125rem] font-semibold text-mist transition-colors duration-160 hover:text-light data-lit:bg-umbra-700 data-lit:text-light"
+            >
+              <Eclipse {...MODE_ECLIPSE[option]} cutout className="size-4" />
+              <span className={cn(option !== shown && 'max-md:sr-only')}>{name}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -331,6 +331,14 @@
   }
 }
 
+/* A barra do modo das recomendações desce do cabeçalho. */
+@keyframes mode-bar-in {
+  from {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+
 /* A deriva do mosaico do topo da coleção: o grid girado e ampliado anda devagar, ida e volta. */
 @keyframes mosaic-drift {
   from {

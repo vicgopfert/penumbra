@@ -391,7 +391,7 @@ describe('RecommendationsView', () => {
     renderWithQuery(<RecommendationsView />);
 
     const shelf = await screen.findByRole('region', { name: 'Porque você curte Terror' });
-    const links = within(shelf).getAllByRole('link', { name: /^(?!Ver mais)/ });
+    const links = within(shelf).getAllByRole('link', { name: /^(?!Ver mais|Ver a lista toda)/ });
     expect(links.map((a) => a.getAttribute('aria-label'))).toEqual([
       'Darkwood',
       'Inside',
@@ -404,6 +404,137 @@ describe('RecommendationsView', () => {
     expect(within(shelf).queryByText('Pouco conhecido')).not.toBeInTheDocument();
     expect(within(shelf).queryByText(/Recomendado por/)).not.toBeInTheDocument();
     expect(links[4]).toHaveTextContent('Sem Capa');
+    expect(within(shelf).getByRole('link', { name: /^Ver a lista toda/ })).toHaveAttribute(
+      'href',
+      '/recomendacoes/tema-horror',
+    );
+  });
+
+  it('o título da prateleira acende o jogo ou o atributo, com o texto completo igual', async () => {
+    stubList(
+      sampleRecommendationOverview({
+        shelves: [
+          {
+            key: 'game:hollow-knight',
+            kind: 'liked-game',
+            feature: null,
+            game: { slug: 'hollow-knight', name: 'Hollow Knight', inCatalog: true },
+            items: recommendationsOf(['Ori']),
+            hasMore: false,
+          },
+        ],
+      }),
+    );
+    renderWithQuery(<RecommendationsView />);
+
+    const heading = await screen.findByRole('heading', {
+      name: 'Porque você gostou de Hollow Knight',
+    });
+    expect(within(heading).getByText('Hollow Knight')).toHaveClass('text-lume');
+    const shelf = screen.getByRole('region', { name: 'Porque você gostou de Hollow Knight' });
+    expect(within(shelf).queryByRole('link', { name: /^Ver a lista toda/ })).toBeNull();
+  });
+
+  it('"Em breve" é uma linha do tempo pela data prevista, com a data no lugar do ano', async () => {
+    const soon = (slug: string, firstReleaseDate: string | null) =>
+      sampleRecommendation({
+        game: sampleGame({
+          slug,
+          name: slug,
+          releaseStatus: 'UPCOMING',
+          firstReleaseDate,
+          releaseDatePrecision: firstReleaseDate ? 'YEAR' : null,
+        }),
+      });
+    stubList(
+      sampleRecommendationOverview({
+        shelves: [
+          {
+            key: 'upcoming',
+            kind: 'upcoming',
+            feature: null,
+            items: [
+              soon('kemuri', '2027-12-31'),
+              soon('gurei', '2026-12-31'),
+              soon('noita', null),
+              soon('tunic', '2027-12-31'),
+            ],
+            hasMore: true,
+          },
+        ],
+      }),
+    );
+    const { container } = renderWithQuery(<RecommendationsView />);
+
+    const shelf = await screen.findByRole('region', { name: 'Em breve no seu gosto' });
+    expect(within(shelf).getByRole('link', { name: 'kemuri' })).toHaveAccessibleDescription(
+      'Previsto para 2027',
+    );
+    expect(within(shelf).getByRole('link', { name: 'noita' })).toHaveAccessibleDescription(
+      'Sem data prevista',
+    );
+    // Na linha do tempo, pela data prevista, e os sem data no fim.
+    expect(
+      within(shelf)
+        .getAllByRole('link', { name: /^(?!Ver mais)/ })
+        .map((link) => link.getAttribute('aria-label')),
+    ).toEqual(['gurei', 'kemuri', 'tunic', 'noita']);
+    const years = [...container.querySelectorAll('li [aria-hidden="true"]')]
+      .map((marker) => marker.textContent)
+      .filter((text) => /^(\d{4}|Sem data)$/.test(text ?? ''));
+    expect(years).toEqual(['2026', '2027', 'Sem data']);
+    expect(
+      within(shelf).getByRole('link', { name: 'Ver mais: Em breve no seu gosto' }),
+    ).toBeVisible();
+  });
+
+  it('a barra do modo só entra quando o dial passa para cima do cabeçalho', async () => {
+    // Cada lista das métricas também observa; a barra responde ao observador do dial.
+    const observers: { target?: Element; callback: IntersectionObserverCallback }[] = [];
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        private readonly entry: (typeof observers)[number];
+        constructor(callback: IntersectionObserverCallback) {
+          this.entry = { callback };
+          observers.push(this.entry);
+        }
+        observe(target: Element) {
+          this.entry.target ??= target;
+        }
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    const report = (entry: Partial<IntersectionObserverEntry>) => {
+      const dial = observers.find(({ target }) => target?.querySelector('[role="group"]'));
+      act(() => dial!.callback([entry as IntersectionObserverEntry], {} as IntersectionObserver));
+    };
+    stubList(sampleRecommendationOverview());
+    renderWithQuery(<RecommendationsView />);
+    await screen.findByRole('link', { name: 'Celeste' });
+    const groups = () => screen.getAllByRole('group', { name: 'Modo de descoberta' });
+    expect(groups()).toHaveLength(1);
+
+    report({ isIntersecting: false, boundingClientRect: { top: -300 } as DOMRect });
+    expect(groups()).toHaveLength(2);
+    expect(within(groups()[1]!).getByRole('button', { name: 'Só pelo seu gosto' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+
+    report({ isIntersecting: true, boundingClientRect: { top: 120 } as DOMRect });
+    expect(groups()).toHaveLength(1);
+  });
+
+  it('enquanto carrega, mostra os esqueletos e avisa o leitor de tela', async () => {
+    stubRecommendations(() => new Promise<Response>(() => {}) as unknown as Response);
+    renderWithQuery(<RecommendationsView />);
+
+    expect(await screen.findByText('Carregando suas recomendações…')).toHaveAttribute(
+      'role',
+      'status',
+    );
   });
 
   it('trocar o modo grava a escolha e depois traz a lista do modo novo', async () => {
