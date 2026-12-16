@@ -1,4 +1,4 @@
-import type { Recommendation } from '@indie/contracts';
+import type { Recommendation, RecommendationShelf } from '@indie/contracts';
 import { NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { DiscoveryMode, ListType } from '../../generated/prisma/client';
 import type { CatalogRepository } from '../catalog/catalog.repository';
@@ -52,6 +52,12 @@ const labels = new FeatureLabels(
 const withoutBackdrop = ({ backdrop, ...item }: Recommendation) => {
   expect(backdrop).toEqual([]);
   return item;
+};
+
+// Só a visão geral da conta traz os jogos seguintes de cada prateleira (B-140).
+const withoutMore = ({ more, ...shelf }: RecommendationShelf) => {
+  expect(more).toBeDefined();
+  return shelf;
 };
 
 const slugOf = (id: string) => id.replace(/^g-/, '');
@@ -375,6 +381,20 @@ describe('GenerateRecommendationsUseCase', () => {
       expect(page.items.map(({ game }) => game.slug)).toEqual(expect.arrayContaining(horrorInMain));
     });
 
+    it('cada prateleira traz os jogos seguintes do "ver mais", sem os mostrados, até 29 no total', async () => {
+      const { shelves } = await execute(index, DiscoveryMode.BALANCED, small);
+      const horrorShelf = shelves.find(({ key }) => key === 'theme:horror')!;
+      const page = await pageOf('theme:horror', 1, index, small);
+      const shown = new Set(horrorShelf.items.map(({ game }) => game.slug));
+
+      expect(horrorShelf.more).toEqual(
+        page.items.filter(({ game }) => !shown.has(game.slug)).slice(0, 29 - shown.size),
+      );
+      for (const shelf of shelves) {
+        expect(shelf.items.length + shelf.more!.length).toBeLessThanOrEqual(29);
+      }
+    });
+
     it('responde 404 para a chave que não é uma lista atual do perfil', async () => {
       for (const key of ['genre:shooter', 'theme:nada', 'horror', 'genre:indie', 'GENRE:rpg']) {
         await expect(pageOf(key, 1, index)).rejects.toThrow(new NotFoundException(LIST_NOT_FOUND));
@@ -520,8 +540,9 @@ describe('GenerateRecommendationsUseCase', () => {
         expect(previewed).toEqual({
           ...account,
           main: { ...account.main, items: account.main.items.map(withoutBackdrop) },
-          shelves: account.shelves.slice(0, sizes.shelves),
+          shelves: account.shelves.slice(0, sizes.shelves).map(withoutMore),
         });
+        expect(previewed.shelves.every((shelf) => shelf.more === undefined)).toBe(true);
       },
     );
 

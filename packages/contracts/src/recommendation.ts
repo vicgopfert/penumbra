@@ -91,6 +91,15 @@ const listItems = {
   hasMore: z.boolean(),
 };
 
+// Na visão geral, cada prateleira pode trazer os jogos seguintes da lista completa (B-140), sem os
+// mostrados, para o trilho com setas: até SHELF_TRACK_SIZE jogos contando os mostrados.
+export const SHELF_TRACK_SIZE = 29;
+
+const shelfItems = {
+  ...listItems,
+  more: z.array(RecommendationSchema).max(SHELF_TRACK_SIZE).optional(),
+};
+
 // Na visão geral, na ordem da página (por jogo, por interesse e "Em breve"), os itens já vêm sem
 // os jogos que apareceram antes.
 export const RecommendationShelfSchema = z.discriminatedUnion('kind', [
@@ -99,19 +108,19 @@ export const RecommendationShelfSchema = z.discriminatedUnion('kind', [
     kind: z.literal('liked-game'),
     feature: z.null(),
     game: RecommendationLikedGameSchema,
-    ...listItems,
+    ...shelfItems,
   }),
   z.object({
     key: z.string().regex(/^(genre|theme|tag):/),
     kind: z.literal('interest'),
     feature: RecommendationFeatureSchema,
-    ...listItems,
+    ...shelfItems,
   }),
   z.object({
     key: z.literal('upcoming'),
     kind: z.literal('upcoming'),
     feature: z.null(),
-    ...listItems,
+    ...shelfItems,
   }),
 ]);
 
