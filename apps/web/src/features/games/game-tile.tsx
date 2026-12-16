@@ -1,5 +1,5 @@
 import type { FeatureLabel, GameSummary } from '@indie/contracts';
-import { Lightbulb, Shapes } from 'lucide-react';
+import { CalendarDays, Lightbulb, Shapes } from 'lucide-react';
 import Link from 'next/link';
 import { useId } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils';
 import { COVER_FRAME, CoverGlow } from './cover-light';
 import { GameCover } from './game-cover';
 import { hasReleaseBadge, ReleaseBadge } from './release-badge';
+import { releaseLabel } from './release-label';
 
 // Com ponteiro, a faixa sobe sobre a base da capa no hover e no foco, no fundo de umbra-950 a 88%
 // ou mais sob o texto; no toque, o motivo é uma linha abaixo do ano, sempre visível. relative põe a
@@ -50,7 +51,8 @@ const LOW_KNOWN_WRAP = cn(
 
 // A variante Capa: o link inteiro tem o nome do jogo como nome acessível, e o ano, o gênero, os
 // selos e o motivo entram como descrição. lit deixa a capa acesa em repouso (o destaque do "Para
-// você" da página inicial); textClassName ajusta a largura do nome e do ano numa capa estreita, e metaClassName, só a do ano.
+// você" da página inicial); release troca o ano e o gênero pela data de lançamento num chip ("Em
+// breve" das recomendações); textClassName ajusta a largura do nome e do ano numa capa estreita, e metaClassName, só a do ano.
 export function GameTile({
   game,
   reason,
@@ -58,6 +60,7 @@ export function GameTile({
   badges = true,
   eager = false,
   lit = false,
+  release = false,
   textClassName,
   metaClassName,
 }: {
@@ -67,13 +70,14 @@ export function GameTile({
   badges?: boolean;
   eager?: boolean;
   lit?: boolean;
+  release?: boolean;
   textClassName?: string | undefined;
   metaClassName?: string | undefined;
 }) {
   const id = useId();
-  const meta = [game.firstReleaseDate?.slice(0, 4), game.genres[0]?.name]
-    .filter(Boolean)
-    .join(' · ');
+  const meta = release
+    ? releaseLabel(game)
+    : [game.firstReleaseDate?.slice(0, 4), game.genres[0]?.name].filter(Boolean).join(' · ');
   const releaseBadge = badges && hasReleaseBadge(game);
   const showLowKnown = badges && lowKnown;
   const hasBadges = releaseBadge || showLowKnown;
@@ -127,7 +131,16 @@ export function GameTile({
       >
         {game.name}
       </span>
-      {meta && (
+      {meta && release && (
+        <span
+          id={`${id}-meta`}
+          className="mt-0.5 inline-flex min-h-6 items-center gap-1.25 justify-self-start rounded-xl bg-lume-tint px-2.25 py-1 text-xs leading-tight font-semibold text-lume-bright tabular-nums"
+        >
+          <CalendarDays aria-hidden className="size-3.25 shrink-0" />
+          {meta}
+        </span>
+      )}
+      {meta && !release && (
         <span
           id={`${id}-meta`}
           className={cn('text-xs text-ash tabular-nums', textClassName, metaClassName)}

@@ -8,12 +8,13 @@ import { getRecommendationOverview, getRecommendationPage, saveDiscoveryMode } f
 // muda lá vale nas próximas listas.
 export const RECOMMENDATIONS_QUERY_KEY = ['recommendations'] as const;
 
-export function useRecommendationOverview(mode: DiscoveryMode) {
+export function useRecommendationOverview(mode: DiscoveryMode, enabled = true) {
   return useQuery({
     queryKey: [...RECOMMENDATIONS_QUERY_KEY, 'overview', mode],
     queryFn: () => getRecommendationOverview(mode),
     // Ao trocar o modo, a lista anterior fica na tela até a nova chegar.
     placeholderData: keepPreviousData,
+    enabled,
   });
 }
 
@@ -37,3 +38,19 @@ export function useSaveDiscoveryMode() {
     },
   });
 }
+
+// O estado do dial e da luz da página (B-140): a placa, o eclipse e a luz vão ao modo escolhido no
+// clique e voltam ao gravado se a gravação falhar; os botões pressionados e as listas seguem o
+// modo gravado.
+export function useModeDial(mode: DiscoveryMode, onSaved?: () => void) {
+  const save = useSaveDiscoveryMode();
+  return {
+    mode,
+    shown: save.isPending ? save.variables : mode,
+    saving: save.isPending,
+    error: save.isError ? save.error : null,
+    onSelect: (next: DiscoveryMode) => save.mutate(next, { onSuccess: () => onSaved?.() }),
+  };
+}
+
+export type ModeDial = ReturnType<typeof useModeDial>;

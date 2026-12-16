@@ -1,9 +1,11 @@
 import { z } from 'zod';
 import { DISCOVERY_MODES } from './auth';
-import { FeatureLabelSchema, GameSummarySchema, positiveInt } from './catalog';
+import { FeatureLabelSchema, GameSummarySchema, ImageIdSchema, positiveInt } from './catalog';
 import { LibraryGameSchema } from './library';
 
 export const RECOMMENDATION_REASONS_MAX = 3;
+// As capturas do fundo do palco de "Para você", depois da arte (B-140).
+export const STAGE_BACKDROP_SCREENSHOTS = 4;
 // Além do teto da lista a página vem vazia; este é só o limite do parâmetro.
 export const RECOMMENDATIONS_PAGE_MAX = 1000;
 
@@ -49,6 +51,12 @@ export const RecommendationSchema = z.object({
   // Só no modo DISCOVERY (Fora do óbvio na interface): o jogo ficaria fora da lista se ela fosse
   // montada só pela similaridade.
   lowKnown: z.boolean(),
+  // O fundo do palco de "Para você" (B-140): a arte e as primeiras capturas, só nos jogos da lista
+  // principal da visão geral. Opcional: a Vercel publica a web antes de o Render publicar a API.
+  backdrop: z
+    .array(ImageIdSchema)
+    .max(STAGE_BACKDROP_SCREENSHOTS + 1)
+    .optional(),
 });
 
 export type Recommendation = z.infer<typeof RecommendationSchema>;
@@ -83,6 +91,15 @@ const listItems = {
   hasMore: z.boolean(),
 };
 
+// Na visão geral, cada prateleira pode trazer os jogos seguintes da lista completa (B-140), sem os
+// mostrados, para o trilho com setas: até SHELF_TRACK_SIZE jogos contando os mostrados.
+export const SHELF_TRACK_SIZE = 29;
+
+const shelfItems = {
+  ...listItems,
+  more: z.array(RecommendationSchema).max(SHELF_TRACK_SIZE).optional(),
+};
+
 // Na visão geral, na ordem da página (por jogo, por interesse e "Em breve"), os itens já vêm sem
 // os jogos que apareceram antes.
 export const RecommendationShelfSchema = z.discriminatedUnion('kind', [
@@ -91,19 +108,19 @@ export const RecommendationShelfSchema = z.discriminatedUnion('kind', [
     kind: z.literal('liked-game'),
     feature: z.null(),
     game: RecommendationLikedGameSchema,
-    ...listItems,
+    ...shelfItems,
   }),
   z.object({
     key: z.string().regex(/^(genre|theme|tag):/),
     kind: z.literal('interest'),
     feature: RecommendationFeatureSchema,
-    ...listItems,
+    ...shelfItems,
   }),
   z.object({
     key: z.literal('upcoming'),
     kind: z.literal('upcoming'),
     feature: z.null(),
-    ...listItems,
+    ...shelfItems,
   }),
 ]);
 

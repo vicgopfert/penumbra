@@ -1,5 +1,5 @@
 import type { RecommendationPage } from '@indie/contracts';
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { sampleGame } from '@/test/catalog';
@@ -74,9 +74,11 @@ describe('RecommendationListView', () => {
     );
     renderList(1, 'game:hollow-knight');
 
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Porque você gostou de Hollow Knight' }),
-    ).toBeInTheDocument();
+    const heading = await screen.findByRole('heading', {
+      level: 1,
+      name: 'Porque você gostou de Hollow Knight',
+    });
+    expect(within(heading).getByText('Hollow Knight')).toHaveClass('text-lume');
   });
 
   it('no meio, liga para a anterior e a próxima; na última, só para a anterior', async () => {
@@ -169,11 +171,10 @@ describe('RecommendationListView', () => {
     );
     renderList(2);
 
-    expect(
-      await screen.findByText(
-        '2 destes 3 jogos entraram por serem pouco conhecidos: só pelo seu gosto, ficariam de fora.',
-      ),
-    ).toBeInTheDocument();
+    // Na faixa luar, com o eclipse em anel.
+    expect(await screen.findByRole('note')).toHaveTextContent(
+      '2 destes 3 jogos entraram por serem pouco conhecidos: só pelo seu gosto, ficariam de fora.',
+    );
     expect(screen.getAllByText('Pouco conhecido')).toHaveLength(2);
   });
 

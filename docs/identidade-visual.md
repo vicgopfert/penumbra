@@ -459,6 +459,111 @@ acessível e as capas fora do leitor de tela:
   de 40 a 64 px e "Ver todas as coleções" como botão principal; na página além da última, a frase e
   "Voltar para a primeira página" como botão secundário.
 
+## Recomendações
+
+Pranchas "Recomendações" (B-140): a visão geral (`/recomendacoes`) e o "ver mais"
+(`/recomendacoes/<lista>`), a 390, 768, 1440 e 1920 px.
+
+### Topo e dial de luz (`LightDial`)
+
+- **Topo:** sobretítulo "Suas recomendações" e o `h1` "Recomendações" em Fraunces de 34 a 56 px;
+  à direita, "Ver e mudar meus gostos" como botão secundário, só com a visão geral carregada e um
+  perfil com gostos.
+- **Dial:** o seletor de modo como um painel `umbra-850` (raio de 24 px, 28 px a partir de 768 px).
+  À esquerda, o eclipse grande do modo (64 px no celular, 104 px a partir de 768 px), o sobretítulo
+  "Modo de descoberta · <nível de luz>" com o nível na cor do modo (Luz plena em `lume`, Meia-luz
+  em `ember`, Penumbra em `moon`), o nome em Fraunces de 24 a 30 px e a frase do modo. À direita,
+  a trilha `umbra-900` com borda `umbra-700` e três botões de mesma largura, cada um com o eclipse
+  pequeno do modo, o nome e o nível de luz (o nível some abaixo de 768 px, onde a trilha desce para
+  baixo do texto). Uma placa desliza até o modo marcado, com a tinta e o brilho da cor dele.
+- **Acessibilidade:** `role="group"` "Modo de descoberta" com três botões de alternar
+  (`aria-pressed`); o nome acessível é só o nome do modo, e a frase é a descrição. "Salvando…",
+  "Atualizando…" e o erro ficam num `aria-live` embaixo da trilha. Enquanto grava, os botões ficam
+  `aria-disabled`, sem tirar o foco.
+- **Luz ambiente (`AmbientLight`):** um brilho radial no alto da página, na cor do modo: âmbar a
+  16% na luz plena, brasa a 10% na meia-luz e luar a 7% na penumbra, que também escurece o fundo em
+  15%. Fica atrás de tudo, inclusive do cabeçalho translúcido. Sem o dial (lista vazia ou de
+  populares), não há luz.
+- **Troca de modo:** a placa desliza em 480 ms, o disco de sombra do eclipse em 600 ms (só
+  `transform`) e a luz em 900 ms, todos com `ease-out-soft`. Enquanto o modo novo grava e carrega,
+  as listas ficam com `aria-busy`, 42% de opacidade e saturação a 60%, em 280 ms; as novas entram com
+  fade de 420 ms e as capas em cascata. Com "reduzir movimento", tudo troca direto.
+
+### Barra do modo (`ModeBar`)
+
+Quando o dial passa para baixo do cabeçalho, ao rolar, uma pílula fixa logo abaixo dele, centrada:
+`umbra-850` a 86% com desfoque, contorno `umbra-700`, o sobretítulo "Modo" e os três botões de
+36 px com o eclipse de 16 px; o ativo fica em `umbra-700`. A partir de 768 px, os três mostram o
+nome; abaixo, só o ativo, e os outros levam o nome só para o leitor de tela. São os mesmos botões de
+alternar e o mesmo estado do dial. Entra descendo 8 px em 280 ms; com "reduzir movimento", aparece
+direto. No celular, um degradê do fundo atrás da pílula esconde o que passa por baixo.
+
+### Estados da visão geral
+
+- **Carregando:** esqueletos com a altura do dial e de duas fileiras de capas, para a página não
+  pular quando a lista chega (CLS perto de 0, medido em 5 larguras), e "Carregando suas
+  recomendações…" só para o leitor de tela. A frase de espera longa (B-102) aparece acima deles.
+- **Perfil vazio:** um painel `umbra-850` centralizado com o eclipse luar de 96 a 120 px, a frase
+  "Conte do que você gosta para receber recomendações." em Fraunces e "Escolher meus gostos" como
+  botão principal com a seta.
+- **Lista de populares:** a frase numa faixa de informação `lume-tint` com `Info` e borda âmbar a
+  25%, sem o dial.
+- **Erro:** o alerta de sempre, com "Tentar de novo".
+
+### Palco e fila de "Para você" (`ForYouSpotlight`)
+
+- **Palco:** o jogo ativo com a capa inclinada 2°, o sobretítulo "Primeiro… Quinto da sua lista",
+  o nome em Fraunces de 28 a 72 px, a meta e "Ver a ficha". Sem motivo e sem selos até o B-106. Fica
+  fora do leitor de tela e do Tab: quem lê a página usa a fila.
+- **Fila ("A fila de hoje"):** a partir de 1280 px, uma coluna com número, miniatura, nome e data;
+  abaixo, uma fileira rolável de miniaturas. O mouse ou o foco num item põe o jogo no palco.
+- **Troca automática (decisão do autor, 15/12/2026):** o palco passa ao jogo seguinte a cada 6 s e
+  para enquanto o mouse ou o foco estão no palco ou na fila. O botão de pausa, ao lado de "Ver
+  mais", fica âmbar quando pausado (WCAG 2.2.2). Com "reduzir movimento", nada troca sozinho e o
+  botão não aparece.
+- **Fundo (pedido do autor, 16/12/2026):** por baixo, a capa do jogo ativo ampliada e desfocada dá a
+  cor; por cima, a arte e as capturas do jogo passam uma a cada 3 s, com 45% de opacidade, dissolvidas
+  para a esquerda, onde ficam a capa e o nome, e um pouco à direita, atrás da fila. A troca cruza em
+  1,2 s, e a imagem atual se aproxima até 108% em 9 s. Continua passando com o mouse em cima, que é
+  quando a pessoa olha o jogo; para com a pausa. Com "reduzir movimento", fica a primeira imagem,
+  parada. Sem imagens, só a capa desfocada.
+
+### Prateleiras (`ShelfTrack`, `ShelfRow`, `UpcomingTimeline`)
+
+- **Título:** Fraunces de 24 a 30 px, com o jogo ou o atributo em `lume`. É um link para a lista
+  completa, com um sublinhado âmbar fino (60%) no hover e no foco.
+- **Trilho (pedido do autor, 16/12/2026):** cada prateleira é uma fileira contínua com os jogos da
+  visão geral e os seguintes da lista completa, até 29, e o card "Ver a lista toda" no fim (painel
+  `umbra-850`, seta âmbar num círculo, contorno âmbar no hover). Rola com encaixe até a borda da
+  tela, sem barra, pelo toque, pelo trackpad, pelo foco do teclado e pelas setas. Capas de 132 px
+  no celular e 150 px no tablet; a partir de 1280 px, 6 capas cabem na largura até 1680 px (cerca
+  de 260 px cada), e telas mais largas mostram mais capas do mesmo tamanho, sem sobra à direita.
+- **Setas:** dois botões redondos de 44 px (36 px a partir de 1280 px) à esquerda do "Ver mais",
+  com a seta âmbar. Cada uma passa a largura visível do trilho, com rolagem suave só com o
+  movimento permitido; na borda, ficam em cinza a 40%. Quando o trilho inteiro cabe na tela, somem,
+  e o espaço fica.
+- **"Em breve no seu gosto":** faixa de raio 28 px com degradê âmbar de 7% a 1,5% e borda âmbar a
+  10%, o sol nascendo no título, e a linha do tempo no mesmo trilho, que rola até a borda da faixa,
+  com um marcador aceso por ano. O trilho inteiro vai em ordem de data, e cada capa troca o ano e o
+  gênero por um chip com a data prevista.
+
+### "Ver mais" (`RecommendationListView`)
+
+- **Topo:** "Voltar às recomendações" como pílula ghost de 40 px com `ArrowLeft` (`mist`, fundo
+  `umbra-850` no hover) e o `h1` em Fraunces de 34 a 48 px, com o jogo ou o atributo em `lume`.
+- **Dial fino:** a variante `slim` do `LightDial`, numa linha só: o eclipse de 72 px, o nível de
+  luz, o nome em 24 px e a frase, e à direita a trilha sem o nível de luz, com "Salvando…" e
+  "Atualizando…" alinhados à direita embaixo dela, sem altura reservada. A trilha desce para baixo
+  do texto quando os dois não cabem lado a lado; abaixo de 768 px, é o dial compacto. A barra do
+  modo aparece ao rolar, como na visão geral, e a luz ambiente do modo fica atrás da página.
+- **Faixa do Fora do óbvio:** a frase do efeito do "Pouco conhecido" numa faixa `moon-tint`, raio
+  de 16 px, borda luar a 25% e o eclipse em anel de 22 px, logo abaixo do dial. Só no Fora do óbvio;
+  a frase dos populares usa a faixa âmbar com `Info`.
+- **Cartões:** as Linhas (`RecommendationCard`) em 1 coluna no celular, 2 a partir de 768 px e 3
+  a partir de 1680 px, com 20 px de intervalo, e a paginação de sempre.
+- **Estados:** carregando, esqueletos com a altura do dial fino e de duas linhas de cartões; perfil
+  vazio, o mesmo painel da visão geral; a lista nova do modo entra com o fade de 420 ms.
+
 ## Página de texto
 
 O "Como funciona" (`app/(public)/como-funciona`, peças em `features/how-it-works/`) é o modelo das

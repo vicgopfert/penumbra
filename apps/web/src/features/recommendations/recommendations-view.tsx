@@ -1,37 +1,66 @@
 'use client';
 
-import type { DiscoveryMode, Recommendation, RecommendationOverview } from '@indie/contracts';
-import Link from 'next/link';
-import { type ReactNode, useId } from 'react';
+import type { DiscoveryMode, RecommendationOverview } from '@indie/contracts';
+import { useSession } from '@/features/auth/hooks';
 import { SessionGate, useClearAccountWhenUnauthorized } from '@/features/auth/session-gate';
-import { CoverRow } from '@/features/games/cover-row';
-import { TrackedList } from '@/features/metrics/tracked-list';
-import { useRecommendationOverview } from './hooks';
-import { listHref, listKind, listTitle, RECOMMENDATIONS_PATH } from './lists';
+import { AmbientLight } from './ambient-light';
+import { ForYouSpotlight } from './for-you-spotlight';
+import { useModeDial, useRecommendationOverview } from './hooks';
+import { RECOMMENDATIONS_PATH } from './lists';
+import { ListSection, ShelfTrack } from './shelf-track';
 import {
   BasisNote,
   ChangeTastesLink,
-  EmptyProfile,
+  EmptyProfilePanel,
   ModeControls,
   NO_MAIN_ITEMS,
   RECOMMENDATIONS_INVITE,
   RecommendationsError,
-  RecommendationsLoading,
+  RecommendationsSkeleton,
 } from './recommendation-states';
 
+// O topo vem em todos os estados, com o título já na primeira pintura; o resto espera a sessão.
 export function RecommendationsView() {
   return (
-    <SessionGate next={RECOMMENDATIONS_PATH} invite={RECOMMENDATIONS_INVITE}>
-      {(user) => <Recommendations mode={user.discoveryMode} />}
-    </SessionGate>
+    <>
+      <RecommendationsTop />
+      <SessionGate
+        next={RECOMMENDATIONS_PATH}
+        invite={RECOMMENDATIONS_INVITE}
+        pending={<RecommendationsSkeleton />}
+      >
+        {(user) => <Recommendations mode={user.discoveryMode} />}
+      </SessionGate>
+    </>
+  );
+}
+
+// O botão do perfil só aparece com a visão geral carregada e um perfil com gostos: a mesma consulta
+// da lista, sem pedido a mais.
+function RecommendationsTop() {
+  const { data: user } = useSession();
+  const overview = useRecommendationOverview(user?.discoveryMode ?? 'BALANCED', !!user);
+  const showTastes = !!user && !!overview.data && overview.data.basis !== 'empty';
+
+  return (
+    <div className="enter-item flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-col gap-2.5">
+        <p className="eyebrow text-mist">Suas recomendações</p>
+        <h1 className="font-display text-[2.125rem] leading-[1.02] font-semibold tracking-[-0.02em] text-balance md:text-[2.5rem] xl:text-5xl min-[105rem]:text-[3.5rem]">
+          Recomendações
+        </h1>
+      </div>
+      {showTastes && <ChangeTastesLink />}
+    </div>
   );
 }
 
 function Recommendations({ mode }: { mode: DiscoveryMode }) {
   const overview = useRecommendationOverview(mode);
+  const dial = useModeDial(mode);
   useClearAccountWhenUnauthorized(overview.error);
 
-  if (overview.isPending) return <RecommendationsLoading />;
+  if (overview.isPending) return <RecommendationsSkeleton />;
   if (overview.isError) {
     return (
       <RecommendationsError
@@ -42,18 +71,21 @@ function Recommendations({ mode }: { mode: DiscoveryMode }) {
     );
   }
 
+  const { basis } = overview.data;
   return (
-    <div className="space-y-6">
-      <ModeControls mode={mode} basis={overview.data.basis} updating={overview.isPlaceholderData} />
-      {overview.data.basis !== 'empty' && <ChangeTastesLink />}
+    <>
+      <AmbientLight mode={basis === 'profile' ? dial.shown : null} />
+      <ModeControls dial={dial} basis={basis} updating={overview.isPlaceholderData} />
       <RecommendedGames overview={overview.data} updating={overview.isPlaceholderData} />
-    </div>
+    </>
   );
 }
 
-// A principal no topo e as prateleiras na ordem da API (por jogo, por interesse e "Em breve"); a
-// API já tirou as repetições. Todas são fileiras de capas; os cartões completos, com o motivo e os
-// selos, ficam no "ver mais".
+// A principal no topo, no palco com a fila, e as prateleiras na ordem da API (por jogo, por interesse
+// e "Em breve"); a API já tirou as repetições. As prateleiras são trilhos de capas com setas e o card
+// de fim (ShelfTrack), e "Em breve" é uma linha do tempo; os cartões completos, com o motivo e os
+// selos, ficam no "ver mais". Enquanto o modo novo carrega, as listas do anterior esmaecem; as do novo entram com
+// um fade e as capas em cascata, porque a chave do bloco é o modo.
 function RecommendedGames({
   overview: { mode, basis, main, shelves },
   updating,
@@ -61,68 +93,30 @@ function RecommendedGames({
   overview: RecommendationOverview;
   updating: boolean;
 }) {
-  if (basis === 'empty') return <EmptyProfile />;
+  if (basis === 'empty') return <EmptyProfilePanel />;
 
   return (
-    <div aria-busy={updating} className="space-y-10">
-      <BasisNote basis={basis} mode={mode} />
-      <ListSection listKey="main" title={listTitle('main')} hasMore={main.hasMore}>
-        {main.items.length > 0 ? (
-          <TrackedList list="MAIN" mode={mode} page="RECOMMENDATIONS" games={slugsOf(main.items)}>
-            <CoverRow items={main.items} />
-          </TrackedList>
-        ) : (
+    <div
+      key={mode}
+      aria-busy={updating}
+      className="mt-4 animate-[enter-fade_420ms_var(--ease-out-soft)_backwards] space-y-10 transition-[opacity,filter] duration-280 aria-busy:opacity-42 aria-busy:saturate-60 md:mt-6 xl:mt-10 xl:space-y-14"
+    >
+      <BasisNote basis={basis} mode={mode} banner />
+      {main.items.length > 0 ? (
+        <ForYouSpotlight
+          items={main.items}
+          mode={mode}
+          hasMore={main.hasMore}
+          updating={updating}
+        />
+      ) : (
+        <ListSection listKey="main" hasMore={main.hasMore}>
           <p>{NO_MAIN_ITEMS}</p>
-        )}
-      </ListSection>
-      {shelves.map((shelf) => (
-        <ListSection
-          key={shelf.key}
-          listKey={shelf.key}
-          title={listTitle(shelf.key, shelf)}
-          hasMore={shelf.hasMore}
-        >
-          <TrackedList
-            list={listKind(shelf.key)}
-            mode={mode}
-            page="RECOMMENDATIONS"
-            games={slugsOf(shelf.items)}
-          >
-            <CoverRow items={shelf.items} />
-          </TrackedList>
         </ListSection>
+      )}
+      {shelves.map((shelf) => (
+        <ShelfTrack key={shelf.key} shelf={shelf} mode={mode} />
       ))}
     </div>
   );
 }
-
-function ListSection({
-  listKey,
-  title,
-  hasMore,
-  children,
-}: {
-  listKey: string;
-  title: string;
-  hasMore: boolean;
-  children: ReactNode;
-}) {
-  const headingId = useId();
-  return (
-    <section aria-labelledby={headingId} className="space-y-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id={headingId} className="title-2">
-          {title}
-        </h2>
-        {hasMore && (
-          <Link href={listHref(listKey)} className="text-sm underline">
-            Ver mais<span className="sr-only">: {title}</span>
-          </Link>
-        )}
-      </div>
-      {children}
-    </section>
-  );
-}
-
-const slugsOf = (items: readonly Recommendation[]) => items.map(({ game }) => game.slug);

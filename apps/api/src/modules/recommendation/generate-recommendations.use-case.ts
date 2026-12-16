@@ -1,14 +1,16 @@
-import type {
-  Recommendation,
-  RecommendationLikedGame,
-  RecommendationOverview,
-  RecommendationPage,
-  RecommendationShelf,
+import {
+  type Recommendation,
+  type RecommendationLikedGame,
+  type RecommendationOverview,
+  type RecommendationPage,
+  type RecommendationShelf,
+  SHELF_TRACK_SIZE,
 } from '@indie/contracts';
 import { Inject, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { type DiscoveryMode, ListType } from '../../generated/prisma/client';
 import { CatalogService } from '../catalog/catalog.service';
 import { FeatureLabels } from '../catalog/feature-labels';
+import { backdropsBySlug } from './backdrop';
 import { type ContentIndex, hiddenPositionsOf } from './content-index';
 import { ContentIndexService } from './content-index.service';
 import { type RecommendedGameRow, RecommendationRepository } from './recommendation.repository';
@@ -48,7 +50,22 @@ export class GenerateRecommendationsUseCase {
   async overview(userId: string, mode: DiscoveryMode): Promise<RecommendationOverview> {
     const result = await this.recommend(userId, mode);
     if (result === null) return { mode, basis: 'empty', main: NO_ITEMS, shelves: [] };
-    return this.shape(result, mode, this.config.lists);
+    return this.withBackdrops(await this.shape(result, mode, this.config.lists, Infinity, true));
+  }
+
+  // Só a visão geral da conta tem o palco: a prévia e o "ver mais" ficam sem a consulta a mais.
+  private async withBackdrops(overview: RecommendationOverview): Promise<RecommendationOverview> {
+    const { items } = overview.main;
+    const backdrops = backdropsBySlug(
+      await this.repository.findBackdropMedia(items.map(({ game }) => game.slug)),
+    );
+    return {
+      ...overview,
+      main: {
+        ...overview.main,
+        items: items.map((item) => ({ ...item, backdrop: backdrops.get(item.game.slug) ?? [] })),
+      },
+    };
   }
 
   // A prévia do "experimentar" (B-105): o mesmo núcleo, sem conta e sem gravar nada. Os jogos
@@ -79,19 +96,23 @@ export class GenerateRecommendationsUseCase {
     mode: DiscoveryMode,
     lists: ListsConfig,
     maxShelves = Infinity,
+    track = false,
   ): Promise<RecommendationOverview> {
     const [main, ...allShelves] = overview(result.lists, lists);
     const shelves = allShelves.slice(0, maxShelves);
+    const following = track ? shelves.map((shelf) => followingOf(shelf, lists)) : [];
     const {
-      items: [mainItems, ...shelfItems],
+      items: [mainItems, ...rest],
       games,
-    } = await this.present(result, [main!, ...shelves]);
+    } = await this.present(result, [main!, ...shelves, ...following]);
+    const shelfItems = rest.slice(0, shelves.length);
+    const moreItems = rest.slice(shelves.length);
     return {
       mode,
       basis: result.basis,
       main: { items: mainItems!, hasMore: main!.hasMore },
       shelves: shelves.flatMap(({ list, hasMore }, i) =>
-        this.shelf(list, shelfItems[i]!, hasMore, games),
+        this.shelf(list, shelfItems[i]!, hasMore, games, moreItems[i]),
       ),
     };
   }
@@ -250,18 +271,18 @@ export class GenerateRecommendationsUseCase {
     items: Recommendation[],
     hasMore: boolean,
     games: ReadonlyMap<string, RecommendedGameRow>,
+    following?: Recommendation[],
   ): RecommendationShelf[] {
+    const shown = { items, hasMore, ...(following && { more: following }) };
     if (list.kind === 'upcoming') {
-      return [{ key: 'upcoming', kind: 'upcoming', feature: null, items, hasMore }];
+      return [{ key: 'upcoming', kind: 'upcoming', feature: null, ...shown }];
     }
     if (list.kind === 'liked-game') {
       const game = this.likedGame(list, games);
-      return game
-        ? [{ key: list.key, kind: 'liked-game', feature: null, game, items, hasMore }]
-        : [];
+      return game ? [{ key: list.key, kind: 'liked-game', feature: null, game, ...shown }] : [];
     }
     const feature = presentFeature(this.labels, list.attribute)!;
-    return [{ key: list.key, kind: 'interest', feature, items, hasMore }];
+    return [{ key: list.key, kind: 'interest', feature, ...shown }];
   }
 
   private likedGame(
@@ -271,4 +292,21 @@ export class GenerateRecommendationsUseCase {
     const row = likedGameId === null ? undefined : games.get(likedGameId);
     return row ? { slug: row.slug, name: row.name, inCatalog: row.inCatalog } : null;
   }
+}
+
+// Os jogos seguintes de uma prateleira para o trilho (B-140): as páginas do "ver mais" da mesma
+// lista, como a web as pedia, sem os jogos mostrados, até SHELF_TRACK_SIZE contando os mostrados.
+function followingOf(
+  { list, items }: { list: RankedList; items: readonly ShownGame[] },
+  config: ListsConfig,
+): { list: RankedList; items: ShownGame[] } {
+  const shown = new Set(items.map(({ game }) => game.id));
+  const wanted = Math.max(0, SHELF_TRACK_SIZE - items.length);
+  const following: ShownGame[] = [];
+  for (let page = 1; following.length < wanted; page++) {
+    const { items: pageItems, hasMore } = listPage(list, page, config);
+    following.push(...pageItems.filter(({ game }) => !shown.has(game.id)));
+    if (!hasMore) break;
+  }
+  return { list, items: following.slice(0, wanted) };
 }

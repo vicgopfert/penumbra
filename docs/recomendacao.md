@@ -1696,3 +1696,57 @@ Depois do merge do PR #129, com a sessão do autor e só com leituras:
 - A página de recomendações e o "ver mais" não têm rolagem lateral a 375, 768 e 1280 px.
 - Sem sessão, a prévia do "Experimentar" (B-105) mostra só as 2 primeiras prateleiras, e "Em breve",
   a última, não aparece nela.
+
+## Fundo do palco (B-140)
+
+Na página de recomendações, "Para você" virou um palco com o jogo em destaque e uma fila com os
+5 jogos (`docs/identidade-visual.md`, seção "Recomendações"). A pedido do autor (16/12/2026), o fundo
+do palco passa a arte e as capturas do jogo ativo, uma a uma, como nas vitrines de loja.
+
+- **Contrato:** cada `Recommendation` ganhou o campo opcional `backdrop`, com ids de imagem da CDN
+  da IGDB: a arte primeiro e depois as primeiras capturas, até `STAGE_BACKDROP_SCREENSHOTS` (4).
+  Vem só nos jogos da lista principal da visão geral (`GET /api/recommendations`); as prateleiras,
+  o "ver mais" e a prévia do "Experimentar" (B-105) ficam sem ele. Opcional porque a Vercel publica
+  a web antes de o Render publicar a API, como no B-58 e no B-134: sem o campo, a web usa o fundo
+  de antes, a capa desfocada.
+- **Consulta:** uma a mais por visão geral, depois de montar a resposta, só com os 5 jogos de
+  "Para você": `GameMedia` pelo slug do jogo, só `ARTWORK` e `SCREENSHOT`. São até 8 capturas e 1
+  arte por jogo gravadas (B-134), então até 45 linhas. A ordem e o corte ficam numa função pura
+  (`recommendation/backdrop.ts`), com o mesmo filtro de formato de id da ficha.
+- **Tempo local (16/12/2026):** a rota inteira, no modo Só pelo seu gosto, com a conta de teste e os
+  5 jogos com fundo, teve mediana de 40 ms e p90 de 68 ms em 30 pedidos seguidos pelo navegador,
+  depois de um de aquecimento. A comparação com a rota de antes fica para a conferência em produção.
+- **Na web:** só o jogo ativo e os vizinhos montam as imagens, e de cada um só a imagem atual e as
+  vizinhas; o `sizes` pede no máximo a de 1280 px, porque a imagem fica apagada atrás do palco.
+- **Trailer:** avaliado e não feito pelo YouTube (privacidade, elementos do player, peso e
+  movimento); ficou para o B-146, com vídeo próprio.
+
+## Trilho das prateleiras (B-140)
+
+Pedido do autor em 16/12/2026: cada prateleira da visão geral vira um trilho contínuo, passado por
+setas, com os jogos seguintes da lista completa (até 29 por prateleira, contando os mostrados) e o
+card "Ver a lista toda" no fim. O campo opcional `more` de cada prateleira traz esses jogos: as
+páginas do "ver mais" da mesma lista, sem os mostrados, como a web as pediria. Só a visão geral da
+conta o traz; a prévia do "experimentar" e o "ver mais" ficam iguais.
+
+- **Por que na visão geral:** a visão geral já monta as listas completas de todas as prateleiras;
+  o campo é um recorte delas e uma busca a mais de jogos no banco, na mesma consulta. Pedir as
+  páginas pela web seriam 18 pedidos a mais por visita (9 prateleiras, 2 páginas cada), cada um
+  remontando a lista: no local, 21 a 24 ms cada e 258 a 552 ms os 18 em paralelo, que a API atende
+  um de cada vez.
+- **Critérios fixados antes de medir (16/12/2026, 20:53 UTC):** mediana da visão geral até 15 ms
+  acima da linha de base em cada modo, e resposta comprimida até 40 KB. Se um falhasse, o trilho não
+  seria feito assim.
+- **Medição:** local, conta de teste, pela web, 3 pedidos de aquecimento e 30 seguidos por modo;
+  linha de base com o mesmo build sem o campo.
+
+| Modo | Mediana antes | Mediana depois | Diferença | Resposta (sem compressão / gzip) |
+| --- | --- | --- | --- | --- |
+| Mais conhecidos | 40,0 ms | 50,1 ms | +10,1 ms | 27,8 → 140,6 KB / 3,1 → 10,4 KB |
+| Só pelo seu gosto | 37,9 ms | 49,0 ms | +11,1 ms | 26,7 → 136,6 KB / 3,1 → 10,1 KB |
+| Fora do óbvio | 45,8 ms | 60,3 ms | +14,5 ms | 25,9 → 134,7 KB / 3,0 → 10,5 KB |
+
+Os dois critérios foram atendidos; "Fora do óbvio" ficou perto do limite de tempo. O p90 subiu de
+43 a 60 ms para 68 a 90 ms. A API em produção já responde comprimida (Brotli). A página inicial usa
+a mesma visão geral e recebe o campo também, sem usá-lo; o cache das duas páginas é o mesmo. A
+conferência em produção fica para depois do merge.

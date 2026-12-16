@@ -57,17 +57,23 @@ export function listHref(key: string, page = 1) {
   return page > 1 ? `${path}?page=${page}` : path;
 }
 
+type ListAbout = { feature: RecommendationFeature | null; game?: RecommendationLikedGame | null };
+
 // A prateleira por jogo leva o nome do jogo de origem, e a de interesse, o título do atributo. Sem
 // eles ainda carregados, fica o título da página.
-export function listTitle(
-  key: string,
-  about?: { feature: RecommendationFeature | null; game?: RecommendationLikedGame | null },
-) {
-  if (key === MAIN_KEY) return 'Para você';
-  if (key === UPCOMING_KEY) return 'Em breve no seu gosto';
-  if (about?.game) return `Porque você gostou de ${about.game.name}`;
-  if (about?.feature) return `Porque você curte ${about.feature.title}`;
-  return 'Recomendações';
+export function listTitle(key: string, about?: ListAbout) {
+  const { lead, accent } = listTitleParts(key, about);
+  return lead + accent;
+}
+
+// O título em duas partes: a fixa e a que muda com a lista (o jogo ou o atributo), que a interface
+// acende.
+export function listTitleParts(key: string, about?: ListAbout): { lead: string; accent: string } {
+  if (key === MAIN_KEY) return { lead: 'Para você', accent: '' };
+  if (key === UPCOMING_KEY) return { lead: 'Em breve no seu gosto', accent: '' };
+  if (about?.game) return { lead: 'Porque você gostou de ', accent: about.game.name };
+  if (about?.feature) return { lead: 'Porque você curte ', accent: about.feature.title };
+  return { lead: 'Recomendações', accent: '' };
 }
 
 // Uma página inválida vira a primeira, como um endereço sem página.

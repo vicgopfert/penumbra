@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { type CSSProperties, useId } from 'react';
 import { cn } from '@/lib/utils';
 
 // O eclipse é o símbolo da Penumbra: um disco de luz coberto em parte por um disco de sombra. A marca
@@ -22,20 +22,25 @@ const LIGHTS = {
 export type EclipseCoverage = keyof typeof SHADOWS;
 
 // A sombra tem a cor do que está atrás dela; sobre outra superfície, a classe do pai define
-// --eclipse-shadow (por exemplo, [--eclipse-shadow:var(--color-umbra-850)]).
+// --eclipse-shadow (por exemplo, [--eclipse-shadow:var(--color-umbra-850)]). Sobre um fundo que muda
+// (a placa do dial das recomendações), cutout recorta a sombra da luz numa máscara, e nada é pintado
+// fora do disco de luz.
 const shadowStyle: CSSProperties = { fill: 'var(--eclipse-shadow, var(--color-umbra-900))' };
 
 export function Eclipse({
   coverage = 'mark',
   tone = 'brand',
   halo = false,
+  cutout = false,
   className,
 }: {
   coverage?: EclipseCoverage;
   tone?: keyof typeof LIGHTS;
   halo?: boolean;
+  cutout?: boolean;
   className?: string;
 }) {
+  const maskId = `eclipse-cut-${useId().replace(/[^\w-]/g, '')}`;
   const shadow = SHADOWS[coverage];
   const light = LIGHTS[tone];
   return (
@@ -45,11 +50,26 @@ export function Eclipse({
       focusable="false"
       className={cn('shrink-0 overflow-visible', className)}
     >
-      {halo && (
-        <circle cx="32" cy="32" r="21" fill={light} opacity="0.5" style={{ filter: 'blur(4px)' }} />
+      {cutout && (
+        <mask id={maskId} maskUnits="userSpaceOnUse" x="-16" y="-16" width="96" height="96">
+          <rect x="-16" y="-16" width="96" height="96" fill="white" />
+          <circle cx={shadow.cx} cy={shadow.cy} r={shadow.r} fill="black" />
+        </mask>
       )}
-      <circle cx="32" cy="32" r="20" fill={light} />
-      <circle cx={shadow.cx} cy={shadow.cy} r={shadow.r} style={shadowStyle} />
+      <g mask={cutout ? `url(#${maskId})` : undefined}>
+        {halo && (
+          <circle
+            cx="32"
+            cy="32"
+            r="21"
+            fill={light}
+            opacity="0.5"
+            style={{ filter: 'blur(4px)' }}
+          />
+        )}
+        <circle cx="32" cy="32" r="20" fill={light} />
+      </g>
+      {!cutout && <circle cx={shadow.cx} cy={shadow.cy} r={shadow.r} style={shadowStyle} />}
     </svg>
   );
 }

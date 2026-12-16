@@ -2,7 +2,7 @@
 
 import type { DiscoveryMode, ProductPage, RecommendationListKind } from '@indie/contracts';
 import { type MouseEvent, type ReactNode, useEffect, useRef } from 'react';
-import { GAME_SLUG_ATTRIBUTE } from './game-slug-attribute';
+import { CLICK_ONLY_ATTRIBUTE, GAME_SLUG_ATTRIBUTE } from './game-slug-attribute';
 import { track } from './tracker';
 
 const VISIBLE_SHARE = 0.5;
@@ -45,7 +45,7 @@ export function TrackedList({
       },
       { threshold: VISIBLE_SHARE },
     );
-    for (const item of container.current.querySelectorAll(`[${GAME_SLUG_ATTRIBUTE}]`)) {
+    for (const item of container.current.querySelectorAll(SHOWN_ITEMS)) {
       observer.observe(item);
     }
     return () => observer.disconnect();
@@ -75,4 +75,5 @@ export function TrackedList({
   );
 }
 
+const SHOWN_ITEMS = `[${GAME_SLUG_ATTRIBUTE}]:not([${CLICK_ONLY_ATTRIBUTE}])`;
 const slugOf = (element: Element) => element.getAttribute(GAME_SLUG_ATTRIBUTE) ?? '';

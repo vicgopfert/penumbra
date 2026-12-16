@@ -10,16 +10,19 @@ import { withRedirect } from '@/lib/safe-redirect';
 import { clearAccount, useSession } from './hooks';
 
 // Quem não entrou vê o convite, com volta para a página pedida. O título vai junto quando a
-// página não tem um fixo.
+// página não tem um fixo. pending troca a reserva de espaço da espera pela da página (o esqueleto
+// das recomendações, para a página não pular quando a sessão chega).
 export function SessionGate({
   next,
   heading,
   invite,
+  pending,
   children,
 }: {
   next: string;
   heading?: ReactNode;
   invite: string;
+  pending?: ReactNode;
   children: (user: User) => ReactNode;
 }) {
   const { data: user, isPending } = useSession();
@@ -27,6 +30,7 @@ export function SessionGate({
   // Reserva o espaço enquanto a sessão carrega, para não mostrar o convite a quem já entrou; se
   // demorar, explica a espera.
   if (isPending) {
+    if (pending) return pending;
     return (
       <div className="h-24">
         <LoadingMessage />

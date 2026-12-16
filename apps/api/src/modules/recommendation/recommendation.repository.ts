@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { FeatureType, ListType, Prisma } from '../../generated/prisma/client';
+import type { FeatureType, ListType, MediaKind, Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { gameSummarySelect } from '../catalog/catalog.repository';
 
@@ -97,4 +97,20 @@ export class RecommendationRepository {
         ), '[]') AS "features"
       FROM "Game" g WHERE g."id" = ANY(${ids}::uuid[])`;
   }
+
+  // As imagens do fundo do palco (B-140): a arte e as capturas, na ordem da ingestão.
+  findBackdropMedia(slugs: string[]): Promise<BackdropMediaRow[]> {
+    if (slugs.length === 0) return Promise.resolve([]);
+    return this.prisma.gameMedia.findMany({
+      where: { kind: { in: ['ARTWORK', 'SCREENSHOT'] }, game: { slug: { in: slugs } } },
+      select: { kind: true, position: true, externalId: true, game: { select: { slug: true } } },
+    });
+  }
+}
+
+export interface BackdropMediaRow {
+  kind: MediaKind;
+  position: number;
+  externalId: string;
+  game: { slug: string };
 }
