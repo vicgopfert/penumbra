@@ -386,7 +386,7 @@ Entrega: o visitante entende a proposta e vê uma recomendação com motivo sem 
 
 ## Fase R — Identidade visual e redesign (a partir de 30/11/2026)
 
-Entrega: a interface inteira na identidade Penumbra antes do teste de usabilidade, para o B-44 medir a interface que vai à banca. Esforço estimado: cerca de 90 h (B-135 a B-142), numa faixa de 65 a 120 h. Plano aprovado pelo autor em 30/11/2026: uma etapa por vez, cada uma apresentada e aprovada antes da seguinte; qualidade visual e fidelidade à direção aprovada são critérios de conclusão, além do código.
+Entrega: a interface inteira na identidade Penumbra antes do teste de usabilidade, para o B-44 medir a interface que vai à banca. Esforço estimado: cerca de 90 h (B-135 a B-142), numa faixa de 65 a 120 h. **Alterado em 16/12/2026 (B-146):** cerca de 106 h, com o trailer em vídeo próprio. Plano aprovado pelo autor em 30/11/2026: uma etapa por vez, cada uma apresentada e aprovada antes da seguinte; qualidade visual e fidelidade à direção aprovada são critérios de conclusão, além do código.
 
 **Ordem de execução, intercalada com a Fase 3 (decisão do autor, 30/11/2026).** Mantém a ordem do redesign aprovada pelo autor e a ordem interna da Fase 3 (dados antes das regras; motivo e ações depois). As partes visuais da Fase 3 (B-106 a B-112) vêm depois da fundação e dos cards, para já nascerem com os componentes novos:
 
@@ -406,7 +406,8 @@ Entrega: a interface inteira na identidade Penumbra antes do teste de usabilidad
 14. B-107 — Ações no card
 15. B-141 — Login e autenticação
 16. B-142 — Ficha, partida a frio e experimentar
-17. Portão: B-44 e B-45
+17. B-146 — Trailer em vídeo próprio na ficha e no palco das recomendações (acrescentado em 16/12/2026, depois do B-142, que redesenha a ficha onde o trailer entra)
+18. Portão: B-44 e B-45
 
 **Ponto de controle em 15/01/2027.** Se o B-138 não estiver pronto, cortar nesta ordem, só até recuperar o atraso: o B-142 fica só com a base da Etapa 0; o B-139 vai para depois do Portão (as coleções não estão nas tarefas do B-44); o B-141 fica só com o formulário novo, sem o painel de arte. Nunca cortar: a Fase 3, o B-44, o B-135, o B-136, o B-137, o B-138 e o B-140.
 
@@ -479,8 +480,13 @@ Entrega: a interface inteira na identidade Penumbra antes do teste de usabilidad
   - [x] CI verde, implantado e conferido em produção: sem sessão e com a sessão do autor, a 375, 768, 1280 e 1920 px, sem rolagem lateral; "Coleção não encontrada" com status 404; "Outras coleções" com 3 cards até 1679 px e 4 a partir de 1680 px; o leque e a inclinação só com mouse, e "reduzir movimento" e toque sem eles. Lighthouse do celular em produção, 20 execuções: vitrine com nota 92, LCP 2,62 s, TBT 230 ms e CLS 0; coleção Japão com nota 77, LCP 4,57 s, TBT 320 ms e CLS 0
   - [x] Aprovado pelo autor em 15/12/2026
 - [ ] **B-140** (M, E15) Recomendações e o seletor de modo como "dial de luz". Acrescentado em 30/11/2026, P0. Depende do B-136
+  - [x] Dial de luz no lugar do seletor de modo, com a luz ambiente do modo; na página inicial, o modo pelo nome da luz (Penumbra, Meia-luz, Luz plena)
+  - [x] Palco e fila em "Para você": a fila é a lista acessível e a que conta as exibições; o palco repete o jogo ativo, fora do leitor de tela e do Tab, e conta só o clique (`data-click-only`)
+  - [x] Troca automática do palco a cada 6 s, um jogo por vez (decisão do autor, 15/12/2026, no lugar do "sem rotação automática" do plano): para com o mouse ou o foco no palco ou na fila, não acontece com "reduzir movimento" e tem botão de pausa (WCAG 2.2.2)
+  - [x] Fundo do palco com a arte e as capturas do jogo ativo, uma a cada 3 s, apagadas e dissolvidas para a esquerda (pedido do autor, 16/12/2026). O campo opcional `backdrop` vai só nos jogos de "Para você" da visão geral, com a arte e até 4 capturas, numa consulta a mais (`docs/recomendacao.md`, seção "Fundo do palco (B-140)"). A pausa também para o fundo, e "reduzir movimento" deixa só a primeira imagem. O trailer no fundo foi avaliado e ficou para o B-146
 - [ ] **B-141** (M, E15) Login e autenticação. Acrescentado em 30/11/2026, P0. Depende do B-135
 - [ ] **B-142** (M, E15) Ficha, partida a frio e experimentar, as telas do B-44 fora das seis áreas. Acrescentado em 30/11/2026, P0. Depende do B-136. Inclui o "capa vira ficha" com o `<ViewTransition>` (adiado do B-136 por decisão do autor, 01/12/2026): pede ligar a opção experimental do Next e dar à capa da ficha o mesmo nome de transição por jogo; hoje só existe a regra de "reduzir movimento" do B-135
+- [ ] **B-146** (G, E3) Trailer em vídeo próprio na ficha e no palco das recomendações. Acrescentado em 16/12/2026, P0 com aprovação explícita do autor (regra de prioridade de 11/11/2026): o trailer é importante para a ficha do jogo. Surgiu no B-140, quando o autor pediu o trailer no fundo do palco de "Para você". **Por que não pelo YouTube**, que é de onde vêm os vídeos hoje (B-134): (1) tocar sozinho carregaria o player para todo visitante, contra a decisão do B-134 de não carregar nada do YouTube antes do clique, e o Google receberia o IP de todos (`docs/privacidade.md`); (2) o player mostra título, logo e vídeos sugeridos no começo e no fim, esconder esses elementos vai contra a funcionalidade mínima exigida pelo YouTube, e o vídeo não se recorta como fundo; (3) cada player custa cerca de 1 MB de scripts, pesado no celular e na nota de desempenho; (4) mais movimento num palco que já troca sozinho. **Caminho a sondar:** um arquivo de vídeo próprio, tocado sem som e em loop pelo `<video>` nativo. A Steam publica os trailers das lojas, e o catálogo já tem o `steamAppId` de boa parte dos jogos. A sonda decide, com números: cobertura no catálogo, formatos e tamanhos que a Steam serve hoje (arquivo único ou fluxo em partes), termos de uso para exibir fora da loja, se o vídeo é servido de lá ou guardado, e o que a política de privacidade passa a dizer. **Critérios de interface:** sem som, com pôster, pausa visível (WCAG 2.2.2), nada com "reduzir movimento" nem com economia de dados, e o player do YouTube sob clique continua na ficha para quem quer o vídeo com som. **Esforço G, cerca de 16 h (estimativa, a sonda refaz):** sonda com conferência à mão (4 h); ingestão e contrato (5 h); ficha e palco (4 h); privacidade e conferências no navegador (3 h). Depende do B-134 (feito) e do B-142 (a ficha nova), e entra depois dele na ordem da "Fase R"
 
 ## Fase 3 — Confiança e reação
 
