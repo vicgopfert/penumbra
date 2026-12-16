@@ -481,6 +481,25 @@ Pranchas "Recomendações" (B-140). Esta seção é completada ao fim da etapa.
   quando a pessoa olha o jogo; para com a pausa. Com "reduzir movimento", fica a primeira imagem,
   parada. Sem imagens, só a capa desfocada.
 
+### Prateleiras (`ShelfTrack`, `ShelfRow`, `UpcomingTimeline`)
+
+- **Título:** Fraunces de 24 a 30 px, com o jogo ou o atributo em `lume`. É um link para a lista
+  completa, com um sublinhado âmbar fino (60%) no hover e no foco.
+- **Trilho (pedido do autor, 16/12/2026):** cada prateleira é uma fileira contínua com os jogos da
+  visão geral e os seguintes da lista completa, até 29, e o card "Ver a lista toda" no fim (painel
+  `umbra-850`, seta âmbar num círculo, contorno âmbar no hover). Rola com encaixe até a borda da
+  tela, sem barra, pelo toque, pelo trackpad, pelo foco do teclado e pelas setas. Capas de 132 px
+  no celular e 150 px no tablet; a partir de 1280 px, 6 capas cabem na largura até 1680 px (cerca
+  de 260 px cada), e telas mais largas mostram mais capas do mesmo tamanho, sem sobra à direita.
+- **Setas:** dois botões redondos de 44 px (36 px a partir de 1280 px) à esquerda do "Ver mais",
+  com a seta âmbar. Cada uma passa a largura visível do trilho, com rolagem suave só com o
+  movimento permitido; na borda, ficam em cinza a 40%. Quando o trilho inteiro cabe na tela, somem,
+  e o espaço fica.
+- **"Em breve no seu gosto":** faixa de raio 28 px com degradê âmbar de 7% a 1,5% e borda âmbar a
+  10%, o sol nascendo no título, e a linha do tempo no mesmo trilho, que rola até a borda da faixa,
+  com um marcador aceso por ano. O trilho inteiro vai em ordem de data, e cada capa troca o ano e o
+  gênero por um chip com a data prevista.
+
 ## Página de texto
 
 O "Como funciona" (`app/(public)/como-funciona`, peças em `features/how-it-works/`) é o modelo das

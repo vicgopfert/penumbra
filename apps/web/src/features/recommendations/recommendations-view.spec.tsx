@@ -33,6 +33,12 @@ const FOR_YOU = ['Celeste', 'Hades', 'Tunic', 'Inside', 'Limbo'];
 const forYou = recommendationsOf(FOR_YOU);
 const hiddenGems = recommendationsOf(['Lavaloop', 'Mosa Lina', 'Islets', 'Gris', 'Rain World']);
 
+// Os links das capas, que levam o nome do jogo no aria-label.
+const coverLinks = (shelf: HTMLElement) =>
+  within(shelf)
+    .getAllByRole('link')
+    .filter((link) => link.hasAttribute('aria-label'));
+
 // O jogo à mostra no palco do "Para você".
 const activeSpot = (container: HTMLElement) =>
   container.querySelector<HTMLElement>('[data-click-only][data-on]')!;
@@ -391,7 +397,7 @@ describe('RecommendationsView', () => {
     renderWithQuery(<RecommendationsView />);
 
     const shelf = await screen.findByRole('region', { name: 'Porque você curte Terror' });
-    const links = within(shelf).getAllByRole('link', { name: /^(?!Ver mais|Ver a lista toda)/ });
+    const links = coverLinks(shelf);
     expect(links.map((a) => a.getAttribute('aria-label'))).toEqual([
       'Darkwood',
       'Inside',
@@ -474,11 +480,12 @@ describe('RecommendationsView', () => {
       'Sem data prevista',
     );
     // Na linha do tempo, pela data prevista, e os sem data no fim.
-    expect(
-      within(shelf)
-        .getAllByRole('link', { name: /^(?!Ver mais)/ })
-        .map((link) => link.getAttribute('aria-label')),
-    ).toEqual(['gurei', 'kemuri', 'tunic', 'noita']);
+    expect(coverLinks(shelf).map((link) => link.getAttribute('aria-label'))).toEqual([
+      'gurei',
+      'kemuri',
+      'tunic',
+      'noita',
+    ]);
     const years = [...container.querySelectorAll('li [aria-hidden="true"]')]
       .map((marker) => marker.textContent)
       .filter((text) => /^(\d{4}|Sem data)$/.test(text ?? ''));

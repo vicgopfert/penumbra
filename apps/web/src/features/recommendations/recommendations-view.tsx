@@ -1,20 +1,13 @@
 'use client';
 
-import type {
-  DiscoveryMode,
-  Recommendation,
-  RecommendationOverview,
-  RecommendationShelf,
-} from '@indie/contracts';
-import { type ReactNode, useId } from 'react';
+import type { DiscoveryMode, RecommendationOverview } from '@indie/contracts';
 import { useSession } from '@/features/auth/hooks';
 import { SessionGate, useClearAccountWhenUnauthorized } from '@/features/auth/session-gate';
-import { TrackedList } from '@/features/metrics/tracked-list';
-import { cn } from '@/lib/utils';
 import { AmbientLight } from './ambient-light';
 import { ForYouSpotlight } from './for-you-spotlight';
 import { useModeDial, useRecommendationOverview } from './hooks';
-import { listHref, listKind, listTitle, listTitleParts, RECOMMENDATIONS_PATH } from './lists';
+import { RECOMMENDATIONS_PATH } from './lists';
+import { ListSection, ShelfTrack } from './shelf-track';
 import {
   BasisNote,
   ChangeTastesLink,
@@ -25,15 +18,6 @@ import {
   RecommendationsError,
   RecommendationsSkeleton,
 } from './recommendation-states';
-import {
-  byReleaseDate,
-  ListTitle,
-  MoreLink,
-  ShelfRow,
-  UPCOMING_BAND,
-  UpcomingIcon,
-  UpcomingTimeline,
-} from './shelves';
 
 // O topo vem em todos os estados, com o título já na primeira pintura; o resto espera a sessão.
 export function RecommendationsView() {
@@ -98,9 +82,9 @@ function Recommendations({ mode }: { mode: DiscoveryMode }) {
 }
 
 // A principal no topo, no palco com a fila, e as prateleiras na ordem da API (por jogo, por interesse
-// e "Em breve"); a API já tirou as repetições. As prateleiras são fileiras de capas com o card de
-// fim, e "Em breve" é uma linha do tempo; os cartões completos, com o motivo e os selos, ficam no
-// "ver mais". Enquanto o modo novo carrega, as listas do anterior esmaecem; as do novo entram com
+// e "Em breve"); a API já tirou as repetições. As prateleiras são trilhos de capas com setas e o card
+// de fim (ShelfTrack), e "Em breve" é uma linha do tempo; os cartões completos, com o motivo e os
+// selos, ficam no "ver mais". Enquanto o modo novo carrega, as listas do anterior esmaecem; as do novo entram com
 // um fade e as capas em cascata, porque a chave do bloco é o modo.
 function RecommendedGames({
   overview: { mode, basis, main, shelves },
@@ -130,71 +114,9 @@ function RecommendedGames({
           <p>{NO_MAIN_ITEMS}</p>
         </ListSection>
       )}
-      {shelves.map((shelf) => {
-        const upcoming = shelf.kind === 'upcoming';
-        const items = upcoming ? byReleaseDate(shelf.items) : shelf.items;
-        const more = shelf.hasMore
-          ? { href: listHref(shelf.key), title: listTitle(shelf.key, shelf) }
-          : null;
-        return (
-          <ListSection
-            key={shelf.key}
-            listKey={shelf.key}
-            about={shelf}
-            hasMore={shelf.hasMore}
-            upcoming={upcoming}
-          >
-            <TrackedList
-              list={listKind(shelf.key)}
-              mode={mode}
-              page="RECOMMENDATIONS"
-              games={slugsOf(items)}
-            >
-              {upcoming ? (
-                <UpcomingTimeline items={items} />
-              ) : (
-                <ShelfRow items={items} more={more} />
-              )}
-            </TrackedList>
-          </ListSection>
-        );
-      })}
+      {shelves.map((shelf) => (
+        <ShelfTrack key={shelf.key} shelf={shelf} mode={mode} />
+      ))}
     </div>
   );
 }
-
-function ListSection({
-  listKey,
-  about,
-  hasMore,
-  upcoming = false,
-  children,
-}: {
-  listKey: string;
-  about?: RecommendationShelf;
-  hasMore: boolean;
-  upcoming?: boolean;
-  children: ReactNode;
-}) {
-  const headingId = useId();
-  const title = listTitle(listKey, about);
-  return (
-    <section
-      aria-labelledby={headingId}
-      className={cn('flex flex-col gap-3 md:gap-4.5', upcoming && UPCOMING_BAND)}
-    >
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <h2 id={headingId} className="title-2 flex items-center gap-3">
-          {upcoming && <UpcomingIcon />}
-          <span>
-            <ListTitle {...listTitleParts(listKey, about)} />
-          </span>
-        </h2>
-        {hasMore && <MoreLink href={listHref(listKey)} title={title} />}
-      </div>
-      {children}
-    </section>
-  );
-}
-
-const slugsOf = (items: readonly Recommendation[]) => items.map(({ game }) => game.slug);

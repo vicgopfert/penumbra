@@ -1,6 +1,7 @@
 import type { Recommendation } from '@indie/contracts';
 import { ArrowRight, Sunrise } from 'lucide-react';
 import Link from 'next/link';
+import type { Ref } from 'react';
 import { GameTile } from '@/features/games/game-tile';
 import { GAME_SLUG_ATTRIBUTE } from '@/features/metrics/game-slug-attribute';
 import { cn } from '@/lib/utils';
@@ -42,36 +43,40 @@ export function MoreLink({
   );
 }
 
-// Abaixo de 1280 px, uma fileira rolável com encaixe até a borda da tela (capas de 132 px no
-// celular e 150 px no tablet); a partir daí, uma grade de 6 colunas, com as 5 capas e o card de fim,
-// que para em 1680 px, alinhada à esquerda. As capas entram em cascata; a chave do bloco é o modo,
-// então a cascata volta a cada troca.
-const ROW = cn(
-  'enter-stagger -mx-gutter flex snap-x snap-mandatory scroll-px-gutter gap-3 overflow-x-auto px-gutter pt-1 pb-3',
-  'md:gap-4 xl:mx-0 xl:grid xl:max-w-[105rem] xl:grid-cols-6 xl:gap-5 xl:overflow-visible xl:p-0 min-[105rem]:gap-6',
-);
-const CELL = 'w-33 shrink-0 snap-start md:w-37.5 xl:w-auto';
+// O trilho rola com encaixe até a borda da tela, sem barra. Capas de 132 px no celular e 150 px no
+// tablet; a partir de 1280 px, 6 capas cabem na largura até 1680 px, e telas mais largas mostram
+// mais capas do mesmo tamanho. As capas entram em cascata; a chave do bloco é o modo, então a
+// cascata volta a cada troca.
+const TRACK =
+  '@container snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] motion-safe:scroll-smooth [&::-webkit-scrollbar]:hidden';
+const TRACK_GAP = 'gap-3 md:gap-4 xl:gap-5 min-[105rem]:gap-6';
+const CELL =
+  'w-33 shrink-0 snap-start md:w-37.5 xl:w-[calc((min(100cqw,105rem)-6.25rem)/6)] min-[105rem]:w-[calc((min(100cqw,105rem)-7.5rem)/6)]';
 
 export function ShelfRow({
   items,
   more,
+  trackRef,
 }: {
   items: readonly Recommendation[];
   more: { href: string; title: string } | null;
+  trackRef?: Ref<HTMLDivElement>;
 }) {
   return (
-    <ul className={ROW}>
-      {items.map(({ game }) => (
-        <li key={game.slug} {...{ [GAME_SLUG_ATTRIBUTE]: game.slug }} className={CELL}>
-          <GameTile game={game} badges={false} />
-        </li>
-      ))}
-      {more && (
-        <li className={CELL}>
-          <EndCard {...more} />
-        </li>
-      )}
-    </ul>
+    <div ref={trackRef} className={cn(TRACK, '-mx-gutter scroll-px-gutter px-gutter pt-1 pb-3')}>
+      <ul className={cn('enter-stagger flex w-max', TRACK_GAP)}>
+        {items.map(({ game }) => (
+          <li key={game.slug} {...{ [GAME_SLUG_ATTRIBUTE]: game.slug }} className={CELL}>
+            <GameTile game={game} badges={false} />
+          </li>
+        ))}
+        {more && (
+          <li className={CELL}>
+            <EndCard {...more} />
+          </li>
+        )}
+      </ul>
+    </div>
   );
 }
 
@@ -114,12 +119,29 @@ const yearOf = ({ game }: Recommendation) => game.firstReleaseDate?.slice(0, 4) 
 
 // "Em breve no seu gosto": uma faixa âmbar com a linha do tempo. A lista já vem com os datados antes
 // dos sem data, em ordem (B-111), então cada ano aparece uma vez, aceso em cima do primeiro jogo
-// dele. Cada capa leva a data no lugar do ano e do gênero. Abaixo de 1280 px, a linha rola com as
-// capas.
-export function UpcomingTimeline({ items }: { items: readonly Recommendation[] }) {
+// dele. Cada capa leva a data no lugar do ano e do gênero. A linha rola com as capas, até a borda da
+// faixa.
+export function UpcomingTimeline({
+  items,
+  trackRef,
+}: {
+  items: readonly Recommendation[];
+  trackRef?: Ref<HTMLDivElement>;
+}) {
   return (
-    <div className="relative -mx-4 overflow-x-auto px-4 md:-mx-6 md:px-6 xl:mx-0 xl:overflow-visible xl:px-0">
-      <ul className="enter-stagger relative flex w-max snap-x snap-mandatory gap-3 pt-11 pb-3 before:absolute before:inset-x-0 before:top-[18px] before:h-px before:bg-[linear-gradient(90deg,rgb(255_181_71/0.5),rgb(255_181_71/0.12))] md:gap-4 xl:grid xl:w-auto xl:max-w-[105rem] xl:grid-cols-5 xl:gap-5 xl:pb-0 min-[105rem]:gap-6">
+    <div
+      ref={trackRef}
+      className={cn(
+        TRACK,
+        'relative -mx-4 scroll-px-4 px-4 md:-mx-6 md:scroll-px-6 md:px-6 xl:-mx-8 xl:scroll-px-8 xl:px-8',
+      )}
+    >
+      <ul
+        className={cn(
+          'enter-stagger relative flex w-max pt-11 pb-3 before:absolute before:inset-x-0 before:top-[18px] before:h-px before:bg-[linear-gradient(90deg,rgb(255_181_71/0.5),rgb(255_181_71/0.12))] xl:pb-0',
+          TRACK_GAP,
+        )}
+      >
         {items.map((item, index) => {
           const year = yearOf(item);
           const marked = index === 0 || yearOf(items[index - 1]!) !== year;
@@ -127,7 +149,7 @@ export function UpcomingTimeline({ items }: { items: readonly Recommendation[] }
             <li
               key={item.game.slug}
               {...{ [GAME_SLUG_ATTRIBUTE]: item.game.slug }}
-              className="relative w-33 shrink-0 snap-start md:w-37.5 xl:w-auto"
+              className={cn('relative', CELL)}
             >
               {marked && (
                 <span
