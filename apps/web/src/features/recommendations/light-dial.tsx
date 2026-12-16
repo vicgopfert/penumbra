@@ -37,13 +37,17 @@ export type ModeDialState = {
 // acessível de cada botão é só o nome do modo, e a frase é a descrição; o cabeçalho repete o que
 // os botões já dizem e fica fora do leitor de tela. Enquanto grava, os botões ficam aria-disabled,
 // e não disabled, para o foco do teclado não cair da página. Abaixo de 768 px, o dial é compacto: o eclipse
-// menor, e a trilha embaixo, sem o nível de luz.
+// menor, e a trilha embaixo, sem o nível de luz. A variante fina (slim, no "ver mais") fica numa linha
+// só: o eclipse de 72 px, o texto e a trilha sem o nível de luz, com o aviso alinhado à direita; a
+// trilha desce para baixo do texto quando os dois não cabem lado a lado (cerca de 960 px).
 export function LightDial({
   dial: { mode, shown, saving, onSelect },
   status,
+  slim = false,
 }: {
   dial: ModeDialState;
   status: ReactNode;
+  slim?: boolean;
 }) {
   const id = useId();
   const descriptionId = (option: DiscoveryMode) => `${id}-${option}`;
@@ -54,11 +58,16 @@ export function LightDial({
     <div
       className={cn(
         'flex flex-col gap-3.5 rounded-3xl bg-umbra-850 p-4 shadow-[inset_0_1px_0_rgb(255_255_255/0.05)]',
-        'md:flex-row md:flex-wrap md:items-center md:gap-x-10 md:gap-y-6 md:rounded-[28px] md:px-7 md:py-6',
+        slim
+          ? 'md:flex-row md:flex-wrap md:items-center md:gap-x-10 md:gap-y-4 md:py-4.5 md:pr-5 md:pl-6'
+          : 'md:flex-row md:flex-wrap md:items-center md:gap-x-10 md:gap-y-6 md:rounded-[28px] md:px-7 md:py-6',
       )}
     >
-      <div aria-hidden="true" className="flex min-w-0 items-center gap-4 md:gap-6">
-        <DialEclipse mode={shown} className="size-16 md:size-26" />
+      <div
+        aria-hidden="true"
+        className={cn('flex min-w-0 items-center gap-4', slim ? 'md:flex-[1_1_360px]' : 'md:gap-6')}
+      >
+        <DialEclipse mode={shown} className={cn('size-16', slim ? 'md:size-18' : 'md:size-26')} />
         <div className="flex min-w-0 flex-col gap-1.5">
           <span className="eyebrow">
             Modo de descoberta ·{' '}
@@ -66,15 +75,30 @@ export function LightDial({
               {MODE_LIGHT[shown].level}
             </span>
           </span>
-          <span className="font-display text-2xl leading-[1.1] font-semibold md:text-[1.875rem]">
+          <span
+            className={cn(
+              'font-display text-2xl leading-[1.1] font-semibold',
+              !slim && 'md:text-[1.875rem]',
+            )}
+          >
             {shownText?.name}
           </span>
-          <span className="max-w-[44ch] text-[0.8125rem] text-mist md:text-[0.9375rem]">
+          <span
+            className={cn(
+              'max-w-[44ch] text-[0.8125rem] text-mist',
+              !slim && 'md:text-[0.9375rem]',
+            )}
+          >
             {shownText?.description}
           </span>
         </div>
       </div>
-      <div className="flex min-w-0 flex-col gap-3.5 md:ml-auto md:max-w-[68rem] md:flex-[1_1_560px] md:gap-2">
+      <div
+        className={cn(
+          'flex min-w-0 flex-col gap-3.5 md:ml-auto md:max-w-[68rem] md:flex-[1_1_560px]',
+          slim ? 'md:gap-1.5 md:[&>[aria-live]]:text-right' : 'md:gap-2',
+        )}
+      >
         <div
           role="group"
           aria-label="Modo de descoberta"
@@ -99,16 +123,29 @@ export function LightDial({
               onClick={() => !saving && option !== mode && onSelect(option)}
               className={cn(
                 'relative flex min-h-14 flex-1 flex-col items-center justify-center gap-1.5 rounded-[18px] px-1 text-center text-mist',
-                'transition-colors duration-160 hover:text-light data-lit:text-light md:min-h-18',
+                'transition-colors duration-160 hover:text-light data-lit:text-light',
+                !slim && 'md:min-h-18',
               )}
             >
-              <Eclipse {...MODE_ECLIPSE[option]} cutout className="size-[22px] md:size-[26px]" />
-              <span className="text-[0.8125rem] leading-tight font-semibold md:text-[0.9375rem]">
+              <Eclipse
+                {...MODE_ECLIPSE[option]}
+                cutout
+                className={cn('size-[22px]', !slim && 'md:size-[26px]')}
+              />
+              <span
+                className={cn(
+                  'text-[0.8125rem] leading-tight font-semibold',
+                  !slim && 'md:text-[0.9375rem]',
+                )}
+              >
                 {name}
               </span>
               <span
                 aria-hidden="true"
-                className="hidden text-[0.6875rem] tracking-[0.08em] text-ash uppercase md:block"
+                className={cn(
+                  'hidden text-[0.6875rem] tracking-[0.08em] text-ash uppercase',
+                  !slim && 'md:block',
+                )}
               >
                 {MODE_LIGHT[option].level}
               </span>

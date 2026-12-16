@@ -1,41 +1,57 @@
 'use client';
 
 import type { DiscoveryMode, RecommendationPage } from '@indie/contracts';
+import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { Pagination } from '@/components/pagination';
+import { Skeleton } from '@/components/ui/skeleton';
 import { SessionGate, useClearAccountWhenUnauthorized } from '@/features/auth/session-gate';
 import { TrackedList } from '@/features/metrics/tracked-list';
 import { isNotFound } from '@/lib/api-client';
+import { AmbientLight } from './ambient-light';
 import { useModeDial, useRecommendationPage } from './hooks';
-import { listHref, listKind, listTitle, RECOMMENDATIONS_PATH } from './lists';
+import { listHref, listKind, listTitleParts, RECOMMENDATIONS_PATH } from './lists';
 import { RecommendationGrid } from './recommendation-grid';
 import {
   BasisNote,
-  EmptyProfile,
+  EmptyProfilePanel,
   ModeControls,
   RECOMMENDATIONS_INVITE,
   RecommendationsError,
-  RecommendationsLoading,
 } from './recommendation-states';
+import { ListTitle } from './shelves';
 
 type ListProps = { listKey: string; page: number };
 
-function ListHeading({ title }: { title: string }) {
-  return <h1 className="title-1">{title}</h1>;
+// O título com a parte que muda (o jogo ou o atributo) acesa, em Fraunces de 34 a 48 px.
+function ListHeading({ listKey, about }: { listKey: string; about?: RecommendationPage }) {
+  return (
+    <h1 className="enter-item mt-1 mb-2 font-display text-[2.125rem] leading-[1.05] font-semibold tracking-[-0.02em] text-balance md:text-[2.5rem] xl:text-5xl">
+      <ListTitle {...listTitleParts(listKey, about)} />
+    </h1>
+  );
 }
 
+// O "ver mais" (B-140): "Voltar às recomendações" como pílula com a seta, o título aceso, o dial na
+// variante fina, a faixa do Fora do óbvio e as Linhas em 2 colunas (3 a partir de 1680 px), com a
+// paginação.
 export function RecommendationListView({ listKey, page }: ListProps) {
   return (
-    <div className="space-y-6">
-      <Link href={RECOMMENDATIONS_PATH} className="text-sm underline">
+    <div className="flex flex-col gap-6">
+      <Link
+        href={RECOMMENDATIONS_PATH}
+        className="-ml-2.5 inline-flex h-10 items-center gap-2 self-start rounded-full pr-3.5 pl-2.5 text-sm font-semibold text-mist transition-colors duration-160 hover:bg-umbra-850 hover:text-light"
+      >
+        <ArrowLeft aria-hidden strokeWidth={1.75} className="size-4.5" />
         Voltar às recomendações
       </Link>
       <SessionGate
         next={listHref(listKey, page)}
-        heading={<ListHeading title={listTitle(listKey)} />}
+        heading={<ListHeading listKey={listKey} />}
         invite={RECOMMENDATIONS_INVITE}
+        pending={<ListSkeleton />}
       >
         {(user) => <RecommendationList listKey={listKey} page={page} mode={user.discoveryMode} />}
       </SessionGate>
@@ -58,19 +74,18 @@ function RecommendationList({ listKey, page, mode }: ListProps & { mode: Discove
     if (missing) router.replace(RECOMMENDATIONS_PATH);
   }, [missing, router]);
 
-  const heading = <ListHeading title={listTitle(listKey, list.data)} />;
   if (list.isPending || missing) {
     return (
       <>
-        {heading}
-        <RecommendationsLoading />
+        <ListHeading listKey={listKey} />
+        <ListSkeleton />
       </>
     );
   }
   if (list.isError) {
     return (
       <>
-        {heading}
+        <ListHeading listKey={listKey} />
         <RecommendationsError
           error={list.error}
           retrying={list.isFetching}
@@ -80,22 +95,49 @@ function RecommendationList({ listKey, page, mode }: ListProps & { mode: Discove
     );
   }
 
+  const { basis } = list.data;
   return (
     <>
-      {heading}
-      <ModeControls dial={dial} basis={list.data.basis} updating={list.isPlaceholderData} />
+      <AmbientLight mode={basis === 'profile' ? dial.shown : null} />
+      <ListHeading listKey={listKey} about={list.data} />
+      <ModeControls dial={dial} basis={basis} updating={list.isPlaceholderData} slim />
       <ListGames list={list.data} updating={list.isPlaceholderData} />
     </>
   );
 }
 
+// Os esqueletos têm a altura do dial fino e de duas linhas de cartões, para a página não pular
+// quando a lista chega; a frase de carregamento vai para o leitor de tela.
+function ListSkeleton() {
+  return (
+    <div className="flex flex-col gap-6">
+      <p role="status" className="sr-only">
+        Carregando suas recomendações…
+      </p>
+      <div aria-hidden="true" className="flex flex-col gap-6">
+        <Skeleton className="h-61 rounded-3xl md:h-[124px]" />
+        <div className="grid gap-5 md:grid-cols-2 min-[105rem]:grid-cols-3">
+          {Array.from({ length: 4 }, (_, card) => (
+            <Skeleton key={card} className="h-44 rounded-2xl" />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function ListGames({ list, updating }: { list: RecommendationPage; updating: boolean }) {
   const { mode, basis, key, page, items, hasMore } = list;
-  if (basis === 'empty') return <EmptyProfile />;
+  if (basis === 'empty') return <EmptyProfilePanel />;
 
   return (
-    <section aria-label="Jogos recomendados" aria-busy={updating} className="space-y-6">
-      <BasisNote basis={basis} mode={mode} cards={items} />
+    <section
+      key={mode}
+      aria-label="Jogos recomendados"
+      aria-busy={updating}
+      className="flex animate-[enter-fade_420ms_var(--ease-out-soft)_backwards] flex-col gap-6 transition-[opacity,filter] duration-280 aria-busy:opacity-42 aria-busy:saturate-60"
+    >
+      <BasisNote basis={basis} mode={mode} cards={items} banner />
       {items.length > 0 ? (
         <TrackedList
           list={listKind(key)}
@@ -104,7 +146,7 @@ function ListGames({ list, updating }: { list: RecommendationPage; updating: boo
           listPage={page}
           page="RECOMMENDATION_LIST"
         >
-          <RecommendationGrid items={items} />
+          <RecommendationGrid items={items} className="gap-5 min-[105rem]:grid-cols-3" />
         </TrackedList>
       ) : page > 1 ? (
         <p>

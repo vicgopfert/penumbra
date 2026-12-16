@@ -19,7 +19,7 @@ export default async function RecommendationListPage({
   const { page } = await searchParams;
 
   return (
-    <main className="shell py-8 md:py-12">
+    <main className="shell relative pt-7 pb-24 xl:pt-10">
       {/* Uma lista nova começa do zero, sem a anterior na tela enquanto carrega. */}
       <RecommendationListView key={key} listKey={key} page={parseListPage(page)} />
     </main>

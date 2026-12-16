@@ -11,6 +11,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { ONBOARDING_PATH } from '@/features/onboarding/paths';
 import { PROFILE_PATH } from '@/features/profile/paths';
 import { errorMessage } from '@/lib/api-client';
+import { cn } from '@/lib/utils';
 import type { ModeDial } from './hooks';
 import { LightDial, ModeBar } from './light-dial';
 import { lowKnownEffect } from './modes';
@@ -84,14 +85,16 @@ export function ModeControls({
   dial,
   basis,
   updating,
+  slim = false,
 }: {
   dial: ModeDial;
   basis: Basis;
   updating: boolean;
+  slim?: boolean;
 }) {
   const status = (
     <>
-      <p aria-live="polite" className="min-h-5 text-[0.8125rem] text-mist">
+      <p aria-live="polite" className={cn('text-[0.8125rem] text-mist', !slim && 'min-h-5')}>
         {dial.saving ? 'Salvando…' : updating ? 'Atualizando…' : ''}
       </p>
       {dial.error && (
@@ -102,17 +105,17 @@ export function ModeControls({
     </>
   );
   if (basis !== 'profile') return status;
-  return <DialWithBar dial={dial} status={status} />;
+  return <DialWithBar dial={dial} status={status} slim={slim} />;
 }
 
 // A barra do modo só entra no DOM quando o dial passou para cima do cabeçalho, ao rolar.
-function DialWithBar({ dial, status }: { dial: ModeDial; status: ReactNode }) {
+function DialWithBar({ dial, status, slim }: { dial: ModeDial; status: ReactNode; slim: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const scrolledPast = useScrolledPast(ref);
   return (
     <>
       <div ref={ref} className="enter-item [--enter-i:1.5]">
-        <LightDial dial={dial} status={status} />
+        <LightDial dial={dial} status={status} slim={slim} />
       </div>
       {scrolledPast && <ModeBar dial={dial} />}
     </>
@@ -187,7 +190,8 @@ export function ChangeTastesLink() {
 
 // O efeito do Fora do óbvio explica o selo dos cartões, então só vai onde há cartões: no "ver
 // mais", que passa os itens da página.
-// banner põe a frase dos populares numa faixa de informação âmbar (página de recomendações).
+// banner põe a frase dos populares numa faixa de informação âmbar e a do Fora do óbvio numa faixa
+// luar, com o eclipse em anel (páginas de recomendações).
 export function BasisNote({
   basis,
   mode,
@@ -223,7 +227,19 @@ export function BasisNote({
   }
   if (cards?.length && basis === 'profile' && mode === 'DISCOVERY') {
     const marked = cards.filter(({ lowKnown }) => lowKnown).length;
-    return <p className="text-sm">{lowKnownEffect(marked, cards.length)}</p>;
+    if (!banner) return <p className="text-sm">{lowKnownEffect(marked, cards.length)}</p>;
+    return (
+      <div
+        role="note"
+        className="flex items-center gap-3.5 rounded-2xl bg-moon-tint px-5 py-4 text-[0.9375rem] leading-normal text-[#e4e6ff] shadow-[inset_0_0_0_1px_rgb(169_177_255/0.25)]"
+      >
+        <svg viewBox="0 0 64 64" aria-hidden="true" className="size-5.5 shrink-0">
+          <circle cx="32" cy="32" r="20" className="fill-moon" />
+          <circle cx="36" cy="28" r="19" className="fill-umbra-850" />
+        </svg>
+        <p>{lowKnownEffect(marked, cards.length)}</p>
+      </div>
+    );
   }
   return null;
 }

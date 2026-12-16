@@ -500,6 +500,23 @@ Pranchas "Recomendações" (B-140). Esta seção é completada ao fim da etapa.
   com um marcador aceso por ano. O trilho inteiro vai em ordem de data, e cada capa troca o ano e o
   gênero por um chip com a data prevista.
 
+### "Ver mais" (`RecommendationListView`)
+
+- **Topo:** "Voltar às recomendações" como pílula ghost de 40 px com `ArrowLeft` (`mist`, fundo
+  `umbra-850` no hover) e o `h1` em Fraunces de 34 a 48 px, com o jogo ou o atributo em `lume`.
+- **Dial fino:** a variante `slim` do `LightDial`, numa linha só: o eclipse de 72 px, o nível de
+  luz, o nome em 24 px e a frase, e à direita a trilha sem o nível de luz, com "Salvando…" e
+  "Atualizando…" alinhados à direita embaixo dela, sem altura reservada. A trilha desce para baixo
+  do texto quando os dois não cabem lado a lado; abaixo de 768 px, é o dial compacto. A barra do
+  modo aparece ao rolar, como na visão geral, e a luz ambiente do modo fica atrás da página.
+- **Faixa do Fora do óbvio:** a frase do efeito do "Pouco conhecido" numa faixa `moon-tint`, raio
+  de 16 px, borda luar a 25% e o eclipse em anel de 22 px, logo abaixo do dial. Só no Fora do óbvio;
+  a frase dos populares usa a faixa âmbar com `Info`.
+- **Cartões:** as Linhas (`RecommendationCard`) em 1 coluna no celular, 2 a partir de 768 px e 3
+  a partir de 1680 px, com 20 px de intervalo, e a paginação de sempre.
+- **Estados:** carregando, esqueletos com a altura do dial fino e de duas linhas de cartões; perfil
+  vazio, o mesmo painel da visão geral; a lista nova do modo entra com o fade de 420 ms.
+
 ## Página de texto
 
 O "Como funciona" (`app/(public)/como-funciona`, peças em `features/how-it-works/`) é o modelo das
