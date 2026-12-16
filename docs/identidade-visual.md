@@ -461,7 +461,54 @@ acessível e as capas fora do leitor de tela:
 
 ## Recomendações
 
-Pranchas "Recomendações" (B-140). Esta seção é completada ao fim da etapa.
+Pranchas "Recomendações" (B-140): a visão geral (`/recomendacoes`) e o "ver mais"
+(`/recomendacoes/<lista>`), a 390, 768, 1440 e 1920 px.
+
+### Topo e dial de luz (`LightDial`)
+
+- **Topo:** sobretítulo "Suas recomendações" e o `h1` "Recomendações" em Fraunces de 34 a 56 px;
+  à direita, "Ver e mudar meus gostos" como botão secundário, só com a visão geral carregada e um
+  perfil com gostos.
+- **Dial:** o seletor de modo como um painel `umbra-850` (raio de 24 px, 28 px a partir de 768 px).
+  À esquerda, o eclipse grande do modo (64 px no celular, 104 px a partir de 768 px), o sobretítulo
+  "Modo de descoberta · <nível de luz>" com o nível na cor do modo (Luz plena em `lume`, Meia-luz
+  em `ember`, Penumbra em `moon`), o nome em Fraunces de 24 a 30 px e a frase do modo. À direita,
+  a trilha `umbra-900` com borda `umbra-700` e três botões de mesma largura, cada um com o eclipse
+  pequeno do modo, o nome e o nível de luz (o nível some abaixo de 768 px, onde a trilha desce para
+  baixo do texto). Uma placa desliza até o modo marcado, com a tinta e o brilho da cor dele.
+- **Acessibilidade:** `role="group"` "Modo de descoberta" com três botões de alternar
+  (`aria-pressed`); o nome acessível é só o nome do modo, e a frase é a descrição. "Salvando…",
+  "Atualizando…" e o erro ficam num `aria-live` embaixo da trilha. Enquanto grava, os botões ficam
+  `aria-disabled`, sem tirar o foco.
+- **Luz ambiente (`AmbientLight`):** um brilho radial no alto da página, na cor do modo: âmbar a
+  16% na luz plena, brasa a 10% na meia-luz e luar a 7% na penumbra, que também escurece o fundo em
+  15%. Fica atrás de tudo, inclusive do cabeçalho translúcido. Sem o dial (lista vazia ou de
+  populares), não há luz.
+- **Troca de modo:** a placa desliza em 480 ms, o disco de sombra do eclipse em 600 ms (só
+  `transform`) e a luz em 900 ms, todos com `ease-out-soft`. Enquanto o modo novo grava e carrega,
+  as listas ficam com `aria-busy`, 42% de opacidade e saturação a 60%, em 280 ms; as novas entram com
+  fade de 420 ms e as capas em cascata. Com "reduzir movimento", tudo troca direto.
+
+### Barra do modo (`ModeBar`)
+
+Quando o dial passa para baixo do cabeçalho, ao rolar, uma pílula fixa logo abaixo dele, centrada:
+`umbra-850` a 86% com desfoque, contorno `umbra-700`, o sobretítulo "Modo" e os três botões de
+36 px com o eclipse de 16 px; o ativo fica em `umbra-700`. A partir de 768 px, os três mostram o
+nome; abaixo, só o ativo, e os outros levam o nome só para o leitor de tela. São os mesmos botões de
+alternar e o mesmo estado do dial. Entra descendo 8 px em 280 ms; com "reduzir movimento", aparece
+direto. No celular, um degradê do fundo atrás da pílula esconde o que passa por baixo.
+
+### Estados da visão geral
+
+- **Carregando:** esqueletos com a altura do dial e de duas fileiras de capas, para a página não
+  pular quando a lista chega (CLS perto de 0, medido em 5 larguras), e "Carregando suas
+  recomendações…" só para o leitor de tela. A frase de espera longa (B-102) aparece acima deles.
+- **Perfil vazio:** um painel `umbra-850` centralizado com o eclipse luar de 96 a 120 px, a frase
+  "Conte do que você gosta para receber recomendações." em Fraunces e "Escolher meus gostos" como
+  botão principal com a seta.
+- **Lista de populares:** a frase numa faixa de informação `lume-tint` com `Info` e borda âmbar a
+  25%, sem o dial.
+- **Erro:** o alerta de sempre, com "Tentar de novo".
 
 ### Palco e fila de "Para você" (`ForYouSpotlight`)
 
