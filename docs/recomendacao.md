@@ -1165,7 +1165,7 @@ que os modos mudem a ordem.
   prateleira por jogo depois da recarga; a semelhança guardada não sobrevive ao índice antigo.
 - **Modos:** as listas principais completas dos três modos são diferentes duas a duas, e só o
   Descobertas marca "pouco conhecido".
-- **Visão geral:** as seções vêm na ordem da página (principal, por jogo, por interesse, em breve),
+- **Visão geral:** as seções vêm na ordem da página (principal, em breve, por jogo, por interesse; B-112),
   sem repetir jogos, nos tamanhos da configuração; o que ela mostra de cada lista aparece no "ver
   mais" dela na mesma ordem (a principal é o começo da lista completa), e `hasMore` diz se a lista
   completa tem mais. Isso confere que o "ver mais" que monta só a lista pedida (B-79) coincide com a
@@ -1757,3 +1757,50 @@ aquecimento e 30 seguidos: 9 prateleiras, cada uma com 5 jogos mostrados e 24 em
 128,4 KB sem compressão e 11,1 KB com gzip (critério atendido); mediana 402 ms, p95 1.212 ms,
 mínimo 296 ms e máximo 1.390 ms. Esse tempo é a base da janela "antes" do B-106; o p95 acima de 1 s
 é o da instância gratuita da API (B-105).
+
+## Lista principal só com jogáveis (B-112)
+
+Decisão do autor D4 (24/11/2026), plano aprovado em 17/12/2026. "Em breve" ocupava de 7% a 35% do
+top-20 da principal, conforme o modo, e diluía o "o que jogo hoje".
+
+- **Principal:** só jogos lançados e em acesso antecipado (`isPlayable` em `scoring/lists.ts`). Das
+  prateleiras que entram nas cotas, vão para a principal só os jogáveis, na mesma ordem; a lista
+  geral dos jogáveis completa o que faltar até o teto. As cotas não mudam. O "ver mais" da principal
+  é a mesma lista e segue a regra.
+- **Perfil sem gosto positivo:** a lista dos mais conhecidos dos gêneros preferidos também fica só
+  com jogáveis; esse perfil não tem a prateleira "Em breve".
+- **Ordem da página:** a principal, "Em breve no seu gosto", "Porque você gostou de" e os interesses.
+  Como cada jogo aparece uma vez na visão geral, os anunciados mostrados em "Em breve" saem das
+  prateleiras que vêm depois. As prateleiras de interesse e por jogo continuam com os anunciados.
+- **Prévia do "experimentar" (B-105):** fica sem "Em breve"; as 2 prateleiras dela continuam as do
+  gosto, a começar por "Porque você gostou de" o jogo escolhido.
+
+### Medição (17/12/2026)
+
+Critérios fixados antes de implementar e de medir (17/12/2026, 04:14 UTC), nos 400 perfis da semente
+71 e nos três modos, no banco local; a avaliação offline em `docs/avaliacao-offline.md`, seção
+"Efeito do B-112".
+
+- **Foto completa (M1):** de 54.315 respostas, 7.030 mudaram, todas na visão geral (1.200 de 1.200)
+  ou nas páginas do "ver mais" da principal (5.830 de 6.000). As páginas de "Em breve" (11.961),
+  "Porque você gostou de" (12.000) e interesses (23.154) ficaram iguais. Critério atendido.
+- **Regras (M2):** nenhum anunciado na principal nem em nenhuma página do "ver mais" dela; a
+  principal completa continua com 100 jogos nos 1.200 pares em que tinha 100; "Em breve" é a primeira
+  prateleira nos 1.200 pares em que aparece, os mesmos 1.200 de antes. Critério atendido. A foto não
+  tem perfil sem gosto positivo; essa lista é coberta pelo teste unitário.
+- **Fração de anunciados nas capas mostradas (M3):**
+
+| Modo | Principal (visão geral) | Principal (top-20) | Por jogo | Interesse |
+| --- | --- | --- | --- | --- |
+| Mais conhecidos | 7,0% → 0% | 7,8% → 0% | 7,8% → 7,2% | 9,0% → 8,5% |
+| Só pelo seu gosto | 23,3% → 0% | 23,9% → 0% | 22,4% → 21,9% | 24,7% → 24,3% |
+| Fora do óbvio | 32,6% → 0% | 34,7% → 0% | 30,8% → 30,4% | 35,2% → 32,7% |
+
+Contando o trilho inteiro de cada prateleira (as capas e os jogos seguintes, `more`), a fração não
+muda: os jogos seguintes vêm da lista completa da prateleira, sem tirar os mostrados em outras
+seções, e os 29 jogos do trilho são os mesmos; a regra muda só quais deles vão para as capas.
+
+- **Tempo da visão geral (M5):** pela web local, conta de teste, 3 pedidos de aquecimento e 30
+  seguidos por modo, as duas versões em seguida e sem outra medição na máquina. Mediana antes e
+  depois: 48,4 → 45,1 ms (Mais conhecidos), 46,9 → 45,1 ms (Só pelo seu gosto) e 53,6 → 51,6 ms
+  (Fora do óbvio). Critério (até 5% acima) atendido.

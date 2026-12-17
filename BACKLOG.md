@@ -534,14 +534,20 @@ Entrega: toda recomendação tem motivo visível, evidência de qualidade e situ
   - [x] Conferência em produção, a 375, 768 e 1280 px. **Feito em 12/12/2026**, com a sessão do autor: nos três modos, a lista completa de "Em breve no seu gosto" tem 200 jogos, com os datados antes dos sem data (76, 91 e 104 datados) e a prateleira mostrada só com datados; a página de recomendações e o "ver mais" sem rolagem lateral. Sem sessão, a prévia do "Experimentar" mostra só as 2 primeiras prateleiras, e "Em breve" não aparece nela
   - [x] Aprovado pelo autor
 - [ ] **B-112** (P, E10) Lista principal só com jogáveis, "Em breve" logo abaixo. Acrescentado em 24/11/2026, P0 com aprovação explícita do autor (D1). "Em breve" ocupa de 21% a 28% do top-20 no Equilibrado e de 35% a 44% no Descobertas (rodada 3), diluindo "o que jogo hoje". "Para você" passa a ter só jogáveis: lançados e em acesso antecipado. "Em breve no seu gosto" sobe para a segunda fileira; a exposição do pré-lançamento continua na prateleira própria, que apareceu em todos os 400 perfis medidos no B-71. Depende do B-110. **D4 (24/11/2026, decisão do autor):** lista principal só com jogáveis e "Em breve no seu gosto" em segundo lugar
-  - [ ] Rodada 4 registra a fração de "Em breve" por lista
-  - [ ] E2e da ordem da página
-  - [ ] O "ver mais" da principal também respeita a regra
-  - [ ] Quando o B-90 existir, os jogos "Em breve" com demo entram na lista principal
-  - [ ] Quando o B-115 existir, quem preferir o comportamento antigo liga "Incluir 'Em breve' na lista principal"
+  - [x] Fração de "Em breve" por lista da visão geral medida antes e depois (decisão do autor, 17/12/2026: a rodada 4 é do B-109, que repete a medição; o subitem passou para lá). Nas capas mostradas, a principal foi de 7,0%, 23,3% e 32,6% (Mais conhecidos, Só pelo seu gosto, Fora do óbvio) a 0%; as prateleiras de interesse, de 9,0%, 24,7% e 35,2% a 8,5%, 24,3% e 32,7% (`docs/recomendacao.md`, seção "Lista principal só com jogáveis (B-112)")
+  - Dois subitens condicionais passaram, na mesma decisão, para os itens de que dependem: os jogos "Em breve" com demo na principal foram para o B-90, e a opção "Incluir 'Em breve' na lista principal" foi para o B-115
+  - [x] E2e da ordem da página: a principal e todas as páginas do "ver mais" dela sem anunciados, e "Em breve" logo depois da principal, nos três modos
+  - [x] O "ver mais" da principal também respeita a regra (é a mesma lista); o perfil sem gosto positivo também (decisão do autor, 17/12/2026)
+  - [x] A prévia do "experimentar" continua sem "Em breve", com as 2 prateleiras do gosto (decisão do autor, 17/12/2026)
+  - [x] Medição com critérios fixados antes (17/12/2026, 04:14 UTC), nos 400 perfis da semente 71 e nos três modos: na foto completa, só a visão geral e o "ver mais" da principal mudaram (7.030 de 54.315 respostas); a principal continua com 100 jogos; o tempo da visão geral não subiu (48,4 → 45,1 ms, 46,9 → 45,1 ms e 53,6 → 51,6 ms). Avaliação offline antes e depois em `docs/avaliacao-offline.md`, seção "Efeito do B-112"
+  - [x] "Como funciona" atualizado (B-25): a principal só tem jogos que dá para jogar hoje, e os anunciados ficam em "Em breve no seu gosto", logo abaixo
+  - [x] Conferência no navegador local, com uma conta de teste, a 375, 768, 1280 e 1920 px: "Em breve" logo abaixo do palco, sem rolagem lateral; "ver mais" da principal com 100 jogos, nenhum anunciado; prévia do "experimentar" sem "Em breve" nos três modos
+  - [ ] CI verde, implantado e conferido em produção
+  - [ ] Aprovado pelo autor
 - [ ] **B-109** (M, E10) Piso de qualidade e "joia" no ranking, com a rodada 4. Acrescentado em 24/11/2026, P0 com aprovação explícita do autor (D1). O Descobertas troca conhecidos por desconhecidos sem garantir que valem a pena. Regras planejadas na seção 12 da proposta técnica: abaixo do piso de `q_j`, o jogo sai dos candidatos em todos os modos; o selo "Pouco conhecido" passa a exigir `q_j` acima do limite da joia e vira "Joia pouco conhecida"; jogos sem análises suficientes não são cortados nem ganham o selo. Qualidade é piso, e não bônus: um termo somado à pontuação puxaria os mais avaliados, que são os mais populares. Depende do B-108. **D6 (24/11/2026, decisão do autor):** os limiares do piso e da joia são fixados antes de medir, como nas rodadas do B-37
   - [ ] Regras e limiares gravados antes de medir
   - [ ] Rodada 4 em `docs/avaliacao-offline.md`: fração do top-20 abaixo do piso antes e depois, `q` médio por modo, ARP, cobertura e acerto@20
+  - [ ] Rodada 4 registra a fração de "Em breve" por lista da visão geral (subitem passado do B-112 em 17/12/2026, decisão do autor; o B-112 mediu antes e depois da regra dele)
   - [ ] Foto completa com o número de respostas mudadas
   - [ ] "Como funciona" atualizado (B-25)
 - [ ] **B-106** (M, E10) Motivo visível na visão geral e ancorado em jogos (F-48). Acrescentado em 24/11/2026, P0 com aprovação explícita do autor (D1). A visão geral são fileiras de capas, sem motivo (ajuste de design do B-72), e o motivo que existe cita só atributos, nunca os jogos de que a pessoa gostou. (1) Cada capa da visão geral ganha uma linha curta, com até dois termos, e os selos. (2) Motivo ancorado: para cada jogo mostrado, os até dois jogos da biblioteca com maior contribuição `w_i · cos(v_i, v_j)` ("Parecido com Celeste e Hollow Knight"), calculado só para os jogos mostrados; perfil só de preferências fica com o motivo por atributos. (3) No "ver mais", o cartão mostra os dois. Contrato: `reason.anchors`. Sem dependências (B-72 feito); B-100 para medir
@@ -592,6 +598,7 @@ Entrega: preferências que valem em tudo, perfil editável e um motivo semanal p
   - [ ] Regra para idioma "não informado" decidida e registrada
   - [ ] Sem preferências, a foto completa não muda
   - [ ] Memória do índice e tempo local medidos antes e depois
+  - [ ] Quem preferir o comportamento de antes do B-112 liga "Incluir 'Em breve' na lista principal" (subitem passado do B-112 em 17/12/2026, decisão do autor)
 - [ ] **B-116** (M, E11) Perfil de gosto visível e editável (F-52). Acrescentado em 24/11/2026, P1 (plano de evolução, decisão do autor). O perfil calculado é invisível; quem discorda de uma prateleira só consegue corrigir dando nota a jogos. No perfil, "O que a Penumbra acha que você curte": os interesses que viraram prateleira e os 10 atributos de maior peso, cada um com "mais", "menos" e "ocultar". "Mais" e "menos" multiplicam a componente no perfil por fatores fixados antes de medir; "ocultar" tira dos candidatos os jogos com o atributo. Tabela de ajustes por usuário e atributo. Depende do B-107
   - [ ] O ajuste vale na carga seguinte e pode ser desfeito
   - [ ] "Ocultar Terror" tira todo jogo com Terror das listas pessoais (teste)
@@ -609,6 +616,7 @@ Entrega: preferências que valem em tudo, perfil editável e um motivo semanal p
   - [ ] Selo "Demo" na ficha e nos cartões; botão "Jogar a demo na Steam" no "Onde jogar". O visual definitivo fica com a designer
   - [ ] Testes: jogo com demo, sem demo, sem id da Steam, e demo removida entre duas rodadas
   - [ ] "Como funciona" atualizado (B-25): a demo vem da Steam, atualizada uma vez por dia (subitem passado do B-25 em 02/12/2026, decisão do autor)
+  - [ ] Os jogos "Em breve" com demo entram na lista principal (subitem passado do B-112 em 17/12/2026, decisão do autor)
 - [ ] **B-89** (P, E4) Convite para a lista de desejos da Steam (F-39). Acrescentado em 11/11/2026 (decisão do autor). Depende do B-84. É a ligação mais direta da plataforma com o benefício para os estúdios; não depende do vínculo da Steam (B-66) e funciona para qualquer pessoa. Substitui a adição direta à lista de desejos da Steam pela plataforma, descartada por ser inviável (seção 4 da proposta técnica) — **Alterado em 24/11/2026 (decisão do autor):** P0 → P1, na Fase 4. Baixo custo e valor direto para o estúdio; o clique passa a ser medido como saída do tipo "lista de desejos" pelo B-100
   - [ ] Convite na ficha depois de marcar "quero jogar" num jogo com id da Steam, com link para a página do jogo na loja
   - [ ] Sem o convite para jogos sem id da Steam, com nota ou em "concluídos"
