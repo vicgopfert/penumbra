@@ -1748,5 +1748,12 @@ conta o traz; a prévia do "experimentar" e o "ver mais" ficam iguais.
 
 Os dois critérios foram atendidos; "Fora do óbvio" ficou perto do limite de tempo. O p90 subiu de
 43 a 60 ms para 68 a 90 ms. A API em produção já responde comprimida (Brotli). A página inicial usa
-a mesma visão geral e recebe o campo também, sem usá-lo; o cache das duas páginas é o mesmo. A
-conferência em produção fica para depois do merge.
+a mesma visão geral e recebe o campo também, sem usá-lo; o cache das duas páginas é o mesmo.
+
+**Produção (17/12/2026, 04:02 UTC, depois do PR #132).** Critério fixado antes de medir: resposta
+comprimida até 40 KB; o tempo só registrado, sem critério, porque não há medição de produção sem o
+campo. Conta do autor, só no modo dela (Fora do óbvio), pela web de produção, 3 pedidos de
+aquecimento e 30 seguidos: 9 prateleiras, cada uma com 5 jogos mostrados e 24 em `more`;
+128,4 KB sem compressão e 11,1 KB com gzip (critério atendido); mediana 402 ms, p95 1.212 ms,
+mínimo 296 ms e máximo 1.390 ms. Esse tempo é a base da janela "antes" do B-106; o p95 acima de 1 s
+é o da instância gratuita da API (B-105).
