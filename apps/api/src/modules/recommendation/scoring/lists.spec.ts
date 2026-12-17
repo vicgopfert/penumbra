@@ -2,7 +2,7 @@ import { DiscoveryMode, ReleaseStatus } from '../../../generated/prisma/client';
 import type { IndexedGame } from '../content-index';
 import { pickInterests } from './interests';
 import { type LikedGame, pickLikedGames } from './liked-games';
-import { buildLists, interleave, type ListOptions, type RankedList } from './lists';
+import { buildLists, interleave, isPlayable, type ListOptions, type RankedList } from './lists';
 import { buildProfile } from './profile';
 import { scoreCandidates } from './score';
 import type { ListsConfig } from './scoring-config';
@@ -111,6 +111,27 @@ describe('buildLists', () => {
     ]);
   });
 
+  it('a principal tem só os jogáveis, e as prateleiras de interesse continuam com os anunciados', () => {
+    const { byKey, candidates } = listsOf();
+    const main = slugs(byKey.get('main'));
+
+    expect(main.sort()).toEqual(
+      candidates
+        .filter(({ game }) => isPlayable(game))
+        .map(({ game }) => game.slug)
+        .sort(),
+    );
+    expect(main).not.toContain('saga-soon');
+    expect(main).not.toContain('fright-soon');
+    expect(slugs(byKey.get('theme:horror'))).toContain('fright-soon');
+  });
+
+  it('acesso antecipado é jogável; anunciado não', () => {
+    expect(isPlayable({ releaseStatus: ReleaseStatus.RELEASED })).toBe(true);
+    expect(isPlayable({ releaseStatus: ReleaseStatus.EARLY_ACCESS })).toBe(true);
+    expect(isPlayable({ releaseStatus: ReleaseStatus.UPCOMING })).toBe(false);
+  });
+
   it('cada prateleira é o recorte dos candidatos com o atributo, na ordem da pontuação do perfil inteiro', () => {
     const { byKey, candidates } = listsOf();
     const horror = featurePosition(index, 'horror');
@@ -142,15 +163,24 @@ describe('buildLists', () => {
     const { byKey } = listsOf();
     const main = slugs(byKey.get('main'));
     const interleaved = interleave(
-      [byKey.get('theme:action')!.games, byKey.get('theme:horror')!.games],
+      [
+        byKey.get('theme:action')!.games.filter(isPlayable),
+        byKey.get('theme:horror')!.games.filter(isPlayable),
+      ],
       [0.75, 0.25],
       [],
       100,
     ).map(({ slug }) => slug);
 
     expect(main.slice(0, interleaved.length)).toEqual(interleaved);
-    expect(main[2]).toBe(slugs(byKey.get('theme:horror'))[0]);
-    expect(main.slice(0, 2)).toEqual(slugs(byKey.get('theme:action')).slice(0, 2));
+    expect(main[2]).toBe(byKey.get('theme:horror')!.games.filter(isPlayable)[0]!.slug);
+    expect(main.slice(0, 2)).toEqual(
+      byKey
+        .get('theme:action')!
+        .games.filter(isPlayable)
+        .slice(0, 2)
+        .map(({ slug }) => slug),
+    );
     // Os candidatos sem nenhum dos interesses, como space-only, entram pelo resto, no fim.
     const rest = main.slice(interleaved.length);
     expect(rest).toContain('space-only');
@@ -168,7 +198,7 @@ describe('buildLists', () => {
       (slug) => candidates.find(({ game }) => game.slug === slug)!.score,
     );
     expect(scores).toEqual([...scores].sort((x, y) => y - x));
-    expect(scores).toHaveLength(candidates.length);
+    expect(scores).toHaveLength(candidates.filter(({ game }) => isPlayable(game)).length);
   });
 
   it('corta cada lista no teto da configuração', () => {

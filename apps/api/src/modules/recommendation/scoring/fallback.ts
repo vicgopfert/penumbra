@@ -1,6 +1,7 @@
 import { RECOMMENDATION_REASONS_MAX } from '@indie/contracts';
 import type { ContentIndex, IndexedGame } from '../content-index';
 import type { ScoredReason } from './explain';
+import { isPlayable } from './lists';
 import type { TieBreak } from './tie-break';
 import { topBy } from './top';
 
@@ -17,7 +18,8 @@ export interface PopularGame {
 }
 
 // Perfil sem componente positiva (só notas negativas ou neutras): os mais populares dos gêneros
-// e temas preferidos, se algum candidato tiver um deles, ou do catálogo inteiro. O modo não muda
+// e temas preferidos, se algum candidato tiver um deles, ou do catálogo inteiro. Como a principal
+// do perfil, só jogáveis (B-112): esta lista não tem a prateleira "Em breve". O modo não muda
 // esta lista; o motivo são os preferidos que o jogo tem.
 export function popularFallback(
   index: ContentIndex,
@@ -25,7 +27,7 @@ export function popularFallback(
 ): PopularGame[] {
   const preferred = new Set(preferencePositions);
   const candidates = index.games.filter(
-    (game) => game.weights.length > 0 && !excludedGameIds.has(game.id),
+    (game) => game.weights.length > 0 && isPlayable(game) && !excludedGameIds.has(game.id),
   );
   const matching = candidates.filter((game) => game.featurePositions.some((p) => preferred.has(p)));
   return topBy(

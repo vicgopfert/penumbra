@@ -57,7 +57,7 @@ export interface ListOptions {
 
 // Cada lista é um conjunto de candidatos, pelos índices k de ScoredCandidates.
 interface Pools {
-  all: readonly number[];
+  playable: readonly number[];
   upcoming: readonly number[];
   byInterest: readonly (readonly number[])[];
 }
@@ -188,27 +188,28 @@ function poolsOf(
     featureSlot[position] = slot;
   });
 
-  const all: number[] = [];
+  const playable: number[] = [];
   const upcoming: number[] = [];
   const byInterest = interests.map((): number[] => []);
   for (let k = 0; k < count; k++) {
     const game = games[gamePositions[k]!]!;
-    all.push(k);
     for (let i = 0; i < game.featurePositions.length; i++) {
       const slot = featureSlot[game.featurePositions[i]!]!;
       if (slot >= 0) byInterest[slot]!.push(k);
     }
-    if (game.releaseStatus === ReleaseStatus.UPCOMING) upcoming.push(k);
+    if (isPlayable(game)) playable.push(k);
+    else upcoming.push(k);
   }
-  return { all, upcoming, byInterest };
+  return { playable, upcoming, byInterest };
 }
 
 // Cada lista é ordenada só quando pedida, e cada prateleira uma vez só: a principal usa todas. Com
-// menos de 2 interesses não há o que intercalar: a principal é a ordem da pontuação. As
-// prateleiras bastam para preencher a principal porque o teto dela não passa o delas, e a lista
-// geral até o teto da principal sempre tem jogos não usados para completá-la.
+// menos de 2 interesses não há o que intercalar: a principal é a ordem da pontuação. A principal
+// só tem jogáveis, lançados ou em acesso antecipado (B-112): das prateleiras, entram os jogáveis
+// delas, na mesma ordem, e a lista geral dos jogáveis até o teto da principal completa o que
+// faltar.
 function rankers(
-  { all, upcoming, byInterest }: Pools,
+  { playable, upcoming, byInterest }: Pools,
   shares: readonly number[],
   value: Float64Array,
   { gamePositions }: ScoredCandidates,
@@ -237,10 +238,10 @@ function rankers(
   return {
     shelf,
     main: () => {
-      const ranked = top(all, config.mainCap);
+      const ranked = top(playable, config.mainCap);
       if (byInterest.length < 2) return ranked;
       return interleave(
-        byInterest.map((_, slot) => shelf(slot)),
+        byInterest.map((_, slot) => shelf(slot).filter(isPlayable)),
         shares,
         ranked,
         config.mainCap,
@@ -249,6 +250,9 @@ function rankers(
     upcoming: () => datedFirst(top(upcoming, config.shelfCap)),
   };
 }
+
+export const isPlayable = ({ releaseStatus }: Pick<IndexedGame, 'releaseStatus'>) =>
+  releaseStatus !== ReleaseStatus.UPCOMING;
 
 // "Em breve no seu gosto": os jogos com data prevista antes dos sem data, cada grupo na ordem que
 // tinha (B-111). A separação vem depois do teto, para a prateleira continuar com os mesmos jogos.

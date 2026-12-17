@@ -1,5 +1,5 @@
 import { popularFallback } from './fallback';
-import { featurePosition, gameId, scoringIndex } from './scoring.fixture';
+import { featurePosition, gameId, scoringIndex, tasteIndex } from './scoring.fixture';
 import { seededTieBreak } from './tie-break';
 
 describe('popularFallback', () => {
@@ -36,6 +36,23 @@ describe('popularFallback', () => {
     expect(items.map(({ game }) => game.slug).slice(0, 2)).toEqual(['popular-rogue', 'celeste']);
     expect(items.map(({ game }) => game.slug)).not.toContain('no-tags');
     expect(items.every(({ reason }) => reason === null)).toBe(true);
+  });
+
+  it('traz só jogáveis, como a principal do perfil (B-112)', () => {
+    const taste = tasteIndex();
+    const slugs = (preferences: string[]) =>
+      popularFallback(taste, {
+        limit: 100,
+        excludedGameIds: new Set(),
+        preferencePositions: preferences.map((p) => featurePosition(taste, p)),
+        tieBreak: seededTieBreak('u-1'),
+      }).map(({ game }) => game.slug);
+
+    for (const preferences of [['horror'], []]) {
+      expect(slugs(preferences)).not.toContain('fright-soon');
+      expect(slugs(preferences)).not.toContain('saga-soon');
+    }
+    expect(slugs(['horror'])).toContain('fright-a');
   });
 
   it('usa o catálogo inteiro quando nenhum candidato tem um preferido', () => {
