@@ -102,12 +102,12 @@ describe('buildLists', () => {
   }
   const slugs = (list: RankedList | undefined) => list!.games.map(({ slug }) => slug);
 
-  it('põe as listas na ordem da página: principal, os interesses e "em breve"', () => {
+  it('põe as listas na ordem da página: principal, "em breve" e os interesses', () => {
     expect(listsOf().built.map(({ key, kind }) => [key, kind])).toEqual([
       ['main', 'main'],
+      ['upcoming', 'upcoming'],
       ['theme:action', 'interest'],
       ['theme:horror', 'interest'],
-      ['upcoming', 'upcoming'],
     ]);
   });
 
@@ -342,9 +342,9 @@ describe('buildLists com etiquetas', () => {
 
     expect(built.map(({ key }) => key)).toEqual([
       'main',
+      'upcoming',
       'tag:survival-horror',
       'theme:fantasy',
-      'upcoming',
     ]);
     expect(main[1]).toBe(shelf.games[0]!.slug);
     expect(main[0]).not.toBe(shelf.games[0]!.slug);
@@ -383,19 +383,19 @@ describe('buildLists: prateleiras por jogo', () => {
     return dot;
   };
 
-  it('vêm logo depois da principal, antes dos interesses e de "em breve"', () => {
+  it('vêm depois da principal e de "em breve", antes dos interesses', () => {
     // Amnesia é o gosto de um jogo só; entre os outros, empatados no peso, vale o id.
     expect(balanced.map(({ key }) => key)).toEqual([
       'main',
+      'upcoming',
       'game:amnesia',
       'game:celeste',
       'tag:platformer',
       'tag:roguelike',
       'genre:rpg',
       'tag:difficult',
-      'upcoming',
     ]);
-    expect(balanced[1]).toMatchObject({
+    expect(balanced[2]).toMatchObject({
       kind: 'liked-game',
       attribute: null,
       likedGameId: gameId('amnesia'),

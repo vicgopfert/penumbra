@@ -62,8 +62,8 @@ interface Pools {
   byInterest: readonly (readonly number[])[];
 }
 
-// Na ordem da página: a principal, "Porque você gostou de <jogo>", uma prateleira por interesse e
-// "Em breve no seu gosto". As prateleiras são recortes do mesmo conjunto de candidatos. As de
+// Na ordem da página: a principal, "Em breve no seu gosto" (B-112), "Porque você gostou de <jogo>" e
+// uma prateleira por interesse. As prateleiras são recortes do mesmo conjunto de candidatos. As de
 // interesse e "Em breve" seguem a pontuação do perfil inteiro: sobem primeiro os jogos que também
 // batem com os outros gostos. Com `only`, monta só o que aquela lista precisa: a principal, as
 // prateleiras de interesse que alimentam as cotas; as outras, só a própria (B-79). Uma chave que
@@ -104,15 +104,6 @@ export function buildLists(
           },
         ]
       : []),
-    ...likedGameLists(candidates, catalog, liked, options, config),
-    ...slots.map((slot): RankedList => ({
-      key: interestListKey(labels[slot]!),
-      kind: 'interest',
-      attribute: labels[slot]!,
-      likedGameId: null,
-      games: byScore!.shelf(slot),
-      bySimilarity: bySimilarity?.shelf(slot) ?? null,
-    })),
     ...(wantsUpcoming
       ? [
           {
@@ -125,6 +116,15 @@ export function buildLists(
           },
         ]
       : []),
+    ...likedGameLists(candidates, catalog, liked, options, config),
+    ...slots.map((slot): RankedList => ({
+      key: interestListKey(labels[slot]!),
+      kind: 'interest',
+      attribute: labels[slot]!,
+      likedGameId: null,
+      games: byScore!.shelf(slot),
+      bySimilarity: bySimilarity?.shelf(slot) ?? null,
+    })),
   ];
 }
 

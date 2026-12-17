@@ -123,10 +123,10 @@ describe('recommend', () => {
 
     expect(result.lists.map(({ key }) => key)).toEqual([
       'main',
+      'upcoming',
       'game:dead-cells',
       'game:hades',
       'theme:fantasy',
-      'upcoming',
     ]);
     expect(slugs(result).slice(0, 2).sort()).toEqual(['obscure-rogue', 'popular-rogue']);
     // Os outros pela pontuação: Spelunky divide o gênero, Plataforma e Pixel Art com Dead Cells.
@@ -193,11 +193,11 @@ describe('recommend', () => {
     // vale o id do jogo.
     expect(result.lists.map(({ key }) => key)).toEqual([
       'main',
+      'upcoming',
       'game:dread-1',
       'game:dread-2',
       'theme:action',
       'theme:horror',
-      'upcoming',
     ]);
   });
 
@@ -212,10 +212,10 @@ describe('recommend', () => {
 
     expect(listsWith(1).map(({ key, kind }) => (kind === 'liked-game' ? kind : key))).toEqual([
       'main',
+      'upcoming',
       'liked-game',
       'liked-game',
       'genre:adventure',
-      'upcoming',
     ]);
 
     const lists = listsWith(scoringConfig.lists.interestMaxDocumentRatio);
