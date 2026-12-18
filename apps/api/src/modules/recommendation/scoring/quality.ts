@@ -41,3 +41,39 @@ export function adjustedQuality(
   if (total + weight === 0) return mean;
   return (positive + weight * mean) / (total + weight);
 }
+
+// Os parâmetros do piso e da pérola escondida (B-109), fixados antes da rodada 4 (D6).
+export interface QualityConfig {
+  // Abaixo disso, o jogo não tem análises suficientes: não é cortado e não vira pérola.
+  minReviews: number;
+  // μ e m da nota ajustada.
+  mean: number;
+  weight: number;
+  // Nota ajustada abaixo do piso tira o jogo dos candidatos.
+  floor: number;
+  // A pérola pede o limite na nota ajustada e na porcentagem da própria loja.
+  gem: number;
+}
+
+// A nota ajustada do jogo; null sem análises suficientes ("Em breve", fora da Steam, poucas).
+export function qualityOf(
+  { reviews }: { reviews: ReviewSummary | null },
+  { minReviews, mean, weight }: QualityConfig,
+): number | null {
+  if (reviews === null || reviews.total < minReviews) return null;
+  return adjustedQuality(reviewCounts(reviews), { mean, weight });
+}
+
+export function belowQualityFloor(game: { reviews: ReviewSummary | null }, config: QualityConfig) {
+  const quality = qualityOf(game, config);
+  return quality !== null && quality < config.floor;
+}
+
+// Com μ perto do limite, a nota ajustada levaria ao selo jogos de poucas análises abaixo dele: a
+// porcentagem da loja também precisa chegar lá.
+export function hasGemReviews(game: { reviews: ReviewSummary | null }, config: QualityConfig) {
+  const quality = qualityOf(game, config);
+  return (
+    quality !== null && quality >= config.gem && game.reviews!.percentPositive / 100 >= config.gem
+  );
+}

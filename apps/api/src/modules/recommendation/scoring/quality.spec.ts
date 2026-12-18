@@ -1,4 +1,12 @@
-import { adjustedQuality, positiveReviews, reviewCounts } from './quality';
+import {
+  adjustedQuality,
+  belowQualityFloor,
+  hasGemReviews,
+  positiveReviews,
+  type QualityConfig,
+  qualityOf,
+  reviewCounts,
+} from './quality';
 
 describe('positiveReviews', () => {
   it('calcula as positivas pelo total e pela porcentagem arredondada', () => {
@@ -59,5 +67,44 @@ describe('adjustedQuality', () => {
     expect(() => adjustedQuality({ positive: 1, negative: 0 }, { mean: 0.5, weight: -1 })).toThrow(
       RangeError,
     );
+  });
+});
+
+describe('piso e pérola', () => {
+  const config: QualityConfig = { minReviews: 10, mean: 0.75, weight: 10, floor: 0.4, gem: 0.8 };
+  const game = (total: number, percentPositive: number) => ({
+    reviews: { total, percentPositive },
+  });
+
+  it('sem análises suficientes, não tem nota: não é cortado nem vira pérola', () => {
+    for (const unrated of [{ reviews: null }, game(9, 0), game(9, 100)]) {
+      expect(qualityOf(unrated, config)).toBeNull();
+      expect(belowQualityFloor(unrated, config)).toBe(false);
+      expect(hasGemReviews(unrated, config)).toBe(false);
+    }
+  });
+
+  it('a partir do mínimo, usa a nota ajustada com μ e m do config', () => {
+    expect(qualityOf(game(10, 20), config)).toBeCloseTo((2 + 7.5) / 20);
+    expect(qualityOf(game(200, 20), config)).toBeCloseTo((40 + 7.5) / 210);
+  });
+
+  it('corta só abaixo do piso: poucas análises negativas ficam perto da média', () => {
+    expect(belowQualityFloor(game(10, 10), config)).toBe(false);
+    expect(belowQualityFloor(game(10, 0), config)).toBe(true);
+    expect(belowQualityFloor(game(200, 20), config)).toBe(true);
+    expect(belowQualityFloor(game(200, 45), config)).toBe(false);
+  });
+
+  it('a pérola pede o limite na nota ajustada e na porcentagem da loja', () => {
+    expect(hasGemReviews(game(500, 90), config)).toBe(true);
+    expect(hasGemReviews(game(500, 81), config)).toBe(true);
+    expect(hasGemReviews(game(500, 80), config)).toBe(false);
+    // Com μ acima do limite, a nota ajustada passa, mas a porcentagem da loja não.
+    const highMean = { ...config, mean: 0.9 };
+    expect(qualityOf(game(10, 70), highMean)).toBeGreaterThanOrEqual(0.8);
+    expect(hasGemReviews(game(10, 70), highMean)).toBe(false);
+    // Com muitas análises a 81%, a nota ajustada fica abaixo de 0,80 se μ for baixo.
+    expect(hasGemReviews(game(20, 81), { ...config, mean: 0.5 })).toBe(false);
   });
 });

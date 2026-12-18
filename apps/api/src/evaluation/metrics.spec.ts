@@ -2,12 +2,14 @@ import { ReleaseStatus } from '../generated/prisma/client';
 import type { IndexedGame } from '../modules/recommendation/content-index';
 import {
   bootstrapInterval,
+  gemRate,
   hitCounts,
   hitRate,
   listMetrics,
   lowKnownRate,
   overlap,
   pairedBootstrap,
+  qualityMetrics,
   sampledSum,
   subsampleInterval,
 } from './metrics';
@@ -25,6 +27,7 @@ const game = (
   releaseStatus,
   dated: true,
   popularityNorm,
+  reviews: null,
   featurePositions: Int32Array.from(features),
   weights: Float64Array.from(features, () => 1),
 });
@@ -55,8 +58,9 @@ function outcome(
     profile,
     interests: extra.interests ?? [],
     genresAndThemes: extra.genresAndThemes ?? [],
-    lists: new Map(METHODS.map((m) => [m, lists[m] ?? { games: [], lowKnown: null }])),
+    lists: new Map(METHODS.map((m) => [m, lists[m] ?? { games: [], lowKnown: null, gems: null }])),
     ranks: new Map(METHODS.map((m) => [m, ranks[m] ?? []])),
+    holdoutsBelowFloor: 0,
   };
 }
 
@@ -76,8 +80,8 @@ describe('métricas da avaliação offline', () => {
 
   it('listas: cobertura do catálogo, ARP e fração de em breve', () => {
     const outcomes = [
-      outcome({ [BALANCED]: { games: [A, B], lowKnown: null } }),
-      outcome({ [BALANCED]: { games: [A, C], lowKnown: null } }),
+      outcome({ [BALANCED]: { games: [A, B], lowKnown: null, gems: null } }),
+      outcome({ [BALANCED]: { games: [A, C], lowKnown: null, gems: null } }),
     ];
     const metrics = listMetrics(outcomes, BALANCED, 20, 10);
 
@@ -89,11 +93,11 @@ describe('métricas da avaliação offline', () => {
   it('cobertura: média por perfil da fração dos atributos com algum jogo no corte', () => {
     const outcomes = [
       outcome(
-        { [BALANCED]: { games: [A, D], lowKnown: null } },
+        { [BALANCED]: { games: [A, D], lowKnown: null, gems: null } },
         {},
         { interests: [0, 2], genresAndThemes: [1, 3], preferences: [3, 4, 5, 6] },
       ),
-      outcome({ [BALANCED]: { games: [C], lowKnown: null } }, {}, { interests: [2] }),
+      outcome({ [BALANCED]: { games: [C], lowKnown: null, gems: null } }, {}, { interests: [2] }),
     ];
     const metrics = listMetrics(outcomes, BALANCED, 20, 10);
 
@@ -105,23 +109,55 @@ describe('métricas da avaliação offline', () => {
 
   it('pouco conhecido: só nas listas com a marca, sobre os itens delas', () => {
     const outcomes = [
-      outcome({ [DISCOVERY]: { games: [A, B, C, D], lowKnown: 3 } }),
-      outcome({ [DISCOVERY]: { games: [A, B, C, D], lowKnown: 1 } }),
+      outcome({ [DISCOVERY]: { games: [A, B, C, D], lowKnown: 3, gems: null } }),
+      outcome({ [DISCOVERY]: { games: [A, B, C, D], lowKnown: 1, gems: null } }),
     ];
 
     expect(lowKnownRate(outcomes, DISCOVERY)).toBe(0.5);
     expect(lowKnownRate(outcomes, BALANCED)).toBeNull();
   });
 
+  it('pérola: só nas listas com a marca, sobre os itens delas (B-109)', () => {
+    const outcomes = [
+      outcome({ [DISCOVERY]: { games: [A, B, C, D], lowKnown: 3, gems: 1 } }),
+      outcome({ [DISCOVERY]: { games: [A, B, C, D], lowKnown: 1, gems: 0 } }),
+    ];
+
+    expect(gemRate(outcomes, DISCOVERY)).toBe(0.125);
+    expect(gemRate(outcomes, BALANCED)).toBeNull();
+  });
+
+  it('qualidade: fração abaixo do piso entre todos os itens e nota média só dos que têm nota', () => {
+    const config = { minReviews: 10, mean: 0.8, weight: 10, floor: 0.4, gem: 0.8 };
+    const rated = (id: string, total: number, percentPositive: number) => ({
+      ...game(id, 0.1, [0]),
+      reviews: { total, percentPositive },
+    });
+    const bad = rated('bad', 990, 10);
+    const good = rated('good', 990, 90);
+    const outcomes = [
+      outcome({ [BALANCED]: { games: [bad, good, A], lowKnown: null, gems: null } }),
+      outcome({ [BALANCED]: { games: [good], lowKnown: null, gems: null } }),
+    ];
+    const metrics = qualityMetrics(outcomes, BALANCED, 20, config);
+
+    expect(metrics.belowFloor).toBe(0.25);
+    expect(metrics.meanQuality).toBeCloseTo((0.107 + 0.899 * 2) / 3, 6);
+    expect(qualityMetrics(outcomes, DISCOVERY, 20, config)).toEqual({
+      belowFloor: null,
+      meanQuality: null,
+    });
+  });
+
   it('sobreposição: fração de jogos em comum entre as listas do mesmo perfil', () => {
     const outcomes = [
       outcome({
-        [BALANCED]: { games: [A, B, C, D], lowKnown: null },
-        [DISCOVERY]: { games: [B, D, A, C], lowKnown: 2 },
+        [BALANCED]: { games: [A, B, C, D], lowKnown: null, gems: null },
+        [DISCOVERY]: { games: [B, D, A, C], lowKnown: 2, gems: null },
       }),
       outcome({
-        [BALANCED]: { games: [A, B], lowKnown: null },
-        [DISCOVERY]: { games: [C, D], lowKnown: 2 },
+        [BALANCED]: { games: [A, B], lowKnown: null, gems: null },
+        [DISCOVERY]: { games: [C, D], lowKnown: 2, gems: null },
       }),
     ];
 

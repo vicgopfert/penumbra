@@ -30,6 +30,7 @@ export class ContentIndexRepository {
             FROM "Feature" WHERE "idf" > 0
           )
           SELECT g."id", g."slug", g."releaseStatus", g."popularityNorm",
+            g."steamReviewTotal", g."steamReviewPercent",
             (g."firstReleaseDate" IS NOT NULL
               AND g."releaseDatePrecision" IS DISTINCT FROM 'TBD') AS "dated",
             coalesce(

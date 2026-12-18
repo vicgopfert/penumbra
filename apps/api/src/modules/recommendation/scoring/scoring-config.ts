@@ -45,6 +45,22 @@ const listsConfigSchema = z
     { error: 'O mínimo por prateleira vai até o tamanho dela na visão geral, e este até o teto.' },
   );
 
+const unit = z.number().min(0).max(1);
+
+// O piso de qualidade e a pérola escondida (B-109): ver QualityConfig.
+const qualityConfigSchema = z
+  .object({
+    minReviews: size,
+    mean: unit,
+    weight: z.number().nonnegative(),
+    floor: unit,
+    gem: unit,
+    rationale: z.string().min(1),
+  })
+  .refine(({ floor, gem }) => floor < gem, {
+    error: 'O piso de qualidade fica abaixo do limite da pérola.',
+  });
+
 export const scoringConfigSchema = z.object({
   listBonus: z.object({
     [ListType.FAVORITE]: z.number().nonnegative(),
@@ -61,6 +77,7 @@ export const scoringConfigSchema = z.object({
   }),
   popularityWeightRationale: z.string().min(1),
   lists: listsConfigSchema,
+  quality: qualityConfigSchema,
 });
 
 export type ScoringConfig = z.infer<typeof scoringConfigSchema>;

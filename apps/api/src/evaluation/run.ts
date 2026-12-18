@@ -7,6 +7,7 @@ import {
   type Interaction,
   interactionsOf,
 } from '../modules/recommendation/scoring/profile';
+import { belowQualityFloor, hasGemReviews } from '../modules/recommendation/scoring/quality';
 import { recommend } from '../modules/recommendation/scoring/recommend';
 import type { ScoringConfig } from '../modules/recommendation/scoring/scoring-config';
 import { popularBaseline, randomBaseline } from './baselines';
@@ -47,6 +48,8 @@ export interface Ranked {
   games: readonly IndexedGame[];
   // Os "pouco conhecidos" entre eles, só no modo Descobertas.
   lowKnown: number | null;
+  // Os pouco conhecidos que são pérolas escondidas (B-109).
+  gems: number | null;
 }
 
 export interface ProfileOutcome {
@@ -58,6 +61,8 @@ export interface ProfileOutcome {
   lists: ReadonlyMap<Method, Ranked>;
   // A posição de cada jogo escondido na lista sem ele, a partir de 0; -1 fora da profundidade.
   ranks: ReadonlyMap<Method, readonly number[]>;
+  // Os jogos escondidos abaixo do piso de qualidade (B-109): com o piso, nenhuma lista os traz.
+  holdoutsBelowFloor: number;
 }
 
 // Com menos de 2 interesses não há o que intercalar: com 1, a principal é a ordem da pontuação.
@@ -95,6 +100,10 @@ export function evaluateProfile(context: RunContext, profile: EvaluationProfile)
     genresAndThemes,
     lists: rankAll(context, profile, null),
     ranks,
+    holdoutsBelowFloor: profile.holdouts.filter((gameId) => {
+      const position = index.positionByGameId.get(gameId);
+      return position !== undefined && belowQualityFloor(index.games[position]!, scoring.quality);
+    }).length,
   };
 }
 
@@ -159,9 +168,11 @@ function rankAll(
       const games = main!.games.slice(0, depth);
       // A mesma regra da visão geral e do "ver mais": fora dos primeiros da lista sem popularidade.
       const reference = main!.bySimilarity && new Set(main!.bySimilarity.slice(0, games.length));
+      const lowKnown = reference ? games.filter((game) => !reference.has(game)) : null;
       lists.set(`${mode}/${kind}`, {
         games,
-        lowKnown: reference ? games.filter((game) => !reference.has(game)).length : null,
+        lowKnown: lowKnown && lowKnown.length,
+        gems: lowKnown && lowKnown.filter((game) => hasGemReviews(game, scoring.quality)).length,
       });
     }
   }
@@ -169,6 +180,7 @@ function rankAll(
     lists.set('random', {
       games: randomBaseline(index, excluded, depth, seedOf(seed, profile.id, without ?? '')),
       lowKnown: null,
+      gems: null,
     });
   }
   if (!methods.includes('popular')) return lists;
@@ -185,6 +197,7 @@ function rankAll(
       profile.id,
     ),
     lowKnown: null,
+    gems: null,
   });
   return lists;
 }

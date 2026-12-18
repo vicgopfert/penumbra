@@ -49,6 +49,8 @@ function rowsFor(games: Record<string, ContentFeature[]>): ContentIndexRows {
       releaseStatus: ReleaseStatus.RELEASED,
       dated: true,
       popularityNorm: i / 10,
+      steamReviewTotal: slug === 'tunic' ? 230 : null,
+      steamReviewPercent: slug === 'tunic' ? 87 : null,
       featurePositions: list
         .map((f) => position.get(featureKey(f)))
         .filter((p): p is number => p !== undefined),
@@ -127,7 +129,14 @@ describe('buildContentIndex', () => {
       slug: 'tunic',
       releaseStatus: 'RELEASED',
       popularityNorm: 0.2,
+      reviews: { total: 230, percentPositive: 87 },
     });
+  });
+
+  it('jogo sem análises fica com reviews nulo, para o piso e a pérola (B-109)', () => {
+    const others = index.games.filter(({ slug }) => slug !== 'tunic');
+    expect(others.length).toBeGreaterThan(0);
+    expect(others.every(({ reviews }) => reviews === null)).toBe(true);
   });
 });
 

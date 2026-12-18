@@ -131,7 +131,10 @@ export function renderReport(report: EvaluationReport): string {
   lines.push('', `## Métricas por família (@${depth}, acerto em @${cutoffs.join(' e @')})`);
   for (const group of report.groups.filter(({ stratum }) => stratum === ALL)) {
     lines.push('', `### ${groupName(group)}`, '');
-    lines.push(`${group.profiles} perfis, ${group.holdouts} jogos escondidos.`, '');
+    lines.push(
+      `${group.profiles} perfis, ${group.holdouts} jogos escondidos (${group.holdoutsBelowFloor} abaixo do piso de qualidade).`,
+      '',
+    );
     const hasHits = group.holdouts > 0;
     const hasPreferences = group.methods.some(({ list }) => list.preferenceCoverage !== null);
     lines.push(
@@ -146,8 +149,11 @@ export function renderReport(report: EvaluationReport): string {
           `Gêneros e temas@${depth}`,
           ...(hasPreferences ? [`Preferências@${depth}`] : []),
           `Pouco conhecido@${depth}`,
+          `Pérola@${depth}`,
+          `Abaixo do piso@${depth}`,
+          `q médio@${depth}`,
         ],
-        group.methods.map(({ method, hit, list, lowKnown }) => [
+        group.methods.map(({ method, hit, list, lowKnown, gem, quality }) => [
           methodLabel(method),
           ...(hasHits ? cutoffs.map((k) => percent(hit[k], 2)) : []),
           percent(list.catalogCoverage),
@@ -157,6 +163,9 @@ export function renderReport(report: EvaluationReport): string {
           percent(list.genreThemeCoverage),
           ...(hasPreferences ? [percent(list.preferenceCoverage)] : []),
           percent(lowKnown),
+          percent(gem),
+          percent(quality.belowFloor),
+          decimal(quality.meanQuality),
         ]),
       ),
     );
