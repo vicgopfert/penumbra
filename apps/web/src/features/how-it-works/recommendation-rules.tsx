@@ -57,8 +57,17 @@ export function RecommendationSection({ numbers }: { numbers: RecommendationNumb
         <p>
           Cada recomendação mostra o que o jogo tem em comum com o seu gosto: até 3 atributos, os
           que mais contribuíram para a afinidade. Palavras-chave soltas nunca viram motivo. No modo{' '}
-          {modeName('DISCOVERY')}, o selo &ldquo;Pouco conhecido&rdquo; marca o jogo que só entrou
-          por causa do modo: pela afinidade sozinha, ele ficaria de fora.
+          {modeName('DISCOVERY')}, o selo &ldquo;Pérola escondida&rdquo; marca o jogo que só entrou
+          por causa do modo (pela afinidade sozinha, ele ficaria de fora) e tem 80% ou mais de
+          análises positivas, também na nota ajustada.
+        </p>
+        <p>
+          Jogos com análises da Steam muito negativas ficam fora das recomendações, em todos os
+          modos: com {STEAM_REVIEWS_MIN_FOR_SCORE} análises ou mais, a nota ajustada precisa chegar
+          a 40% de positivas. A nota ajustada aproxima da média do catálogo os jogos com poucas
+          análises, para não punir quem ainda é pouco conhecido. Jogos com menos de{' '}
+          {STEAM_REVIEWS_MIN_FOR_SCORE} análises, os anunciados e os que não estão na Steam não são
+          cortados.
         </p>
       </Subsection>
       <Subsection title="Prateleiras, empates e perfil vazio">
@@ -154,7 +163,7 @@ const DATA_SOURCES: { title: string; text: string }[] = [
   },
   {
     title: 'Análises da Steam',
-    text: `o total e a porcentagem de positivas que a própria loja da Steam mostra na página do jogo, pelo mesmo id das etiquetas. Como na Steam, só contam as compras feitas nela, a porcentagem vem arredondada e, abaixo de ${STEAM_REVIEWS_MIN_FOR_SCORE} análises, aparece só “Poucas análises”. Por enquanto as análises ficam à vista para você julgar e não mudam as recomendações.`,
+    text: `o total e a porcentagem de positivas que a própria loja da Steam mostra na página do jogo, pelo mesmo id das etiquetas. Como na Steam, só contam as compras feitas nela, a porcentagem vem arredondada e, abaixo de ${STEAM_REVIEWS_MIN_FOR_SCORE} análises, aparece só “Poucas análises”. As análises também decidem o piso de qualidade e a pérola escondida das recomendações.`,
   },
   {
     title: 'Atualização',

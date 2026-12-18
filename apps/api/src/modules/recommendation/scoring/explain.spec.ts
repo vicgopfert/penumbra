@@ -119,6 +119,7 @@ describe('explain sem atributo que vire motivo', () => {
     releaseStatus: ReleaseStatus.RELEASED,
     dated: true,
     popularityNorm: 0.5,
+    reviews: null,
     ...vector([1, 0]),
   };
   const reasonFor = (interactions: Interaction[]) =>

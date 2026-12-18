@@ -326,7 +326,7 @@ async function evaluate(out: string, round: 1 | 2, only: Rule | null) {
         meta,
         profiles: profileCounts(profiles),
         cutoffs: evaluation.cutoffs,
-        groups: summarize(outcomes, evaluation, index.games.length),
+        groups: summarize(outcomes, evaluation, index.games.length, scoring.quality),
         comparisons: baselineComparisons(outcomes, evaluation, evaluation.bootstrap),
         criteria: criteriaFor(index, scoring),
       };

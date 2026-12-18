@@ -1,10 +1,12 @@
 import { DiscoveryMode } from '../generated/prisma/client';
+import type { QualityConfig } from '../modules/recommendation/scoring/quality';
 import type { ScoringConfig } from '../modules/recommendation/scoring/scoring-config';
 import type { TfidfConfig } from '../modules/recommendation/tfidf';
 import type { EvaluationConfig } from './evaluation-config';
 import {
   type BootstrapConfig,
   type Difference,
+  gemRate,
   hitCounts,
   hitRate,
   type ListMetrics,
@@ -12,6 +14,8 @@ import {
   lowKnownRate,
   overlap,
   pairedBootstrap,
+  type QualityMetrics,
+  qualityMetrics,
 } from './metrics';
 import type { Family, Sampling } from './profiles';
 import { METHODS, type Method, MODES, type ProfileOutcome } from './run';
@@ -32,11 +36,15 @@ export interface MethodResult {
   // No maior corte.
   list: ListMetrics;
   lowKnown: number | null;
+  // No maior corte (B-109).
+  quality: QualityMetrics;
+  gem: number | null;
 }
 
 export interface GroupResult extends GroupKey {
   profiles: number;
   holdouts: number;
+  holdoutsBelowFloor: number;
   methods: MethodResult[];
   overlap: { balancedDiscovery: number | null; popularBalanced: number | null };
 }
@@ -72,6 +80,7 @@ export function summarize(
   outcomes: readonly ProfileOutcome[],
   { cutoffs }: Pick<EvaluationConfig, 'cutoffs'>,
   catalogSize: number,
+  quality: QualityConfig,
 ): GroupResult[] {
   const depth = Math.max(...cutoffs);
   const methods = METHODS.filter((method) => outcomes[0]?.lists.has(method));
@@ -81,11 +90,14 @@ export function summarize(
     ...key,
     profiles: group.length,
     holdouts: group.reduce((sum, { profile }) => sum + profile.holdouts.length, 0),
+    holdoutsBelowFloor: group.reduce((sum, outcome) => sum + outcome.holdoutsBelowFloor, 0),
     methods: methods.map((method) => ({
       method,
       hit: Object.fromEntries(cutoffs.map((k) => [k, hitRate(hitCounts(group, method, k))])),
       list: listMetrics(group, method, depth, catalogSize),
       lowKnown: lowKnownRate(group, method),
+      quality: qualityMetrics(group, method, depth, quality),
+      gem: gemRate(group, method),
     })),
     overlap: {
       balancedDiscovery: overlapOf(

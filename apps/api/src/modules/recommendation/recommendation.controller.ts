@@ -45,12 +45,14 @@ export const ITEM_EXAMPLE = {
     ],
   },
   lowKnown: true,
+  gem: true,
 };
 
 export const SECOND_ITEM_EXAMPLE = {
   game: { ...GAME_EXAMPLE, slug: 'dead-cells', name: 'Dead Cells' },
   reason: { kind: 'features', features: [{ slug: 'roguelike', name: 'Roguelike' }] },
   lowKnown: false,
+  gem: false,
 };
 
 const HORROR = { type: 'THEME', slug: 'horror', name: 'Terror', title: 'Terror' };
@@ -79,7 +81,7 @@ export class RecommendationController {
   @ApiQuery(MODE_QUERY)
   @ApiOkResponse({
     description:
-      'Visão geral: a lista principal "Para você", só com jogos lançados ou em acesso antecipado, que intercala as prateleiras de interesse na proporção do peso dos jogos de cada uma, e as prateleiras "Em breve no seu gosto" (kind upcoming; os jogos com data prevista antes dos sem data), "Porque você gostou de <jogo>" (kind liked-game, até 2, de jogos com nota 4 ou mais ou em favoritos) e "Porque você curte <título>" (kind interest, até 6; o atributo é uma etiqueta da comunidade Steam, um gênero ou um tema, com o título do vocabulário), nessa ordem. Um jogo aparece uma vez só: cada prateleira vem sem os jogos mostrados antes, e a que fica abaixo do mínimo não vem. hasMore diz se a lista completa tem mais jogos que os mostrados. Nenhum jogo já avaliado ou em lista; cada um com o motivo: as etiquetas, gêneros ou temas que mais contribuíram. basis é profile (pelo perfil), popular (perfil sem atributo a favor: os mais populares, sem prateleiras) ou empty (sem avaliações, listas nem preferências: levar à partida a frio). lowKnown só é true no modo discovery (Fora do óbvio na interface)',
+      'Visão geral: a lista principal "Para você", só com jogos lançados ou em acesso antecipado, que intercala as prateleiras de interesse na proporção do peso dos jogos de cada uma, e as prateleiras "Em breve no seu gosto" (kind upcoming; os jogos com data prevista antes dos sem data), "Porque você gostou de <jogo>" (kind liked-game, até 2, de jogos com nota 4 ou mais ou em favoritos) e "Porque você curte <título>" (kind interest, até 6; o atributo é uma etiqueta da comunidade Steam, um gênero ou um tema, com o título do vocabulário), nessa ordem. Um jogo aparece uma vez só: cada prateleira vem sem os jogos mostrados antes, e a que fica abaixo do mínimo não vem. hasMore diz se a lista completa tem mais jogos que os mostrados. Nenhum jogo já avaliado ou em lista; cada um com o motivo: as etiquetas, gêneros ou temas que mais contribuíram. basis é profile (pelo perfil), popular (perfil sem atributo a favor: os mais populares, sem prateleiras) ou empty (sem avaliações, listas nem preferências: levar à partida a frio). lowKnown só é true no modo discovery (Fora do óbvio na interface), e gem (pérola escondida) só quando lowKnown é true e o jogo tem 10 análises da Steam ou mais, com 80% ou mais de positivas na porcentagem da loja e na nota ajustada. Jogos com nota ajustada abaixo do piso de qualidade não entram em nenhuma lista (B-109)',
     schema: {
       example: {
         mode: 'DISCOVERY',

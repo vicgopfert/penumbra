@@ -8,6 +8,7 @@ const group = (stratum: string, hit: number | null): GroupResult => ({
   stratum,
   profiles: 2,
   holdouts: 8,
+  holdoutsBelowFloor: 1,
   methods: METHODS.map((method) => ({
     method,
     hit: { 10: hit, 20: hit },
@@ -20,6 +21,8 @@ const group = (stratum: string, hit: number | null): GroupResult => ({
       preferenceCoverage: null,
     },
     lowKnown: method.startsWith('DISCOVERY') ? 0.4 : null,
+    quality: { belowFloor: 0.05, meanQuality: 0.812 },
+    gem: method.startsWith('DISCOVERY') ? 0.1 : null,
   })),
   overlap: { balancedDiscovery: 0.3, popularBalanced: 0.9 },
 });

@@ -74,7 +74,7 @@ export function ForYouOrbit({ items }: { items: readonly Recommendation[] }) {
         />
       </svg>
       <ul className={cn(ORBIT_LIST, 'enter-stagger')}>
-        {items.slice(0, FOR_YOU_SLOTS.length).map(({ game, lowKnown }, i) => (
+        {items.slice(0, FOR_YOU_SLOTS.length).map(({ game, gem }, i) => (
           <li
             key={game.slug}
             {...{ [GAME_SLUG_ATTRIBUTE]: game.slug }}
@@ -88,7 +88,7 @@ export function ForYouOrbit({ items }: { items: readonly Recommendation[] }) {
           >
             <GameTile
               game={game}
-              lowKnown={lowKnown}
+              gem={gem}
               lit={i === 0}
               textClassName={cn(
                 i > 0 && [ORBIT_SPREAD[FOR_YOU_SLOTS[i]!.align], CORNER_NAME],

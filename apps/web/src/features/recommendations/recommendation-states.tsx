@@ -227,7 +227,8 @@ export function BasisNote({
   }
   if (cards?.length && basis === 'profile' && mode === 'DISCOVERY') {
     const marked = cards.filter(({ lowKnown }) => lowKnown).length;
-    if (!banner) return <p className="text-sm">{lowKnownEffect(marked, cards.length)}</p>;
+    const gems = cards.filter(({ gem }) => gem).length;
+    if (!banner) return <p className="text-sm">{lowKnownEffect(marked, cards.length, gems)}</p>;
     return (
       <div
         role="note"
@@ -237,7 +238,7 @@ export function BasisNote({
           <circle cx="32" cy="32" r="20" className="fill-moon" />
           <circle cx="36" cy="28" r="19" className="fill-umbra-850" />
         </svg>
-        <p>{lowKnownEffect(marked, cards.length)}</p>
+        <p>{lowKnownEffect(marked, cards.length, gems)}</p>
       </div>
     );
   }

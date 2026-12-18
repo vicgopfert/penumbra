@@ -22,6 +22,7 @@ const FIVE = ['a', 'b', 'c', 'd', 'e'].map((slug, i) =>
       releaseStatus: i === 0 ? 'UPCOMING' : 'RELEASED',
     }),
     lowKnown: i === 1,
+    gem: i === 1,
   }),
 );
 
@@ -69,8 +70,8 @@ describe('RecommendationsPreview', () => {
     const items = preview().getAllByRole('listitem');
     expect(items).toHaveLength(5);
     expect(items[0]).toHaveTextContent('Em breve');
-    expect(items[1]).toHaveTextContent('Pouco conhecido');
-    expect(items[2]).not.toHaveTextContent(/Em breve|Pouco conhecido/);
+    expect(items[1]).toHaveTextContent('Pérola escondida');
+    expect(items[2]).not.toHaveTextContent(/Em breve|Pérola escondida/);
     expect(preview().getByText('Modo: Meia-luz.')).toBeInTheDocument();
     expect(preview().getByRole('link', { name: 'Ver todas as recomendações' })).toHaveAttribute(
       'href',

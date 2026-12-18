@@ -1,6 +1,7 @@
 import type { ContentIndex, IndexedGame } from '../modules/recommendation/content-index';
 import { isLabeledFeatureType } from '../modules/recommendation/content-index';
 import { popularFallback } from '../modules/recommendation/scoring/fallback';
+import type { QualityConfig } from '../modules/recommendation/scoring/quality';
 import { seededTieBreak } from '../modules/recommendation/scoring/tie-break';
 import type { RatedGame } from './profiles';
 import { mulberry32 } from './random';
@@ -37,6 +38,7 @@ export function popularBaseline(
   excludedGameIds: ReadonlySet<string>,
   limit: number,
   userId: string,
+  quality: QualityConfig,
 ): IndexedGame[] {
   const liked = ratings.flatMap(({ gameId, score }) => {
     const position = index.positionByGameId.get(gameId);
@@ -50,5 +52,6 @@ export function popularBaseline(
     excludedGameIds,
     preferencePositions: [...new Set([...liked, ...preferencePositions])],
     tieBreak: seededTieBreak(userId),
+    quality,
   }).map(({ game }) => game);
 }

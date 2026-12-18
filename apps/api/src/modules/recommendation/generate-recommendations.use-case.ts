@@ -17,6 +17,7 @@ import { type RecommendedGameRow, RecommendationRepository } from './recommendat
 import { presentFeature, presentReason } from './present-attributes';
 import { MAIN_LIST_KEY, type RankedList } from './scoring/lists';
 import { listPage, overview, type ShownGame } from './scoring/overview';
+import { hasGemReviews } from './scoring/quality';
 import { type Interaction, interactionsOf } from './scoring/profile';
 import { recommend, type RecommendationLists } from './scoring/recommend';
 import type { ListsConfig, ScoringConfig } from './scoring/scoring-config';
@@ -248,7 +249,12 @@ export class GenerateRecommendationsUseCase {
     lists: readonly { list: RankedList; items: readonly ShownGame[] }[],
   ): Promise<{ items: Recommendation[][]; games: ReadonlyMap<string, RecommendedGameRow> }> {
     const explained = lists.map(({ items }) =>
-      items.map(({ game, lowKnown }) => ({ game, lowKnown, reason: result.reasonOf(game) })),
+      items.map(({ game, lowKnown }) => ({
+        game,
+        lowKnown,
+        gem: lowKnown && hasGemReviews(game, this.config.quality),
+        reason: result.reasonOf(game),
+      })),
     );
     const gameIds = [
       ...lists.flatMap(({ list }) => (list.likedGameId === null ? [] : [list.likedGameId])),
@@ -258,7 +264,7 @@ export class GenerateRecommendationsUseCase {
       (await this.repository.findGames([...new Set(gameIds)])).map((game) => [game.id, game]),
     );
     const items = explained.map((list) =>
-      list.flatMap(({ game, reason, lowKnown }) => {
+      list.flatMap(({ game, reason, lowKnown, gem }) => {
         const row = games.get(game.id);
         if (!row?.inCatalog) return [];
         return [
@@ -266,6 +272,7 @@ export class GenerateRecommendationsUseCase {
             game: this.catalog.toSummary(row),
             reason: presentReason(this.labels, reason),
             lowKnown,
+            gem,
           },
         ];
       }),

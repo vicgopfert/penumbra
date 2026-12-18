@@ -28,8 +28,9 @@ function outcome(
     },
     interests: [],
     genresAndThemes: [],
-    lists: new Map(METHODS.map((m) => [m, { games: [], lowKnown: null }])),
+    lists: new Map(METHODS.map((m) => [m, { games: [], lowKnown: null, gems: null }])),
     ranks: new Map(METHODS.map((m) => [m, holdouts.map(() => rank[m] ?? -1)])),
+    holdoutsBelowFloor: holdouts.length > 1 ? 1 : 0,
   };
 }
 
@@ -57,10 +58,11 @@ describe('grupos e comparações', () => {
   });
 
   it('resume o acerto de cada método por corte', () => {
-    const [attributes] = summarize(outcomes, { cutoffs: [1, 10] }, 100);
+    const [attributes] = summarize(outcomes, { cutoffs: [1, 10] }, 100, scoringConfig.quality);
     const balanced = attributes!.methods.find(({ method }) => method === 'BALANCED/interleaved')!;
 
     expect(attributes!.holdouts).toBe(2);
+    expect(attributes!.holdoutsBelowFloor).toBe(0);
     expect(balanced.hit).toEqual({ 1: 0.5, 10: 1 });
   });
 

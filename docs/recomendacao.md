@@ -20,7 +20,9 @@ lê o estado no banco, chama o núcleo e monta a resposta de `GET /api/recommend
 3. **Candidatos:** os jogos do índice que o usuário não avaliou e que não estão em nenhuma
    lista, com vetor não vazio e **cosseno acima de zero**, para que todo jogo recomendado
    tenha ao menos um atributo a favor. Com poucos candidatos, a lista sai menor, sem
-   completar com outros jogos.
+   completar com outros jogos. **Alterado em 18/12/2026 (B-109):** o jogo abaixo do piso de
+   qualidade também fica de fora, em todos os modos (seção "Piso de qualidade e pérola escondida
+   (B-109)").
 4. **Pontuação:** `score = cos(u, v_j) − λ_modo · pop_j`, com λ de −0,3 em Populares, 0 em
    Equilibrado e +0,2 em Descobertas, calibrados no B-37 (`docs/avaliacao-offline.md`); eram
    −0,2 e +0,3, os valores iniciais da proposta. Os vetores dos jogos têm norma 1, então
@@ -28,7 +30,9 @@ lê o estado no banco, chama o núcleo e monta a resposta de `GET /api/recommend
 5. **Desempate:** sorteio fixo por usuário, pelo hash SHA-256 de `userId:gameId`, com o id
    do jogo como último critério.
 6. **"Pouco conhecido":** só no modo Descobertas. Marca o jogo que está na lista mas ficaria
-   fora dela se a ordem fosse só pelo cosseno (o mesmo corte, com λ = 0).
+   fora dela se a ordem fosse só pelo cosseno (o mesmo corte, com λ = 0). **Alterado em
+   18/12/2026 (B-109):** o selo na tela é o da pérola escondida, o pouco conhecido com análises
+   muito positivas (`gem`); o `lowKnown` continua na resposta e na linha do efeito do modo.
 7. **Motivo:** ver a seção abaixo.
 
 **Nomes dos modos na interface (B-113, 28/11/2026, D5, decisão do autor):** Populares passou a se
@@ -270,7 +274,12 @@ origem"). Sobre o que vem do núcleo:
   autor). Na visão geral, com 5 capas e sem selo, não há contagem. **Conferido em produção em
   28/11/2026:** na conta `b76-producao-2`, "11 destes 20 jogos entraram por serem pouco
   conhecidos…", com 11 selos e 11 `lowKnown` na resposta da API, o mesmo número da conferência
-  do B-37 nessa conta; a 390 e a 1280 px, sem rolagem horizontal.
+  do B-37 nessa conta; a 390 e a 1280 px, sem rolagem horizontal. **Alterado em 18/12/2026
+  (B-109):** o selo passou a ser "Pérola escondida", só no pouco conhecido com 80% ou mais de
+  análises positivas, também na nota ajustada; a linha do efeito continua contando os pouco
+  conhecidos e diz quantos deles são pérolas: "6 destes 20 jogos entraram por serem pouco
+  conhecidos: só pelo seu gosto, ficariam de fora. 2 deles são pérolas escondidas." (decisão do
+  autor). O número das pérolas é o dos selos na tela.
 - **Listas `empty` e `popular`:** sem o seletor de modo, porque o modo não as muda.
 
 ## Limitação identificada (03/11/2026)
@@ -602,9 +611,9 @@ idêntica, conferida por uma foto das respostas antes e depois.
 | 6 | Perfil `u` | `scoring/profile.ts`, `buildProfile` |
 | 7a | Perfil sem componente positiva: os mais populares | `scoring/fallback.ts`, `popularFallback` |
 | 7b | Interesses pela cobertura da biblioteca | `scoring/interests.ts`, `pickInterests` |
-| 8 | Cosseno e pontuação dos candidatos, em vetores paralelos | `scoring/score.ts`, `scoreCandidates` |
+| 8 | Cosseno e pontuação dos candidatos, em vetores paralelos, sem os abaixo do piso de qualidade (B-109) | `scoring/score.ts`, `scoreCandidates`, com `belowQualityFloor` (`scoring/quality.ts`) |
 | 9 | Principal, "Em breve" e prateleiras; no Descobertas, também com λ = 0 | `scoring/lists.ts`, `buildLists`, com `topBy` (`scoring/top.ts`) e `interleave` |
-| 10 | Visão geral sem repetição e "pouco conhecido" | `scoring/overview.ts`, `overview` |
+| 10 | Visão geral sem repetição e "pouco conhecido"; a pérola escondida, no caso de uso | `scoring/overview.ts`, `overview`; caso de uso, `present`, com `hasGemReviews` |
 | 11 | Motivo dos jogos mostrados | `scoring/explain.ts`, `explainer` |
 | 12 | Resumos dos jogos mostrados numa consulta; rótulos e motivo | `recommendation.repository.ts`, `findGames`; caso de uso, `present` |
 
@@ -622,9 +631,9 @@ flowchart TD
   J --> K{"Componente positiva?"}
   K -- não --> L["popularFallback: basis popular"]
   K -- sim --> M["pickInterests: cobertura da biblioteca"]
-  M --> N["scoreCandidates: cos(u,v) − λ·pop"]
+  M --> N["scoreCandidates: cos(u,v) − λ·pop, sem os abaixo do piso"]
   N --> O["buildLists: principal, em breve, prateleiras; λ = 0 no Descobertas"]
-  L --> P["overview: sem repetição, pouco conhecido"]
+  L --> P["overview: sem repetição, pouco conhecido e pérola"]
   O --> P
   P --> Q["explainer: motivo dos jogos mostrados"]
   Q --> R["findGames: resumos no banco"]
@@ -1804,3 +1813,76 @@ seções, e os 29 jogos do trilho são os mesmos; a regra muda só quais deles v
   seguidos por modo, as duas versões em seguida e sem outra medição na máquina. Mediana antes e
   depois: 48,4 → 45,1 ms (Mais conhecidos), 46,9 → 45,1 ms (Só pelo seu gosto) e 53,6 → 51,6 ms
   (Fora do óbvio). Critério (até 5% acima) atendido.
+
+**Produção (18/12/2026, depois do PR #133).** Conta do autor, nos três modos pelo parâmetro da
+consulta, sem mudar o modo gravado: a visão geral vem na ordem principal, "Em breve no seu gosto",
+as 2 prateleiras por jogo e os 6 interesses; a principal da visão geral (5 jogos) e as 5 páginas do
+"ver mais" dela (100 jogos) sem nenhum anunciado, com 9, 14 e 12 em acesso antecipado. A prévia do
+"experimentar", com 2 jogos e 4 atributos, nos três modos: principal com 20 jogos, nenhum anunciado,
+e só as 2 prateleiras por jogo. Na tela, a 375, 768, 1280 e 1920 px, "Em breve no seu gosto" logo
+depois de "Para você", sem rolagem lateral; o "Como funciona" com a frase nova.
+
+## Piso de qualidade e pérola escondida (B-109)
+
+Decisão do autor D1 (24/11/2026), plano aprovado em 18/12/2026 com três ajustes do autor (o nome
+"Pérola escondida", a condição dupla da pérola e a linha do "ver mais" com as pérolas). O Fora do
+óbvio trocava conhecidos por desconhecidos sem saber se valiam a pena, e um jogo medíocre com as
+mesmas etiquetas pontuava igual aos outros. As regras e os limiares foram gravados em 18/12/2026, às
+14:21 UTC, antes de medir (D6), em `config/recommendation.json` (`scoring.quality`).
+
+- **Nota ajustada** (`scoring/quality.ts`, do B-108): `q = (pos + m·μ) / (pos + neg + m)`, com
+  `m` = 10 e `μ` = 0,806, a média simples da porcentagem de positivas dos jogáveis com 10 análises ou
+  mais, lida da API pública do catálogo de produção em 18/12/2026 (18.757 jogáveis, 16.032 com nota,
+  80,61%). O índice de conteúdo passou a carregar o total e a porcentagem das análises.
+- **Mínimo de 10 análises:** abaixo dele, o jogo não tem nota. Não é cortado e não vira pérola; isso
+  inclui os anunciados e os jogos sem análises da Steam.
+- **Piso:** com nota e `q` < 0,40, o jogo sai dos candidatos, em todos os modos
+  (`belowQualityFloor`, em `scoreCandidates` e na lista dos mais conhecidos). Vale para a principal e
+  o "ver mais", as prateleiras por interesse e por jogo, a lista dos mais conhecidos, a prévia do
+  "experimentar" e a lista de referência com λ = 0, que decide o "pouco conhecido". Não vale nos
+  jogos semelhantes da ficha, no catálogo nem nas coleções. É piso, e não bônus: um termo de
+  qualidade somado à pontuação puxaria os mais avaliados, que são os mais populares.
+- **Pérola escondida** (`gem` na resposta, `hasGemReviews`): o jogo pouco conhecido (a regra de
+  antes, que continua em `lowKnown`) com nota, `q` ≥ 0,80 e 80% ou mais de positivas na porcentagem
+  da própria Steam. A segunda condição é do autor: com `μ` igual ou acima de 0,80, a nota ajustada
+  sozinha levaria ao selo jogos com poucas análises abaixo de 80%. O selo na tela passa a ser só o da
+  pérola; as fileiras de capas da visão geral continuam sem selos (B-140), e o B-106 os liga.
+- **Linha do efeito do Fora do óbvio** (`lowKnownEffect` em `modes.ts`): continua contando os pouco
+  conhecidos e diz quantos deles são pérolas, para que o número seja conferível pelos selos: "13
+  destes 20 jogos entraram por serem pouco conhecidos: só pelo seu gosto, ficariam de fora. 2 deles
+  são pérolas escondidas." O "ficariam de fora" fica junto dos pouco conhecidos, e não das pérolas
+  (decisão do autor). No singular, "1 deles é pérola escondida"; com um só pouco conhecido, "Ele é
+  pérola escondida."; sem pérolas, a última frase sai.
+- **Contrato:** `gem: boolean`, com padrão falso, nos itens da visão geral e das listas; `lowKnown`
+  não muda.
+
+### Medição (18/12/2026)
+
+Nos 400 perfis da semente 71 e nos três modos, no banco local, com o build sem o piso (antes) e a
+versão do B-109 (depois); a avaliação offline está em `docs/avaliacao-offline.md`, rodada 4.
+
+- **Q1, nenhum jogo abaixo do piso nas respostas:** na foto completa (54.315 respostas: visão geral e
+  todas as páginas de todas as listas), 5.725 jogos mostrados estavam abaixo do piso antes (851 na
+  principal, 590 na visão geral, 2.677 nas prateleiras de interesse, 1.585 nas por jogo e 22 em "Em
+  breve", todos o mesmo anunciado, que já tem 31 análises na Steam, com 25% positivas); depois,
+  nenhum. Critério atendido.
+- **Q2, o piso corta no máximo 10% dos jogáveis com nota:** 156 de 15.654 no catálogo local (1,0%),
+  39, 60, 46 e 11 por quartil de popularidade, do menos ao mais conhecido. Em produção, pela mesma
+  leitura da API, 156 de 16.032 (0,97%). Critério atendido.
+- **Q3, o acerto@20 não cai:** nos 15 casos com jogos escondidos, o intervalo de 95% da diferença
+  não fica inteiro abaixo de zero em nenhum. Critério atendido.
+- **Q4, tempo da visão geral até 5% acima:** pela web local, conta de teste, 3 pedidos de
+  aquecimento e 30 seguidos por modo, as duas versões em seguida. Mediana antes e depois: 50,9 →
+  50,9 ms (Mais conhecidos), 49,1 → 48,8 ms (Só pelo seu gosto) e 56,1 → 56,4 ms (Fora do óbvio).
+  Critério atendido.
+- **Respostas mudadas, sem contar o campo `gem`:** 16.060 de 54.315. Visão geral, 347 de 1.200;
+  páginas da principal, 1.750 de 6.000; "Em breve", 112 de 11.961; por jogo, 4.991 de 12.000;
+  interesse, 8.860 de 23.154. Um jogo cortado puxa os seguintes uma posição para cima, então a página
+  em que ele estava e as depois dela mudam.
+- **Pérolas:** na primeira página da principal no Fora do óbvio, 756 de 8.000 jogos (9,5%), para
+  2.828 pouco conhecidos (35,4%). No catálogo local, 9.540 jogáveis com nota passam na regra da
+  pérola pelas análises (9.797 em produção); o selo depende também de o jogo ser pouco conhecido na
+  lista.
+- **Na tela**, conta de teste local, a 375, 768, 1280 e 1920 px: no "ver mais" da principal, a linha
+  com "2 deles são pérolas escondidas" e 2 selos "Pérola escondida" (132,4 px, uma linha), sem
+  rolagem lateral; o "Como funciona" com o parágrafo do piso, a frase do selo e a linha das análises.

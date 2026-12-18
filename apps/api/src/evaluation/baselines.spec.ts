@@ -1,6 +1,7 @@
 import {
   featurePosition,
   gameId,
+  scoringConfig,
   scoringIndex,
 } from '../modules/recommendation/scoring/scoring.fixture';
 import { popularBaseline, randomBaseline } from './baselines';
@@ -40,6 +41,7 @@ describe('linhas de base', () => {
       new Set([gameId('celeste'), gameId('inside')]),
       3,
       'usuario',
+      scoringConfig.quality,
     );
 
     // Celeste tem o gênero Platform; as etiquetas dele não contam. Inside (nota 2) não conta.
@@ -58,6 +60,7 @@ describe('linhas de base', () => {
       new Set([gameId('celeste')]),
       2,
       'usuario',
+      scoringConfig.quality,
     );
 
     expect(picked.map(({ slug }) => slug)).toEqual(['popular-rogue', 'hades']);

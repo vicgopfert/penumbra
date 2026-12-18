@@ -1,5 +1,10 @@
 import { ReleaseStatus } from '../generated/prisma/client';
 import type { IndexedGame } from '../modules/recommendation/content-index';
+import {
+  belowQualityFloor,
+  type QualityConfig,
+  qualityOf,
+} from '../modules/recommendation/scoring/quality';
 import { mulberry32 } from './random';
 import type { Method, ProfileOutcome } from './run';
 
@@ -74,6 +79,42 @@ export function lowKnownRate(outcomes: readonly ProfileOutcome[], method: Method
     .filter(({ lowKnown }) => lowKnown !== null);
   const items = sum(marked.map(({ games }) => games.length));
   return items === 0 ? null : sum(marked.map(({ lowKnown }) => lowKnown!)) / items;
+}
+
+export interface QualityMetrics {
+  // Fração dos itens com nota abaixo do piso (B-109).
+  belowFloor: number | null;
+  // Média da nota ajustada dos itens com nota.
+  meanQuality: number | null;
+}
+
+export function qualityMetrics(
+  outcomes: readonly ProfileOutcome[],
+  method: Method,
+  k: number,
+  config: QualityConfig,
+): QualityMetrics {
+  const items = outcomes.flatMap(({ lists }) => lists.get(method)!.games.slice(0, k));
+  const rated = items.flatMap((game) => {
+    const quality = qualityOf(game, config);
+    return quality === null ? [] : [quality];
+  });
+  return {
+    belowFloor:
+      items.length === 0
+        ? null
+        : items.filter((game) => belowQualityFloor(game, config)).length / items.length,
+    meanQuality: mean(rated),
+  };
+}
+
+// Fração dos itens que são pérolas escondidas, como o pouco conhecido@20.
+export function gemRate(outcomes: readonly ProfileOutcome[], method: Method): number | null {
+  const marked = outcomes
+    .map(({ lists }) => lists.get(method)!)
+    .filter(({ gems }) => gems !== null);
+  const items = sum(marked.map(({ games }) => games.length));
+  return items === 0 ? null : sum(marked.map(({ gems }) => gems!)) / items;
 }
 
 // Média, entre os perfis com algum atributo, da fração dos atributos com algum jogo na lista.

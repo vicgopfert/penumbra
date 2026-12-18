@@ -1,5 +1,6 @@
 import { FeatureType, type ReleaseStatus } from '../../generated/prisma/client';
 import type { FeatureLabels, LabeledFeatureType } from '../catalog/feature-labels';
+import type { ReviewSummary } from './scoring/quality';
 import {
   type ContentFeature,
   type FeatureKey,
@@ -25,6 +26,9 @@ export interface ContentIndexRows {
     releaseStatus: ReleaseStatus;
     dated: boolean;
     popularityNorm: number;
+    // As análises da Steam (B-108); nulas no jogo sem análises.
+    steamReviewTotal: number | null;
+    steamReviewPercent: number | null;
     featurePositions: number[];
   }[];
 }
@@ -93,6 +97,8 @@ export interface IndexedGame extends ContentVector {
   // Tem data prevista: a data existe e não é "a definir" (TBD), como na ficha e no catálogo.
   dated: boolean;
   popularityNorm: number;
+  // O resumo das análises da Steam, para o piso de qualidade e a pérola (B-109).
+  reviews: ReviewSummary | null;
 }
 
 export interface ContentIndex {
@@ -132,10 +138,16 @@ export function buildContentIndex(
     };
   };
 
-  const games = rows.games.map(({ featurePositions, ...game }) => ({
-    ...game,
-    ...vectorOf(featurePositions.map((position) => rows.features[position]!)),
-  }));
+  const games = rows.games.map(
+    ({ featurePositions, steamReviewTotal, steamReviewPercent, ...game }) => ({
+      ...game,
+      reviews:
+        steamReviewTotal === null || steamReviewPercent === null
+          ? null
+          : { total: steamReviewTotal, percentPositive: steamReviewPercent },
+      ...vectorOf(featurePositions.map((position) => rows.features[position]!)),
+    }),
+  );
 
   const documentCount = new Array<number>(rows.features.length).fill(0);
   for (const { featurePositions } of rows.games) {

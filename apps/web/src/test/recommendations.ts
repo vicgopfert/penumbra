@@ -11,6 +11,7 @@ export const sampleRecommendation = (overrides: Partial<Recommendation> = {}): R
     ],
   },
   lowKnown: false,
+  gem: false,
   ...overrides,
 });
 

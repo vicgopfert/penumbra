@@ -1,6 +1,7 @@
 import type { DiscoveryMode } from '../../../generated/prisma/client';
 import type { ContentIndex } from '../content-index';
 import { type Profile, profileDot } from './profile';
+import { belowQualityFloor } from './quality';
 import type { ScoringConfig } from './scoring-config';
 
 export interface ScoringOptions {
@@ -20,7 +21,8 @@ export interface ScoredCandidates {
 
 // score = cos(u, v) − λ_modo · pop, calculado uma vez por requisição para todos os candidatos: as
 // listas são recortes deste conjunto. Só entra quem tem cosseno acima de zero, para ter ao menos
-// um atributo a favor; jogo com vetor vazio não tem nenhum.
+// um atributo a favor; jogo com vetor vazio não tem nenhum. O jogo abaixo do piso de qualidade
+// fica de fora em todos os modos (B-109).
 export function scoreCandidates(
   index: Pick<ContentIndex, 'games' | 'positionByGameId'>,
   profile: Profile,
@@ -45,6 +47,7 @@ export function scoreCandidates(
   for (let position = 0; position < total; position++) {
     const game = index.games[position]!;
     if (game.weights.length === 0 || excluded[position] === 1) continue;
+    if (belowQualityFloor(game, config.quality)) continue;
     const similarity = profileDot(profile, game) / profile.norm;
     if (similarity <= 0) continue;
     const k = candidates.count++;

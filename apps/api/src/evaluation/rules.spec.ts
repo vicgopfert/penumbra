@@ -30,6 +30,7 @@ const game = (id: string, popularityNorm: number, upcoming = false): IndexedGame
   slug: id,
   releaseStatus: upcoming ? ReleaseStatus.UPCOMING : ReleaseStatus.RELEASED,
   dated: true,
+  reviews: null,
   popularityNorm,
   featurePositions: Int32Array.from([0]),
   weights: Float64Array.from([1]),
@@ -66,10 +67,11 @@ function outcome(
     lists: new Map(
       entries.map(([method, { games: list, lowKnown }]) => [
         method,
-        { games: list, lowKnown: lowKnown ?? null },
+        { games: list, lowKnown: lowKnown ?? null, gems: null },
       ]),
     ),
     ranks: new Map(entries.map(([method, { rank }]) => [method, holdouts.map(() => rank ?? -1)])),
+    holdoutsBelowFloor: 0,
   };
 }
 

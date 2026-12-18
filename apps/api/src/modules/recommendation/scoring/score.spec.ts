@@ -1,7 +1,7 @@
 import { DiscoveryMode } from '../../../generated/prisma/client';
 import { buildProfile, type Interaction } from './profile';
 import { scoreCandidates } from './score';
-import { candidateList, rated, scoringConfig, scoringIndex } from './scoring.fixture';
+import { candidateList, gameId, rated, scoringConfig, scoringIndex } from './scoring.fixture';
 
 const { POPULAR, BALANCED, DISCOVERY } = DiscoveryMode;
 
@@ -32,6 +32,37 @@ describe('scoreCandidates', () => {
     expect(scored).not.toContain('no-tags');
     expect(scored).not.toContain('horror-only');
     expect(scored).not.toContain('climb-only');
+  });
+
+  it('deixa de fora, em todos os modos, o jogo abaixo do piso de qualidade, e não o de poucas análises (B-109)', () => {
+    const withReviews = scoringIndex({
+      reviews: {
+        'popular-rogue': { total: 500, percentPositive: 10 },
+        'obscure-rogue': { total: 9, percentPositive: 0 },
+        'dead-cells': { total: 500, percentPositive: 95 },
+      },
+    });
+    for (const mode of [POPULAR, BALANCED, DISCOVERY]) {
+      const profile = buildProfile(
+        [rated(withReviews, 'hades', 5)],
+        [],
+        withReviews.features.length,
+        scoringConfig,
+      );
+      const scored = candidateList(
+        withReviews,
+        scoreCandidates(
+          withReviews,
+          profile,
+          { mode, excludedGameIds: new Set([gameId('hades')]) },
+          scoringConfig,
+        ),
+      ).map(({ game }) => game.slug);
+
+      expect(scored).not.toContain('popular-rogue');
+      expect(scored).toContain('obscure-rogue');
+      expect(scored).toContain('dead-cells');
+    }
   });
 
   it('pontua todos os candidatos, sem corte', () => {

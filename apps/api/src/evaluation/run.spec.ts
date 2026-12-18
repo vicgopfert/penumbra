@@ -99,6 +99,19 @@ describe('avaliação de um perfil', () => {
     }
   });
 
+  it('conta as pérolas entre os pouco conhecidos, só no modo Descobertas (B-109)', () => {
+    for (const [method, { lowKnown, gems }] of outcome.lists) {
+      if (!method.startsWith(DiscoveryMode.DISCOVERY)) expect(gems).toBeNull();
+      // O fixture não tem análises: nenhum jogo tem nota para virar pérola.
+      else expect(gems).toBe(0);
+      if (gems !== null) expect(gems).toBeLessThanOrEqual(lowKnown!);
+    }
+  });
+
+  it('conta os jogos escondidos abaixo do piso: sem análises, nenhum', () => {
+    expect(outcome.holdoutsBelowFloor).toBe(0);
+  });
+
   it('interesses e gêneros e temas positivos do perfil inteiro', () => {
     const types = outcome.genresAndThemes.map((p) => index.features[p]!.type);
     expect(types.every((t) => t === FeatureType.GENRE || t === FeatureType.THEME)).toBe(true);

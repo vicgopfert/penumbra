@@ -7,6 +7,7 @@ import {
 } from '../content-index';
 import { readTfidfConfig } from '../tfidf';
 import type { Interaction } from './profile';
+import type { ReviewSummary } from './quality';
 import { readScoringConfig, type ScoringConfig } from './scoring-config';
 import type { ScoredCandidates } from './score';
 
@@ -213,6 +214,7 @@ function fixtureIndex(
   games: FixtureGames,
   without: readonly string[],
   undated: readonly string[] = [],
+  reviews: Readonly<Record<string, ReviewSummary>> = {},
 ): ContentIndex {
   const position = new Map(features.map((f, i) => [f.slug, i]));
   return buildContentIndex(
@@ -226,6 +228,8 @@ function fixtureIndex(
           releaseStatus,
           dated: !undated.includes(slug),
           popularityNorm,
+          steamReviewTotal: reviews[slug]?.total ?? null,
+          steamReviewPercent: reviews[slug]?.percentPositive ?? null,
           featurePositions: slugs.map((f) => position.get(f)!),
         })),
     },
@@ -246,8 +250,12 @@ function fixtureIndex(
 }
 
 // Sem alguns jogos, para simular os que saíram do catálogo: o IDF dos atributos não muda.
-export function scoringIndex({ without = [] }: { without?: string[] } = {}): ContentIndex {
-  return fixtureIndex(FEATURES, GAMES, without);
+// reviews: as análises da Steam de alguns jogos, pelo slug (B-109); os outros ficam sem.
+export function scoringIndex({
+  without = [],
+  reviews = {},
+}: { without?: string[]; reviews?: Record<string, ReviewSummary> } = {}): ContentIndex {
+  return fixtureIndex(FEATURES, GAMES, without, [], reviews);
 }
 
 // undated: os jogos sem data prevista; os outros têm data.

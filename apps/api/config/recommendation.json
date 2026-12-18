@@ -57,6 +57,14 @@
       "mainCap": 100,
       "shelfCap": 200,
       "pagingRationale": "O \"ver mais\" pagina cada lista de 20 em 20 até o teto: menor na principal (100) e maior nas prateleiras (200), porque nas páginas fundas a afinidade cai muito. Valores iniciais do registro da correção do F-11; o teto da principal não pode passar o das prateleiras, que são a fonte dela."
+    },
+    "quality": {
+      "minReviews": 10,
+      "mean": 0.806,
+      "weight": 10,
+      "floor": 0.4,
+      "gem": 0.8,
+      "rationale": "Piso de qualidade e pérola escondida (B-109), fixados em 18/12/2026, 14:21 UTC, antes da rodada 4 (D6, decisão do autor). Nota ajustada q = (pos + m·μ) / (pos + neg + m), só com 10 análises da Steam ou mais, o mesmo mínimo da loja e da ficha: abaixo disso, inclusive os anunciados e os jogos fora da Steam, o jogo não é cortado e não vira pérola. μ = 0,806: média simples da porcentagem de positivas dos 16.032 jogáveis com nota no catálogo de produção, lida em 18/12/2026; a média simples, e não a soma das análises, para os jogos gigantes não dominarem. m = 10: a média do catálogo pesa como 10 análises, a menor amostra que a Steam avalia. Piso 0,40: abaixo disso, a Steam chama as análises de ligeiramente negativas ou pior; o jogo sai dos candidatos das recomendações em todos os modos. Pérola 0,80, onde a Steam passa a dizer muito positivas: o jogo pouco conhecido vira pérola com q de 0,80 ou mais e com 80% ou mais na porcentagem da própria loja, porque com μ acima de 0,80 a nota ajustada sozinha daria o selo a jogos de poucas análises abaixo disso (decisão do autor)."
     }
   },
   "similarGames": {

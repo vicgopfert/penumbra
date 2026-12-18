@@ -1,5 +1,11 @@
 import { popularFallback } from './fallback';
-import { featurePosition, gameId, scoringIndex, tasteIndex } from './scoring.fixture';
+import {
+  featurePosition,
+  gameId,
+  scoringConfig,
+  scoringIndex,
+  tasteIndex,
+} from './scoring.fixture';
 import { seededTieBreak } from './tie-break';
 
 describe('popularFallback', () => {
@@ -11,6 +17,7 @@ describe('popularFallback', () => {
       excludedGameIds: new Set(excluded.map(gameId)),
       preferencePositions: preferences.map((p) => featurePosition(index, p)),
       tieBreak: seededTieBreak('u-1'),
+      quality: scoringConfig.quality,
     });
   }
 
@@ -46,6 +53,7 @@ describe('popularFallback', () => {
         excludedGameIds: new Set(),
         preferencePositions: preferences.map((p) => featurePosition(taste, p)),
         tieBreak: seededTieBreak('u-1'),
+        quality: scoringConfig.quality,
       }).map(({ game }) => game.slug);
 
     for (const preferences of [['horror'], []]) {
@@ -53,6 +61,22 @@ describe('popularFallback', () => {
       expect(slugs(preferences)).not.toContain('saga-soon');
     }
     expect(slugs(['horror'])).toContain('fright-a');
+  });
+
+  it('deixa de fora o jogo abaixo do piso de qualidade, como a principal do perfil (B-109)', () => {
+    const withReviews = scoringIndex({
+      reviews: { hades: { total: 500, percentPositive: 10 } },
+    });
+    const slugs = popularFallback(withReviews, {
+      limit: 100,
+      excludedGameIds: new Set(),
+      preferencePositions: [featurePosition(withReviews, 'fantasy')],
+      tieBreak: seededTieBreak('u-1'),
+      quality: scoringConfig.quality,
+    }).map(({ game }) => game.slug);
+
+    expect(slugs).not.toContain('hades');
+    expect(slugs).toContain('popular-rogue');
   });
 
   it('usa o catálogo inteiro quando nenhum candidato tem um preferido', () => {

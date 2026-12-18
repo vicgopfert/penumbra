@@ -16,6 +16,8 @@ recomendador em `apps/api/config/recommendation.json`.
    normalização → λ → β, com cada valor fixado antes do seguinte.
 4. **Rodada 3, tabela final:** a configuração escolhida, que é a tabela do TCC, e a foto completa das
    respostas com quantas mudaram.
+5. **Rodada 4, piso de qualidade (B-109):** o piso e a pérola escondida, com os limiares gravados
+   antes de medir.
 
 ## Método
 
@@ -563,6 +565,68 @@ produto; o acerto da família D não existe (sem jogos escondidos).
   jogáveis.
 - Os critérios C1 a C5 e a especificidade das prateleiras não mudam (C1 revisado continua sem
   passar, como antes).
+
+## Rodada 4: piso de qualidade e pérola escondida (B-109, 18/12/2026)
+
+O B-109 tirou dos candidatos os jogos com análises da Steam muito negativas e trocou o selo do
+Fora do óbvio por "Pérola escondida" (`docs/recomendacao.md`, seção "Piso de qualidade e pérola
+escondida (B-109)"). As regras, os limiares e os critérios Q1 a Q4 foram gravados em 18/12/2026, às
+14:21 UTC, antes de qualquer medição do efeito (D6, decisão do autor). A avaliação mede duas novas
+colunas para todos os métodos: **abaixo do piso@20**, a fração do top-20 com 10 análises ou mais e
+nota ajustada abaixo de 0,40, e **q médio@20**, a média da nota ajustada dos jogos do top-20 que têm
+nota. No Fora do óbvio, **pérola@20** é a fração do top-20 que é pouco conhecida e passa na regra da
+pérola. O relatório diz também quantos jogos escondidos estão abaixo do piso, porque o piso os tira
+da lista e o acerto deles fica impossível.
+
+Antes é o build sem o piso (a mesma configuração, com os campos novos lidos e sem efeito); depois, a
+versão do B-109, no mesmo banco local (hash da configuração 521fdb4f7be0925b; resultados 4b2fd2e4 e
+2a0e7fb7). Lista intercalada, a do produto; a família D não tem jogos escondidos.
+
+| Família | Modo | Abaixo do piso@20 | q médio@20 | ARP@20 | Cobertura@20 | Acerto@20 | Pérola@20 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| A, por atributo, uniforme | Mais conhecidos | 0,3% → 0,0% | 0,849 → 0,850 | 0,536 → 0,536 | 26,8% → 26,7% | 7,15% → 7,13% | — |
+| A, por atributo, uniforme | Só pelo seu gosto | 0,7% → 0,0% | 0,812 → 0,816 | 0,307 → 0,308 | 39,8% → 39,6% | 7,64% → 7,59% | — |
+| A, por atributo, uniforme | Fora do óbvio | 0,9% → 0,0% | 0,794 → 0,799 | 0,171 → 0,171 | 33,7% → 33,6% | 7,11% → 7,08% | 12,0% |
+| A, por atributo, pela popularidade | Mais conhecidos | 0,3% → 0,0% | 0,850 → 0,851 | 0,551 → 0,551 | 25,0% → 24,9% | 14,33% → 14,35% | — |
+| A, por atributo, pela popularidade | Só pelo seu gosto | 0,7% → 0,0% | 0,811 → 0,815 | 0,336 → 0,337 | 37,7% → 37,6% | 8,43% → 8,50% | — |
+| A, por atributo, pela popularidade | Fora do óbvio | 0,9% → 0,0% | 0,791 → 0,797 | 0,188 → 0,189 | 32,3% → 32,2% | 5,72% → 5,74% | 12,2% |
+| B, coerentes, uniforme | Mais conhecidos | 0,2% → 0,0% | 0,840 → 0,841 | 0,550 → 0,550 | 17,4% → 17,4% | 2,92% → 2,92% | — |
+| B, coerentes, uniforme | Só pelo seu gosto | 0,9% → 0,0% | 0,800 → 0,804 | 0,316 → 0,316 | 25,9% → 25,8% | 3,42% → 3,42% | — |
+| B, coerentes, uniforme | Fora do óbvio | 1,1% → 0,0% | 0,780 → 0,787 | 0,157 → 0,158 | 21,7% → 21,6% | 3,25% → 3,25% | 14,1% |
+| B, coerentes, pela popularidade | Mais conhecidos | 0,2% → 0,0% | 0,849 → 0,850 | 0,579 → 0,579 | 17,0% → 17,0% | 6,75% → 6,75% | — |
+| B, coerentes, pela popularidade | Só pelo seu gosto | 0,6% → 0,0% | 0,807 → 0,810 | 0,355 → 0,356 | 26,4% → 26,3% | 3,00% → 3,00% | — |
+| B, coerentes, pela popularidade | Fora do óbvio | 1,0% → 0,0% | 0,785 → 0,790 | 0,177 → 0,177 | 22,2% → 22,1% | 1,17% → 1,25% | 15,5% |
+| C, partida a frio | Mais conhecidos | 0,3% → 0,0% | 0,845 → 0,846 | 0,559 → 0,559 | 9,2% → 9,2% | 30,00% → 30,00% | — |
+| C, partida a frio | Só pelo seu gosto | 0,9% → 0,0% | 0,802 → 0,806 | 0,332 → 0,332 | 11,6% → 11,6% | 7,00% → 7,00% | — |
+| C, partida a frio | Fora do óbvio | 1,1% → 0,0% | 0,780 → 0,786 | 0,185 → 0,185 | 11,1% → 11,1% | 3,00% → 3,00% | 10,3% |
+| D, semente 71 | Mais conhecidos | 0,3% → 0,0% | 0,850 → 0,852 | 0,555 → 0,555 | 16,5% → 16,5% | — | — |
+| D, semente 71 | Só pelo seu gosto | 0,7% → 0,0% | 0,810 → 0,814 | 0,274 → 0,274 | 22,2% → 22,2% | — | — |
+| D, semente 71 | Fora do óbvio | 0,8% → 0,0% | 0,789 → 0,795 | 0,137 → 0,138 | 18,6% → 18,5% | — | 9,4% |
+
+- **Abaixo do piso@20** vai a 0 em todos os modos, por construção; antes, de 0,2% a 1,1%, mais no
+  Fora do óbvio, que puxa os pouco conhecidos. A linha aleatória continua com 0,5% a 0,8%, e a lista
+  dos populares dos gêneros e temas fica em 0%.
+- **q médio@20** sobe pouco, de 0,001 a 0,008: o piso corta só a cauda (1,0% dos jogáveis com nota
+  no catálogo local, 156 de 15.654; 0,97% em produção, 156 de 16.032), e a média já estava perto de
+  μ = 0,806.
+- **Acerto@20 (Q3):** a diferença (depois − antes) fica entre −0,05 e +0,08 ponto, e o intervalo de
+  95% do bootstrap pareado (2.000 reamostragens dos perfis, semente 71) não fica inteiro abaixo de
+  zero em nenhum dos 15 casos. Critério atendido. Os jogos escondidos abaixo do piso são 27 de 4.320
+  na família A uniforme, 7 de 4.320 na A pela popularidade, 9 de 1.200 na B uniforme e nenhum na B
+  pela popularidade e na C.
+- **ARP@20** muda no máximo 0,001, e a **cobertura do catálogo@20** cai no máximo 0,2 ponto: o piso
+  não desfaz o controle de popularidade, como previsto na seção 12 da proposta técnica (piso, e não
+  bônus).
+- **Pérola@20:** de 9,4% a 15,5% do top-20 do Fora do óbvio, para 34,8% a 44,2% de pouco
+  conhecidos (o pouco conhecido@20 não muda mais que 0,3 ponto). A família D, a mais parecida com o
+  produto, tem 9,4% de pérolas para 35,4% de pouco conhecidos.
+- **"Em breve" por lista da visão geral** (subitem que veio do B-112), nas capas mostradas, nos 400
+  perfis da semente 71: a principal continua em 0% nos três modos; por jogo, 7,2% → 7,3%, 21,9% →
+  21,9% e 30,4% → 30,5% (Mais conhecidos, Só pelo seu gosto, Fora do óbvio); interesse, 8,5% → 8,6%,
+  24,3% → 24,5% e 32,7% → 32,9%. Os anunciados quase não têm análises, então não são cortados, e
+  ocupam um pouco mais das vagas que os cortados deixam.
+- Os critérios C1 a C5 e a especificidade das prateleiras não foram medidos de novo: o piso muda
+  menos de 1% do top-20.
 
 ## Limitações
 
