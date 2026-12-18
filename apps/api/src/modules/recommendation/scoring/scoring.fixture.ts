@@ -250,8 +250,12 @@ function fixtureIndex(
 }
 
 // Sem alguns jogos, para simular os que saíram do catálogo: o IDF dos atributos não muda.
-export function scoringIndex({ without = [] }: { without?: string[] } = {}): ContentIndex {
-  return fixtureIndex(FEATURES, GAMES, without);
+// reviews: as análises da Steam de alguns jogos, pelo slug (B-109); os outros ficam sem.
+export function scoringIndex({
+  without = [],
+  reviews = {},
+}: { without?: string[]; reviews?: Record<string, ReviewSummary> } = {}): ContentIndex {
+  return fixtureIndex(FEATURES, GAMES, without, [], reviews);
 }
 
 // undated: os jogos sem data prevista; os outros têm data.

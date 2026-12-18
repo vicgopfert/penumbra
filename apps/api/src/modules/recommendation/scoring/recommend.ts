@@ -53,6 +53,7 @@ export function recommend(
       excludedGameIds,
       preferencePositions,
       tieBreak,
+      quality: config.quality,
     });
     const reasons = new Map(popular.map(({ game, reason }) => [game.id, reason]));
     return {

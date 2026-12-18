@@ -1,5 +1,6 @@
-// A qualidade pelas análises da Steam (seção 12 da proposta técnica, regra planejada 1). A nota
-// ajustada entra no ranking só no B-109, com μ, m e os limites fixados antes da rodada 4 (D6).
+// A qualidade pelas análises da Steam (seção 12 da proposta técnica, regra planejada 1). No
+// B-109, a nota ajustada vira o piso dos candidatos e a pérola escondida, com μ, m e os limites
+// fixados antes da rodada 4 (D6).
 
 export interface ReviewSummary {
   total: number;

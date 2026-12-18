@@ -206,6 +206,36 @@ describe('Listas de recomendação de ponta a ponta (B-36)', () => {
     }
   });
 
+  it('o jogo abaixo do piso de qualidade sai de todas as listas, e o de poucas análises fica (B-109)', async () => {
+    const reviews = (slug: string, total: number | null, percent: number | null) =>
+      prisma.game.update({
+        where: { slug },
+        data: { steamReviewTotal: total, steamReviewPercent: percent, steamReviewPositive: null },
+      });
+    await reviews('fazenda-1', 200, 10);
+    await reviews('fazenda-2', 9, 0);
+    try {
+      await reload();
+
+      for (const mode of MODES) {
+        const shown = await client.overview(jogadora.cookie, mode);
+        const keys = ['main', ...shown.shelves.map(({ key }) => key)];
+        const everywhere = [
+          ...[shown.main, ...shown.shelves].flatMap(({ items }) => slugsOf(items)),
+          ...(
+            await Promise.all(keys.map((key) => client.allPages(jogadora.cookie, key, mode)))
+          ).flatMap(({ slugs }) => slugs),
+        ];
+        expect(everywhere).not.toContain('fazenda-1');
+        expect(everywhere).toContain('fazenda-2');
+      }
+    } finally {
+      await reviews('fazenda-1', null, null);
+      await reviews('fazenda-2', null, null);
+      await reload();
+    }
+  });
+
   it('cada modo gera uma lista principal diferente, e só o DISCOVERY marca "pouco conhecido"', async () => {
     const mains = new Map<Mode, string[]>();
     for (const mode of MODES) {

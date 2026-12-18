@@ -195,6 +195,7 @@ function rankAll(
       excluded,
       depth,
       profile.id,
+      scoring.quality,
     ),
     lowKnown: null,
     gems: null,
