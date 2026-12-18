@@ -1804,3 +1804,11 @@ seções, e os 29 jogos do trilho são os mesmos; a regra muda só quais deles v
   seguidos por modo, as duas versões em seguida e sem outra medição na máquina. Mediana antes e
   depois: 48,4 → 45,1 ms (Mais conhecidos), 46,9 → 45,1 ms (Só pelo seu gosto) e 53,6 → 51,6 ms
   (Fora do óbvio). Critério (até 5% acima) atendido.
+
+**Produção (18/12/2026, depois do PR #133).** Conta do autor, nos três modos pelo parâmetro da
+consulta, sem mudar o modo gravado: a visão geral vem na ordem principal, "Em breve no seu gosto",
+as 2 prateleiras por jogo e os 6 interesses; a principal da visão geral (5 jogos) e as 5 páginas do
+"ver mais" dela (100 jogos) sem nenhum anunciado, com 9, 14 e 12 em acesso antecipado. A prévia do
+"experimentar", com 2 jogos e 4 atributos, nos três modos: principal com 20 jogos, nenhum anunciado,
+e só as 2 prateleiras por jogo. Na tela, a 375, 768, 1280 e 1920 px, "Em breve no seu gosto" logo
+depois de "Para você", sem rolagem lateral; o "Como funciona" com a frase nova.
