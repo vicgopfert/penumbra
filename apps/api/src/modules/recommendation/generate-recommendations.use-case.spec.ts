@@ -347,13 +347,13 @@ describe('GenerateRecommendationsUseCase', () => {
       const { shelves } = await execute(index, DiscoveryMode.BALANCED, small);
 
       expect(shelves.map(({ key, kind, feature }) => [key, kind, feature])).toEqual([
+        ['upcoming', 'upcoming', null],
         [
           'theme:action',
           'interest',
           { type: 'THEME', slug: 'action', name: 'Ação', title: 'Ação' },
         ],
         ['theme:horror', 'interest', horror],
-        ['upcoming', 'upcoming', null],
       ]);
     });
 
@@ -367,6 +367,17 @@ describe('GenerateRecommendationsUseCase', () => {
       const isHorror = slugs(result).map((slug) => horrorGames.includes(slug));
       expect(isHorror).toEqual([false, false, true, false, false, false]);
       expect(new Set(shown).size).toBe(shown.length);
+    });
+
+    it('a principal e o "ver mais" dela só trazem jogáveis, e "Em breve" vem logo depois (B-112)', async () => {
+      const { main, shelves } = await execute(index, DiscoveryMode.BALANCED, small);
+      const page = await pageOf('main', 1, index, small);
+      const listed = [...main.items, ...page.items].map(({ game }) => game);
+
+      expect(page.items.length).toBeGreaterThan(main.items.length);
+      expect(listed.every(({ releaseStatus }) => releaseStatus !== 'UPCOMING')).toBe(true);
+      expect(shelves[0]).toMatchObject({ key: 'upcoming', kind: 'upcoming' });
+      expect(shelves[0]!.items.map(({ game }) => game.slug)).toContain('fright-soon');
     });
 
     it('o "ver mais" de uma prateleira traz a lista completa, com repetição', async () => {
@@ -540,11 +551,30 @@ describe('GenerateRecommendationsUseCase', () => {
         expect(previewed).toEqual({
           ...account,
           main: { ...account.main, items: account.main.items.map(withoutBackdrop) },
-          shelves: account.shelves.slice(0, sizes.shelves).map(withoutMore),
+          shelves: account.shelves
+            .filter(({ kind }) => kind !== 'upcoming')
+            .slice(0, sizes.shelves)
+            .map(withoutMore),
         });
         expect(previewed.shelves.every((shelf) => shelf.more === undefined)).toBe(true);
       },
     );
+
+    it('não traz "Em breve", que na visão geral da conta vem logo depois da principal (B-112)', async () => {
+      const config = withLists({ overviewMainSize: 3, overviewShelfSize: 3, shelfMinItems: 1 });
+      for (const slug of TASTE_LIBRARY) list(slug, ListType.FAVORITE, 1_000);
+      const account = await useCase(tasteIndex(), config).overview('u-1', DiscoveryMode.BALANCED);
+      const previewed = await useCase(tasteIndex(), config).preview(
+        { gameIds: TASTE_LIBRARY.map(gameId), featureIds: [] },
+        DiscoveryMode.BALANCED,
+        'u-1',
+        { mainSize: 3, shelves: 2 },
+      );
+
+      expect(account.shelves[0]!.kind).toBe('upcoming');
+      expect(previewed.shelves).toHaveLength(2);
+      expect(previewed.shelves.map(({ kind }) => kind)).not.toContain('upcoming');
+    });
 
     it('traz até 20 jogos na principal e até 2 prateleiras, sem ler a conta', async () => {
       const findUserState = jest.spyOn(repository, 'findUserState');

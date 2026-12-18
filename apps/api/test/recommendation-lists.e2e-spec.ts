@@ -239,9 +239,9 @@ describe('Listas de recomendação de ponta a ponta (B-36)', () => {
         const { main, shelves } = await client.overview(jogadora.cookie, mode);
 
         expect(shelves.map(({ key, kind }) => [key, kind])).toEqual([
+          ['upcoming', 'upcoming'],
           ...LIKED_GAME_KEYS.map((key) => [key, 'liked-game']),
           ...INTEREST_KEYS.map((key) => [key, 'interest']),
-          ['upcoming', 'upcoming'],
         ]);
         expect(main.items).toHaveLength(lists.overviewMainSize);
         for (const { items } of shelves) {
@@ -250,6 +250,22 @@ describe('Listas de recomendação de ponta a ponta (B-36)', () => {
         }
         const shown = [main, ...shelves].flatMap(({ items }) => slugsOf(items));
         expect(new Set(shown).size).toBe(shown.length);
+      },
+    );
+
+    it.each(MODES)(
+      '(%s) a principal e todas as páginas do "ver mais" dela só têm jogáveis; os anunciados vão para "Em breve", logo abaixo (B-112)',
+      async (mode) => {
+        const { main, shelves } = await client.overview(jogadora.cookie, mode);
+        const { pages } = await client.allPages(jogadora.cookie, 'main', mode);
+        const statuses = [main, ...pages]
+          .flatMap(({ items }) => items)
+          .map(({ game }) => game.releaseStatus);
+
+        expect(pages.length).toBeGreaterThan(1);
+        expect(statuses).not.toContain('UPCOMING');
+        expect(shelves[0]!.kind).toBe('upcoming');
+        expect(shelves[0]!.items.every(({ game }) => game.releaseStatus === 'UPCOMING')).toBe(true);
       },
     );
 

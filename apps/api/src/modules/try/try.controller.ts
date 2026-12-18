@@ -53,7 +53,7 @@ export class TryController {
   })
   @ApiOkResponse({
     description:
-      'Prévia do "experimentar sem conta" (B-105), sem sessão e sem gravar nada: o mesmo núcleo da visão geral, com os jogos escolhidos como favoritos e os gêneros, temas e etiquetas como preferências. A lista principal vem com até 20 jogos, com o motivo, e até 2 prateleiras, na ordem da visão geral. O desempate dos empatados usa uma semente das escolhas, no lugar do id da conta',
+      'Prévia do "experimentar sem conta" (B-105), sem sessão e sem gravar nada: o mesmo núcleo da visão geral, com os jogos escolhidos como favoritos e os gêneros, temas e etiquetas como preferências. A lista principal vem com até 20 jogos, com o motivo, e até 2 prateleiras, na ordem da visão geral, sem "Em breve no seu gosto" (B-112). O desempate dos empatados usa uma semente das escolhas, no lugar do id da conta',
     schema: {
       example: {
         mode: 'BALANCED',

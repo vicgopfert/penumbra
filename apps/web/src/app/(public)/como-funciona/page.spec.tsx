@@ -61,6 +61,18 @@ describe('Como funciona', () => {
     }
   });
 
+  it('diz que a lista principal só tem jogáveis e onde ficam os anunciados', () => {
+    render(<HowItWorksPage />);
+
+    const recommendations = screen.getByRole('region', { name: 'Como a lista é montada' });
+    expect(
+      within(recommendations).getByText(/só tem jogos que você já pode jogar/),
+    ).toBeInTheDocument();
+    expect(
+      within(recommendations).getByText(/“Em breve no seu gosto”, logo abaixo/),
+    ).toBeInTheDocument();
+  });
+
   it('diz de onde vêm as análises da Steam e o mínimo para a porcentagem', () => {
     render(<HowItWorksPage />);
 

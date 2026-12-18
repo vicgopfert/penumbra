@@ -67,6 +67,10 @@ export function RecommendationSection({ numbers }: { numbers: RecommendationNumb
           você curte…&rdquo;) e pelos jogos de que você mais gostou, montadas do mesmo jeito.
         </p>
         <p>
+          A lista principal só tem jogos que você já pode jogar: lançados ou em acesso antecipado.
+          Os anunciados ficam em &ldquo;Em breve no seu gosto&rdquo;, logo abaixo dela.
+        </p>
+        <p>
           Jogos empatados são ordenados por um sorteio fixo para cada pessoa: a ordem não muda de
           uma visita para outra, mas muda de uma pessoa para outra, e a popularidade não decide o
           empate. Com um perfil ainda sem nenhum gosto a favor, a lista mostra os jogos mais

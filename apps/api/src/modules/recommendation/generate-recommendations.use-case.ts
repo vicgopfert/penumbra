@@ -88,7 +88,15 @@ export class GenerateRecommendationsUseCase {
       unindexedGames: new Map(),
     });
     const result = this.rank(index, seed, mode, interactions, featureIds);
-    return this.shape(result, mode, { ...this.config.lists, overviewMainSize: mainSize }, shelves);
+    // Sem "Em breve": as prateleiras da prévia são as do gosto, a começar por "Porque você gostou
+    // de" o jogo escolhido (B-112).
+    const lists = result.lists.filter(({ kind }) => kind !== 'upcoming');
+    return this.shape(
+      { ...result, lists },
+      mode,
+      { ...this.config.lists, overviewMainSize: mainSize },
+      shelves,
+    );
   }
 
   private async shape(

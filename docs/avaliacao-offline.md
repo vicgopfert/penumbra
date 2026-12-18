@@ -520,6 +520,50 @@ como continuidade das medições do B-76 e do B-79, sem comparar com o B-35:
   Descobertas e o Equilibrado e 13 entre o Populares e o Equilibrado;
 - as respostas se repetem nas duas requisições. O tempo de resposta não foi medido.
 
+## Efeito do B-112 (17/12/2026)
+
+O B-112 tirou os jogos anunciados da lista principal, que é a lista avaliada aqui (decisão do autor
+D4, `docs/recomendacao.md`, seção "Lista principal só com jogáveis (B-112)"). A mesma avaliação da
+rodada padrão, no mesmo banco local e na mesma configuração, antes (commit 0396d2a) e depois da
+mudança; só registro, sem critério, porque a regra já estava decidida. Lista intercalada, a do
+produto; o acerto da família D não existe (sem jogos escondidos).
+
+| Família | Modo | Acerto@20 | Cobertura@20 | ARP@20 | Em breve@20 |
+| --- | --- | --- | --- | --- | --- |
+| A, por atributo, uniforme | Populares | 7,06% → 7,15% | 28,5% → 26,8% | 0,529 → 0,536 | 7,2% → 0,0% |
+| A, por atributo, uniforme | Equilibrado | 7,66% → 7,64% | 44,2% → 39,8% | 0,272 → 0,307 | 22,7% → 0,0% |
+| A, por atributo, uniforme | Descobertas | 6,88% → 7,11% | 37,4% → 33,7% | 0,132 → 0,171 | 35,8% → 0,0% |
+| A, por atributo, pela popularidade | Populares | 14,03% → 14,33% | 26,5% → 25,0% | 0,544 → 0,551 | 6,4% → 0,0% |
+| A, por atributo, pela popularidade | Equilibrado | 7,87% → 8,43% | 41,9% → 37,7% | 0,302 → 0,336 | 20,9% → 0,0% |
+| A, por atributo, pela popularidade | Descobertas | 4,51% → 5,72% | 35,5% → 32,3% | 0,147 → 0,188 | 35,3% → 0,0% |
+| B, coerentes, uniforme | Populares | 2,83% → 2,92% | 18,6% → 17,4% | 0,543 → 0,550 | 9,0% → 0,0% |
+| B, coerentes, uniforme | Equilibrado | 3,50% → 3,42% | 28,9% → 25,9% | 0,280 → 0,316 | 26,0% → 0,0% |
+| B, coerentes, uniforme | Descobertas | 3,00% → 3,25% | 24,2% → 21,7% | 0,118 → 0,157 | 41,3% → 0,0% |
+| B, coerentes, pela popularidade | Populares | 6,42% → 6,75% | 17,8% → 17,0% | 0,575 → 0,579 | 6,4% → 0,0% |
+| B, coerentes, pela popularidade | Equilibrado | 2,92% → 3,00% | 29,1% → 26,4% | 0,318 → 0,355 | 22,2% → 0,0% |
+| B, coerentes, pela popularidade | Descobertas | 1,08% → 1,17% | 24,6% → 22,2% | 0,131 → 0,177 | 40,8% → 0,0% |
+| C, partida a frio | Populares | 28,25% → 30,00% | 9,6% → 9,2% | 0,547 → 0,559 | 8,5% → 0,0% |
+| C, partida a frio | Equilibrado | 5,50% → 7,00% | 12,0% → 11,6% | 0,292 → 0,332 | 23,6% → 0,0% |
+| C, partida a frio | Descobertas | 2,25% → 3,00% | 11,7% → 11,1% | 0,143 → 0,185 | 37,2% → 0,0% |
+| D, semente 71 | Populares | — | 17,2% → 16,5% | 0,544 → 0,555 | 7,8% → 0,0% |
+| D, semente 71 | Equilibrado | — | 23,2% → 22,2% | 0,242 → 0,274 | 23,8% → 0,0% |
+| D, semente 71 | Descobertas | — | 20,0% → 18,6% | 0,110 → 0,137 | 34,7% → 0,0% |
+
+- **"Em breve"@20** vai a 0 em todos os casos, por construção. A regra da rodada 2 sobre "Em breve"
+  dominar um modo deixa de se aplicar à principal; a fração por prateleira fica registrada em
+  `docs/recomendacao.md` e volta na rodada 4 (B-109).
+- **Acerto@20** sobe em 13 dos 15 casos com jogos escondidos; cai pouco no Equilibrado
+  das famílias A uniforme (7,66% → 7,64%) e B uniforme (3,50% → 3,42%). Os jogos escondidos são
+  jogos que a pessoa jogou, nunca anunciados: tirar os anunciados abre vagas para eles.
+- **ARP@20** sobe em todos os modos, mais no Descobertas (0,110 → 0,137 na família D): os
+  anunciados são, em média, menos conhecidos, e saem da principal. O selo "pouco conhecido" da
+  família D cai de 36,3% para 35,3% no Descobertas. Isso conta para o piso de qualidade e a "joia"
+  do B-109, que medem o Descobertas de novo.
+- **Cobertura do catálogo@20** cai de 0,4 a 4,4 pontos: a principal passa a escolher só entre os
+  jogáveis.
+- Os critérios C1 a C5 e a especificidade das prateleiras não mudam (C1 revisado continua sem
+  passar, como antes).
+
 ## Limitações
 
 - **Perfis sintéticos favorecem a recomendação por conteúdo.** Na família A, o perfil é montado pelo
