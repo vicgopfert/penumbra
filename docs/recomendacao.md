@@ -1886,3 +1886,14 @@ versão do B-109 (depois); a avaliação offline está em `docs/avaliacao-offlin
 - **Na tela**, conta de teste local, a 375, 768, 1280 e 1920 px: no "ver mais" da principal, a linha
   com "2 deles são pérolas escondidas" e 2 selos "Pérola escondida" (132,4 px, uma linha), sem
   rolagem lateral; o "Como funciona" com o parágrafo do piso, a frase do selo e a linha das análises.
+
+**Produção (18/12/2026, depois do PR #134).** Conta do autor, nos três modos pelo parâmetro da
+consulta, sem mudar o modo gravado: a visão geral e todas as páginas de todas as listas (1.950 jogos
+em 95 páginas por modo) sem nenhum jogo abaixo do piso; no Fora do óbvio, 979 pouco conhecidos e 197
+pérolas, todas com nota ajustada e porcentagem da Steam de 80% ou mais, e nenhuma pérola nos outros
+modos. Na tela, a 375, 768, 1280 e 1920 px, o "ver mais" da principal no Fora do óbvio com "13
+destes 20 jogos entraram por serem pouco conhecidos: só pelo seu gosto, ficariam de fora. 6 deles
+são pérolas escondidas." e 6 selos, sem rolagem lateral. A prévia do "experimentar", sem sessão, com
+3 etiquetas, no Fora do óbvio: 2 selos, um no cartão e um na capa, que quebra em duas linhas com a
+capa de cerca de 130 px. O "Como funciona" com o parágrafo do piso, a frase do selo e a linha das
+análises.
