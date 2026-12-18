@@ -327,6 +327,45 @@ describe('GenerateRecommendationsUseCase', () => {
     expect(await firstOf(DiscoveryMode.BALANCED)).toEqual(['BALANCED', 'spelunky', false]);
   });
 
+  it('pérola escondida: só o pouco conhecido com 80% ou mais na loja e na nota ajustada (B-109)', async () => {
+    rate('dead-cells', 5);
+    const firstOf = async (reviews: { total: number; percentPositive: number } | null) => {
+      const index = scoringIndex(reviews ? { reviews: { 'obscure-rogue': reviews } } : {});
+      const config = withLists({ overviewMainSize: 1 });
+      const { main } = await execute(index, DiscoveryMode.DISCOVERY, config);
+      const page = await useCase(index, config).page('u-1', DiscoveryMode.DISCOVERY, 'main', 1);
+      // No "ver mais", o pouco conhecido depende da profundidade; a pérola, só dele.
+      expect(page.items.every(({ lowKnown, gem }) => lowKnown || !gem)).toBe(true);
+      return [main.items[0]!.game.slug, main.items[0]!.lowKnown, main.items[0]!.gem];
+    };
+
+    expect(await firstOf({ total: 300, percentPositive: 95 })).toEqual([
+      'obscure-rogue',
+      true,
+      true,
+    ]);
+    // Poucas análises: sem nota, sem pérola, mesmo com 100%.
+    expect(await firstOf({ total: 9, percentPositive: 100 })).toEqual([
+      'obscure-rogue',
+      true,
+      false,
+    ]);
+    // Nota ajustada perto de μ, acima de 0,80, mas a loja diz 75%.
+    expect(await firstOf({ total: 12, percentPositive: 75 })).toEqual([
+      'obscure-rogue',
+      true,
+      false,
+    ]);
+    expect(await firstOf(null)).toEqual(['obscure-rogue', true, false]);
+
+    const balanced = await execute(
+      scoringIndex({ reviews: { 'obscure-rogue': { total: 300, percentPositive: 95 } } }),
+    );
+    expect(
+      [balanced.main, ...balanced.shelves].flatMap(({ items }) => items).some(({ gem }) => gem),
+    ).toBe(false);
+  });
+
   // Sem as prateleiras por jogo, que no catálogo pequeno levariam os jogos de terror antes.
   describe('com um gosto dominante e um secundário', () => {
     const index = tasteIndex();

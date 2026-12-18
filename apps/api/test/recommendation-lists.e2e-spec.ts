@@ -242,6 +242,7 @@ describe('Listas de recomendação de ponta a ponta (B-36)', () => {
       const shown = await client.overview(jogadora.cookie, mode);
       const items = [shown.main, ...shown.shelves].flatMap((list) => list.items);
       expect(items.some(({ lowKnown }) => lowKnown)).toBe(mode === 'discovery');
+      expect(items.every(({ lowKnown, gem }) => lowKnown || !gem)).toBe(true);
       mains.set(mode, (await client.allPages(jogadora.cookie, 'main', mode)).slugs);
     }
 

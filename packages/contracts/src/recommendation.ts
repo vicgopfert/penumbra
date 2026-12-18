@@ -51,6 +51,10 @@ export const RecommendationSchema = z.object({
   // Só no modo DISCOVERY (Fora do óbvio na interface): o jogo ficaria fora da lista se ela fosse
   // montada só pela similaridade.
   lowKnown: z.boolean(),
+  // Pérola escondida (B-109): pouco conhecido, com 10 análises da Steam ou mais e 80% ou mais de
+  // positivas, também na nota ajustada. Com padrão, porque a Vercel publica a web antes de o Render
+  // publicar a API.
+  gem: z.boolean().default(false),
   // O fundo do palco de "Para você" (B-140): a arte e as primeiras capturas, só nos jogos da lista
   // principal da visão geral. Opcional: a Vercel publica a web antes de o Render publicar a API.
   backdrop: z

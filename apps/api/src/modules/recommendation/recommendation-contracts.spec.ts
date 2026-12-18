@@ -89,6 +89,18 @@ describe('Respostas das recomendações', () => {
     expect(RecommendationOverviewSchema.safeParse(overview).success).toBe(true);
   });
 
+  it('o item sem gem, da API de antes do B-109, vale como não pérola', () => {
+    const parsed = RecommendationOverviewSchema.parse(overviewWith([]));
+
+    expect(parsed.main.items.map(({ gem }) => gem)).toEqual([false, false]);
+    expect(
+      RecommendationOverviewSchema.parse({
+        ...overviewWith([]),
+        main: { items: [{ ...items[0], gem: true }], hasMore: false },
+      }).main.items[0]!.gem,
+    ).toBe(true);
+  });
+
   it('a prateleira por jogo exige o jogo de origem e a chave game:<slug>', () => {
     const shelf = { key: 'game:celeste', kind: 'liked-game', feature: null, game: celeste };
     const valid = (changes: object) =>
