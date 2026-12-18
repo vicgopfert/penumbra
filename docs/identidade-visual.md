@@ -63,6 +63,7 @@ seu gosto, `ember`).
 | 15/12/2026 | O mosaico da coleção é um `<canvas>`, e não imagens (B-139) | Com `<img>`, o desfoque fazia uma peça do mosaico virar o LCP (4,7 → 5,1 s); canvas não conta para o LCP |
 | 15/12/2026 | O mosaico fica a 42% depois da entrada, como no plano (B-139) | A animação de entrada da prancha termina em 100% e deixa o mosaico mais vivo do que os 42% que ela declara |
 | 15/12/2026 | A grade da coleção só usa colunas que dividem os 24 jogos da página, e "Outras coleções" ganha um 4º e um 5º card em telas largas (B-139) | Pedido do autor: com `auto-fill`, a 1309 px eram 7 colunas e a última fileira ficava com 3 jogos; os cards de "Outras coleções" passavam de 570 px a 1820 px |
+| 18/12/2026 | O selo "Pouco conhecido" vira "Pérola escondida" (B-109) | Decisão do autor: o selo passa a exigir 80% ou mais de análises positivas da Steam, também na nota ajustada; o pouco conhecido sem isso fica sem selo e continua contado na faixa do Fora do óbvio. O texto novo mede 132,4 px, e a quebra em capa estreita foi de 148 para 148,4 px |
 
 ## Cor
 
@@ -88,7 +89,7 @@ fica ao lado.
 | `lume-deep` | lume-escuro | `#F0A23A` | Principal pressionado | — |
 | `on-lume` | sobre-lume | `#1A1206` | Texto sobre o âmbar | 10,6:1 sobre `lume` |
 | `ember` | brasa | `#FF8A6E` | Meio do degradê; modo "Só pelo seu gosto" | 8,4:1 |
-| `moon` | luar | `#A9B1FF` | "Pouco conhecido", "Fora do óbvio", informação | 9,6:1 |
+| `moon` | luar | `#A9B1FF` | "Pérola escondida", "Fora do óbvio", informação | 9,6:1 |
 | `moon-bright` | — | `#C3C9FF` | Texto sobre a tinta luar | 9,5:1 sobre a tinta |
 | `danger` / `danger-bright` | erro | `#FF6B6B` / `#FF9A9A` | Erro; texto sobre a tinta de erro | 7,0:1 / 8,0:1 sobre a tinta |
 | `success` / `success-bright` | sucesso | `#5ED6A0` / `#8DE6BD` | Sucesso; texto sobre a tinta | 10,7:1 / 10,2:1 sobre a tinta |
@@ -167,7 +168,7 @@ Preenchimento só no estado ligado (favorito, nota). Um ícone, um sentido.
 | --- | --- |
 | Catálogo · Coleções · Recomendações | `LayoutGrid` · `Earth` · `Compass` |
 | Menu · Fechar · Entrar · Sair · Perfil | `Menu` · `X` · `LogIn` · `LogOut` · `UserRound` |
-| Em breve · Acesso antecipado · Pouco conhecido | `Sunrise` · `SunDim` · `Eclipse` |
+| Em breve · Acesso antecipado · Pérola escondida | `Sunrise` · `SunDim` · `Eclipse` |
 | Erro · Informação · Sucesso · Tentar de novo | `TriangleAlert` · `Info` · `CircleCheck` · `RotateCw` |
 | Anterior · Próxima | `ChevronLeft` · `ChevronRight` |
 | Análises da Steam | `ThumbsUp` |
@@ -212,7 +213,7 @@ seguem a cor `line` (`scrollbar-color` no `html`), finas nas listas internas.
 
 ## Cards de jogo
 
-Uma família de variantes sobre os dados do `GameSummary`, mais o motivo e o "pouco conhecido" das
+Uma família de variantes sobre os dados do `GameSummary`, mais o motivo e a pérola escondida das
 recomendações. Os arquivos estão em `features/games/` e, os que dependem do motivo, em
 `features/recommendations/`.
 
@@ -233,8 +234,9 @@ só a opacidade anima. Cada variante diz o que acende a capa.
   sempre visível; é o mesmo nó, que muda de lugar na grade do card.
 - Selos em capa estreita: a moldura da capa é um `@container`, e a medida é a da capa, não a da tela.
   O selo que não cabe numa linha (8 px de folga de cada lado) quebra em duas e troca a pílula por
-  `rounded-md`: "Em breve" abaixo de 106,7 px de capa, "Pouco conhecido" abaixo de 148 px e "Acesso
-  antecipado" abaixo de 158 px (medido na vitrine: o selo tem 142 px).
+  `rounded-md`: "Em breve" abaixo de 106,7 px de capa, "Pérola escondida" abaixo de 148,4 px (o selo
+  tem 132,4 px, medido no navegador em 18/12/2026) e "Acesso antecipado" abaixo de 158 px (medido
+  na vitrine: o selo tem 142 px).
 - Abaixo de 112 px de capa, o selo fica só com o ícone, num círculo de 24 px com o mesmo fundo e a
   mesma cor. O texto vai no `title` e continua para o leitor de tela, na descrição do link. Vale em
   qualquer fileira ou grade, inclusive na fileira de 6 entre 640 e cerca de 820 px.
@@ -556,7 +558,8 @@ direto. No celular, um degradê do fundo atrás da pílula esconde o que passa p
   "Atualizando…" alinhados à direita embaixo dela, sem altura reservada. A trilha desce para baixo
   do texto quando os dois não cabem lado a lado; abaixo de 768 px, é o dial compacto. A barra do
   modo aparece ao rolar, como na visão geral, e a luz ambiente do modo fica atrás da página.
-- **Faixa do Fora do óbvio:** a frase do efeito do "Pouco conhecido" numa faixa `moon-tint`, raio
+- **Faixa do Fora do óbvio:** a frase do efeito do modo (quantos entraram por serem pouco
+  conhecidos e quantos deles são pérolas escondidas, B-109) numa faixa `moon-tint`, raio
   de 16 px, borda luar a 25% e o eclipse em anel de 22 px, logo abaixo do dial. Só no Fora do óbvio;
   a frase dos populares usa a faixa âmbar com `Info`.
 - **Cartões:** as Linhas (`RecommendationCard`) em 1 coluna no celular, 2 a partir de 768 px e 3
