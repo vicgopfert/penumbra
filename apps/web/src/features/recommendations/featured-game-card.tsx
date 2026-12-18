@@ -6,7 +6,7 @@ import { GameCover } from '@/features/games/game-cover';
 import { GameMeta } from '@/features/games/game-meta';
 import { hasReleaseBadge, ReleaseBadge } from '@/features/games/release-badge';
 import { igdbImageUrl } from '@/lib/igdb';
-import { LowKnownBadge } from './low-known-badge';
+import { GemBadge } from './gem-badge';
 import { ReasonTerms } from './reason-terms';
 
 // A variante Destaque, para o primeiro jogo de "Para você": a própria capa, ampliada e desfocada,
@@ -15,7 +15,7 @@ import { ReasonTerms } from './reason-terms';
 // mesmo com uma capa toda branca, o fundo não passa de 38/255 em nenhum canal, e o texto mais
 // escuro (ash) fica acima de 4,5:1. A imagem do fundo é a pequena, que é leve e já chega suave.
 export function FeaturedGameCard({
-  recommendation: { game, reason, lowKnown },
+  recommendation: { game, reason, gem },
   headingLevel: Heading = 'h3',
 }: {
   recommendation: Recommendation;
@@ -43,10 +43,10 @@ export function FeaturedGameCard({
         <GameCover name={game.name} coverImageId={game.coverImageId} size="fluid" />
       </CardCoverLink>
       <div className="flex min-w-0 flex-1 flex-col items-start gap-3">
-        {(releaseBadge || lowKnown) && (
+        {(releaseBadge || gem) && (
           <div className="flex flex-wrap gap-1.5">
             <ReleaseBadge releaseStatus={game.releaseStatus} />
-            {lowKnown && <LowKnownBadge />}
+            {gem && <GemBadge />}
           </div>
         )}
         <Heading className="title-2">

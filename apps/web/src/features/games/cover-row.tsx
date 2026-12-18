@@ -12,7 +12,7 @@ const COLUMNS = {
 type CoverRowItem = {
   game: GameSummary;
   reason?: RecommendationReason | null;
-  lowKnown?: boolean;
+  gem?: boolean;
 };
 
 // Abaixo de 640 px, a fileira rola na horizontal até a borda da tela, com a terceira capa cortada
@@ -37,7 +37,7 @@ export function CoverRow({
         COLUMNS[columns],
       )}
     >
-      {items.map(({ game, reason, lowKnown }) => (
+      {items.map(({ game, reason, gem }) => (
         <li
           key={game.slug}
           {...{ [GAME_SLUG_ATTRIBUTE]: game.slug }}
@@ -46,7 +46,7 @@ export function CoverRow({
           <GameTile
             game={game}
             reason={showReason ? reason?.features : undefined}
-            lowKnown={lowKnown}
+            gem={gem}
             badges={showBadges}
           />
         </li>

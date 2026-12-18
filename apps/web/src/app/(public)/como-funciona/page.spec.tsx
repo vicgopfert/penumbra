@@ -73,6 +73,26 @@ describe('Como funciona', () => {
     ).toBeInTheDocument();
   });
 
+  it('explica o piso de qualidade e a pérola escondida (B-109)', () => {
+    render(<HowItWorksPage />);
+
+    const recommendations = screen.getByRole('region', { name: 'Como a lista é montada' });
+    expect(
+      within(recommendations).getByText(/a nota ajustada precisa chegar a 40% de positivas/),
+    ).toBeInTheDocument();
+    expect(
+      within(recommendations).getByText(
+        /os anunciados e os que não estão na Steam não são cortados/,
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(recommendations).getByText(
+        /“Pérola escondida” marca o jogo que só entrou por causa do modo/,
+      ),
+    ).toHaveTextContent('80% ou mais de análises positivas, também na nota ajustada');
+    expect(within(recommendations).queryByText(/Pouco conhecido”/)).not.toBeInTheDocument();
+  });
+
   it('diz de onde vêm as análises da Steam e o mínimo para a porcentagem', () => {
     render(<HowItWorksPage />);
 
@@ -81,7 +101,7 @@ describe('Como funciona', () => {
     expect(sources.getByText('Análises da Steam:')).toBeInTheDocument();
     expect(
       sources.getByText(/abaixo de 10 análises, aparece só “Poucas análises”/),
-    ).toBeInTheDocument();
+    ).toHaveTextContent('As análises também decidem o piso de qualidade e a pérola escondida');
   });
 
   it('diz de onde vêm a situação e a precisão da data', () => {

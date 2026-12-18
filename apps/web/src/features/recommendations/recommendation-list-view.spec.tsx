@@ -158,13 +158,13 @@ describe('RecommendationListView', () => {
     );
   });
 
-  it('no Fora do óbvio, conta os jogos da página que entraram por serem pouco conhecidos', async () => {
-    const game = (slug: string, lowKnown: boolean) =>
-      sampleRecommendation({ game: sampleGame({ slug, name: slug }), lowKnown });
+  it('no Fora do óbvio, conta os jogos da página que entraram por serem pouco conhecidos e as pérolas', async () => {
+    const game = (slug: string, lowKnown: boolean, gem = false) =>
+      sampleRecommendation({ game: sampleGame({ slug, name: slug }), lowKnown, gem });
     const page = sampleRecommendationPage({
       mode: 'DISCOVERY',
       page: 2,
-      items: [game('lavaloop', true), game('celeste', false), game('foundlings', true)],
+      items: [game('lavaloop', true, true), game('celeste', false), game('foundlings', true)],
     });
     stubFetch((path) =>
       Response.json(path === '/api/auth/me' ? { ...sampleUser, discoveryMode: 'DISCOVERY' } : page),
@@ -173,9 +173,10 @@ describe('RecommendationListView', () => {
 
     // Na faixa luar, com o eclipse em anel.
     expect(await screen.findByRole('note')).toHaveTextContent(
-      '2 destes 3 jogos entraram por serem pouco conhecidos: só pelo seu gosto, ficariam de fora.',
+      '2 destes 3 jogos entraram por serem pouco conhecidos: só pelo seu gosto, ficariam de fora. 1 deles é pérola escondida.',
     );
-    expect(screen.getAllByText('Pouco conhecido')).toHaveLength(2);
+    // O número das pérolas é o dos selos na tela.
+    expect(screen.getAllByText('Pérola escondida')).toHaveLength(1);
   });
 
   it('nos outros modos, não há linha do efeito', async () => {

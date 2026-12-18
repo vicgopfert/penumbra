@@ -25,18 +25,19 @@ describe('FeaturedGameCard', () => {
     expect(container.querySelector('img[src*="t_cover_small_2x/co3byy"]')).toBeInTheDocument();
   });
 
-  it('mostra os selos "Em breve" e "Pouco conhecido" quando valem', () => {
+  it('mostra os selos "Em breve" e "Pérola escondida" quando valem', () => {
     render(
       <FeaturedGameCard
         recommendation={sampleRecommendation({
           game: sampleGame({ releaseStatus: 'UPCOMING' }),
           lowKnown: true,
+          gem: true,
         })}
       />,
     );
 
     expect(screen.getByText('Em breve')).toBeInTheDocument();
-    expect(screen.getByText('Pouco conhecido')).toBeInTheDocument();
+    expect(screen.getByText('Pérola escondida')).toBeInTheDocument();
   });
 
   it('sem capa nem motivo, fica sem imagem e sem "Recomendado por"', () => {

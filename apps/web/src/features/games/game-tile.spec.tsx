@@ -25,22 +25,22 @@ describe('GameTile', () => {
       <GameTile
         game={sampleGame({ releaseStatus: 'UPCOMING', firstReleaseDate: '2027-03-12' })}
         reason={REASON}
-        lowKnown
+        gem
       />,
     );
 
     const link = screen.getByRole('link', { name: 'Celeste' });
     expect(link).toHaveTextContent('Em comum: Plataforma de Precisão, Difícil');
     expect(link).toHaveAccessibleDescription(
-      '2027 · Aventura Em breve Pouco conhecido Em comum: Plataforma de Precisão, Difícil',
+      '2027 · Aventura Em breve Pérola escondida Em comum: Plataforma de Precisão, Difícil',
     );
   });
 
-  it('sem os selos pedidos, não mostra "Em breve" nem "Pouco conhecido"', () => {
-    render(<GameTile game={sampleGame({ releaseStatus: 'UPCOMING' })} lowKnown badges={false} />);
+  it('sem os selos pedidos, não mostra "Em breve" nem "Pérola escondida"', () => {
+    render(<GameTile game={sampleGame({ releaseStatus: 'UPCOMING' })} gem badges={false} />);
 
     expect(screen.queryByText('Em breve')).not.toBeInTheDocument();
-    expect(screen.queryByText('Pouco conhecido')).not.toBeInTheDocument();
+    expect(screen.queryByText('Pérola escondida')).not.toBeInTheDocument();
   });
 
   it('o jogo em acesso antecipado leva o selo, com o ano de início', () => {

@@ -3,7 +3,7 @@ import { CalendarDays, Lightbulb, Shapes } from 'lucide-react';
 import Link from 'next/link';
 import { useId } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
-import { LowKnownBadge } from '@/features/recommendations/low-known-badge';
+import { GemBadge } from '@/features/recommendations/gem-badge';
 import { cn } from '@/lib/utils';
 import { COVER_FRAME, CoverGlow } from './cover-light';
 import { GameCover } from './game-cover';
@@ -29,8 +29,8 @@ const GLOW = 'group-hover:opacity-100 group-focus-visible:opacity-100';
 // Em capa estreita, o selo se ajusta pela largura da capa (@container), e não da tela, para valer
 // em qualquer fileira ou grade. Abaixo de 112 px, fica só o ícone, num círculo de 24 px com o mesmo
 // fundo e a mesma cor (o texto vai no title e continua na descrição do link). De 112 px até a largura
-// em que cabe numa linha (o selo mais 16 px de folga: 106,7 px para "Em breve", 148 px para "Pouco
-// conhecido", 158 px para "Acesso antecipado"), quebra em duas linhas e troca a pílula por
+// em que cabe numa linha (o selo mais 16 px de folga: 106,7 px para "Em breve", 148,4 px para "Pérola
+// escondida", 158 px para "Acesso antecipado"), quebra em duas linhas e troca a pílula por
 // rounded-md.
 const ICON_ONLY =
   '@max-[112px]:size-6 @max-[112px]:min-h-0 @max-[112px]:justify-center @max-[112px]:gap-0 @max-[112px]:rounded-full @max-[112px]:p-0';
@@ -44,8 +44,8 @@ const EARLY_ACCESS_WRAP = cn(
   ICON_ONLY,
 );
 const RELEASE_WRAP = { UPCOMING: UPCOMING_WRAP, EARLY_ACCESS: EARLY_ACCESS_WRAP, RELEASED: '' };
-const LOW_KNOWN_WRAP = cn(
-  'max-w-full @max-[148px]:h-auto @max-[148px]:min-h-6 @max-[148px]:rounded-md @max-[148px]:py-1 @max-[148px]:leading-tight @max-[148px]:whitespace-normal',
+const GEM_WRAP = cn(
+  'max-w-full @max-[148.4px]:h-auto @max-[148.4px]:min-h-6 @max-[148.4px]:rounded-md @max-[148.4px]:py-1 @max-[148.4px]:leading-tight @max-[148.4px]:whitespace-normal',
   ICON_ONLY,
 );
 
@@ -56,7 +56,7 @@ const LOW_KNOWN_WRAP = cn(
 export function GameTile({
   game,
   reason,
-  lowKnown = false,
+  gem = false,
   badges = true,
   eager = false,
   lit = false,
@@ -66,7 +66,7 @@ export function GameTile({
 }: {
   game: GameSummary;
   reason?: readonly FeatureLabel[] | undefined;
-  lowKnown?: boolean | undefined;
+  gem?: boolean | undefined;
   badges?: boolean;
   eager?: boolean;
   lit?: boolean;
@@ -79,8 +79,8 @@ export function GameTile({
     ? releaseLabel(game)
     : [game.firstReleaseDate?.slice(0, 4), game.genres[0]?.name].filter(Boolean).join(' · ');
   const releaseBadge = badges && hasReleaseBadge(game);
-  const showLowKnown = badges && lowKnown;
-  const hasBadges = releaseBadge || showLowKnown;
+  const showGem = badges && gem;
+  const hasBadges = releaseBadge || showGem;
   const hasReason = !!reason && reason.length > 0;
   const describedBy = [
     meta && `${id}-meta`,
@@ -120,9 +120,7 @@ export function GameTile({
                 labelClassName={ICON_ONLY_LABEL}
               />
             )}{' '}
-            {showLowKnown && (
-              <LowKnownBadge className={LOW_KNOWN_WRAP} labelClassName={ICON_ONLY_LABEL} />
-            )}
+            {showGem && <GemBadge className={GEM_WRAP} labelClassName={ICON_ONLY_LABEL} />}
           </span>
         )}
       </div>

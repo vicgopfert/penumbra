@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { LowKnownBadge } from '@/features/recommendations/low-known-badge';
+import { GemBadge } from '@/features/recommendations/gem-badge';
 import { ReleaseBadge } from './release-badge';
 
 describe('selos', () => {
@@ -24,10 +24,11 @@ describe('selos', () => {
     expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   });
 
-  it('"Pouco conhecido" tem o texto e o ícone decorativo', () => {
-    const { container } = render(<LowKnownBadge />);
+  it('"Pérola escondida" tem o texto, o title e o ícone decorativo', () => {
+    const { container } = render(<GemBadge />);
 
-    expect(container).toHaveTextContent('Pouco conhecido');
+    expect(container).toHaveTextContent('Pérola escondida');
+    expect(screen.getByTitle('Pérola escondida')).toHaveClass('bg-moon-tint');
     expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   });
 });

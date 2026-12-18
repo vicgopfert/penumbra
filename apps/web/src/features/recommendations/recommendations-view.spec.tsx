@@ -379,6 +379,7 @@ describe('RecommendationsView', () => {
           coverImageId: i === 4 ? '' : `co${i}`,
         }),
         lowKnown: true,
+        gem: true,
       }),
     );
     stubList(
@@ -407,7 +408,7 @@ describe('RecommendationsView', () => {
     ]);
     expect(links[0]).toHaveTextContent('Darkwood');
     expect(within(shelf).queryByRole('heading', { level: 3 })).not.toBeInTheDocument();
-    expect(within(shelf).queryByText('Pouco conhecido')).not.toBeInTheDocument();
+    expect(within(shelf).queryByText('Pérola escondida')).not.toBeInTheDocument();
     expect(within(shelf).queryByText(/Recomendado por/)).not.toBeInTheDocument();
     expect(links[4]).toHaveTextContent('Sem Capa');
     expect(within(shelf).getByRole('link', { name: /^Ver a lista toda/ })).toHaveAttribute(

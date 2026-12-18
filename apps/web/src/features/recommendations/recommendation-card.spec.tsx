@@ -26,11 +26,16 @@ describe('RecommendationCard', () => {
     expect(screen.queryByText(/Recomendado por/)).not.toBeInTheDocument();
   });
 
-  it('o selo "Pouco conhecido" aparece só quando o jogo foi marcado', () => {
+  it('o selo "Pérola escondida" aparece só na pérola, e não em todo pouco conhecido (B-109)', () => {
     const { rerender } = render(<RecommendationCard recommendation={sampleRecommendation()} />);
-    expect(screen.queryByText('Pouco conhecido')).not.toBeInTheDocument();
+    expect(screen.queryByText('Pérola escondida')).not.toBeInTheDocument();
 
     rerender(<RecommendationCard recommendation={sampleRecommendation({ lowKnown: true })} />);
-    expect(screen.getByText('Pouco conhecido')).toBeInTheDocument();
+    expect(screen.queryByText('Pérola escondida')).not.toBeInTheDocument();
+
+    rerender(
+      <RecommendationCard recommendation={sampleRecommendation({ lowKnown: true, gem: true })} />,
+    );
+    expect(screen.getByText('Pérola escondida')).toBeInTheDocument();
   });
 });
