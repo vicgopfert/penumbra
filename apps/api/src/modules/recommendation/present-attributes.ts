@@ -1,4 +1,8 @@
-import type { RecommendationFeature, RecommendationReason } from '@indie/contracts';
+import type {
+  RecommendationAnchor,
+  RecommendationFeature,
+  RecommendationReason,
+} from '@indie/contracts';
 import { FeatureType } from '../../generated/prisma/client';
 import type { FeatureLabels } from '../catalog/feature-labels';
 import { isLabeledFeatureType } from './content-index';
@@ -20,10 +24,12 @@ export function presentFeature(
   return { type, slug, name, title: title ?? name };
 }
 
-// O motivo não mostra os gêneros e temas escondidos dos filtros.
+// O motivo não mostra os gêneros e temas escondidos dos filtros. Sem atributo a mostrar, não há
+// motivo, nem as âncoras.
 export function presentReason(
   labels: Labels,
   reason: ScoredReason | null,
+  anchors: readonly RecommendationAnchor[] = [],
 ): RecommendationReason | null {
   if (reason === null) return null;
   const features = reason.features.flatMap((attribute) => {
@@ -34,5 +40,5 @@ export function presentReason(
     }
     return [{ slug: feature.slug, name: feature.name }];
   });
-  return features.length > 0 ? { kind: 'features', features } : null;
+  return features.length > 0 ? { kind: 'features', features, anchors: [...anchors] } : null;
 }

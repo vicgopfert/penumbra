@@ -54,6 +54,8 @@ const recommendationSchema = z.object({
       BALANCED: z.number(),
       DISCOVERY: z.number(),
     }),
+    lists: z.object({ likedGameMinScore: z.number().int() }),
+    anchors: z.object({ minSimilarity: z.number() }),
   }),
   similarGames: z.object({
     size: z.number().int(),
@@ -92,6 +94,7 @@ export type RecommendationNumbers = {
   popularityWeight: Record<DiscoveryMode, number>;
   blockShares: { genre: number; theme: number; tag: number };
   similar: { size: number; minItems: number; minSimilarity: number };
+  anchors: { likedMinScore: number; minSimilarity: number };
 };
 
 // Os temas da IGDB chegam em inglês; os excluídos ganham o nome em português.
@@ -151,6 +154,10 @@ export function toRecommendationNumbers(raw: unknown): RecommendationNumbers {
       size: similarGames.size,
       minItems: similarGames.minItems,
       minSimilarity: similarGames.minSimilarity,
+    },
+    anchors: {
+      likedMinScore: scoring.lists.likedGameMinScore,
+      minSimilarity: scoring.anchors.minSimilarity,
     },
   };
 }

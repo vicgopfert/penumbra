@@ -52,6 +52,10 @@ describe('regras do "Como funciona"', () => {
     expect(() => toIndieRules({ ...indieCriteria, controlledStudios: [{ name: 'X' }] })).toThrow();
   });
 
+  it('leva o mínimo do motivo ancorado em jogos (B-106)', () => {
+    expect(RECOMMENDATION_NUMBERS.anchors).toEqual({ likedMinScore: 4, minSimilarity: 0.5 });
+  });
+
   it('leva os números da recomendação, com os três modos', () => {
     expect(Object.keys(RECOMMENDATION_NUMBERS.popularityWeight)).toEqual([
       'POPULAR',

@@ -45,7 +45,11 @@ export function CoverRow({
         >
           <GameTile
             game={game}
-            reason={showReason ? reason?.features : undefined}
+            reason={
+              showReason && reason
+                ? { kind: 'common', terms: reason.features.map(({ name }) => name) }
+                : undefined
+            }
             gem={gem}
             badges={showBadges}
           />

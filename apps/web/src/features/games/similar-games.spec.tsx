@@ -16,6 +16,7 @@ const response: SimilarGamesResponse = {
           { slug: 'metroidvania', name: 'Metroidvania' },
           { slug: 'platform', name: 'Plataforma' },
         ],
+        anchors: [],
       },
     },
     {

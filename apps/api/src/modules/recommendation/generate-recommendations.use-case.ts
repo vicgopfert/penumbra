@@ -1,5 +1,6 @@
 import {
   type Recommendation,
+  type RecommendationAnchor,
   type RecommendationLikedGame,
   type RecommendationOverview,
   type RecommendationPage,
@@ -242,8 +243,9 @@ export class GenerateRecommendationsUseCase {
     return hidden;
   }
 
-  // Uma consulta ao banco para todas as listas, com os jogos de origem das prateleiras por jogo.
-  // Um jogo pode ter saído do catálogo depois da última carga do índice: fica de fora.
+  // Uma consulta ao banco para todas as listas, com os jogos de origem das prateleiras por jogo e
+  // os das âncoras. Um jogo mostrado pode ter saído do catálogo depois da última carga do índice:
+  // fica de fora. A âncora que saiu continua, com o nome.
   private async present(
     result: RecommendationLists,
     lists: readonly { list: RankedList; items: readonly ShownGame[] }[],
@@ -254,23 +256,24 @@ export class GenerateRecommendationsUseCase {
         lowKnown,
         gem: lowKnown && hasGemReviews(game, this.config.quality),
         reason: result.reasonOf(game),
+        anchors: result.anchorsOf(game),
       })),
     );
     const gameIds = [
       ...lists.flatMap(({ list }) => (list.likedGameId === null ? [] : [list.likedGameId])),
-      ...explained.flat().map(({ game }) => game.id),
+      ...explained.flat().flatMap(({ game, anchors }) => [game.id, ...anchors]),
     ];
     const games = new Map(
       (await this.repository.findGames([...new Set(gameIds)])).map((game) => [game.id, game]),
     );
     const items = explained.map((list) =>
-      list.flatMap(({ game, reason, lowKnown, gem }) => {
+      list.flatMap(({ game, reason, anchors, lowKnown, gem }) => {
         const row = games.get(game.id);
         if (!row?.inCatalog) return [];
         return [
           {
             game: this.catalog.toSummary(row),
-            reason: presentReason(this.labels, reason),
+            reason: presentReason(this.labels, reason, anchorsOf(anchors, games)),
             lowKnown,
             gem,
           },
@@ -307,6 +310,16 @@ export class GenerateRecommendationsUseCase {
     const row = likedGameId === null ? undefined : games.get(likedGameId);
     return row ? { slug: row.slug, name: row.name, inCatalog: row.inCatalog } : null;
   }
+}
+
+function anchorsOf(
+  gameIds: readonly string[],
+  games: ReadonlyMap<string, RecommendedGameRow>,
+): RecommendationAnchor[] {
+  return gameIds.flatMap((gameId) => {
+    const row = games.get(gameId);
+    return row ? [{ slug: row.slug, name: row.name }] : [];
+  });
 }
 
 // Os jogos seguintes de uma prateleira para o trilho (B-140): as páginas do "ver mais" da mesma

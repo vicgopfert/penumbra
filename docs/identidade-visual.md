@@ -37,7 +37,7 @@ seu gosto, `ember`).
 | 30/11/2026 | Nenhuma biblioteca de animação | CSS, um observador de entrada e o `<ViewTransition>` do React 19.3 cobrem o que a identidade pede |
 | 01/12/2026 | Nos cards, os tamanhos da escala do documento (selo de 24 px, textos de 12 e 14 px), a subida de 4 px e o brilho da proposta, no lugar dos valores da prancha (selo de 22 px, subida de 6 px) | A prancha é a referência visual; a escala e a proposta são as regras |
 | 01/12/2026 | Fileira com colunas de no máximo 18rem, alinhadas à esquerda | Em tela larga, cinco capas esticadas ficariam com mais de 300 px cada |
-| 01/12/2026 | As fileiras das recomendações continuam sem motivo e sem selos | É o item (1) do B-106; adiantar agora contaminaria a comparação de cliques antes e depois que ele pede |
+| 01/12/2026 | As fileiras das recomendações continuam sem motivo e sem selos | É o item (1) do B-106; adiantar agora contaminaria a comparação de cliques antes e depois que ele pede. **Feito em 21/12/2026 (B-106):** as fileiras ganharam o motivo e os selos |
 | 01/12/2026 | A Linha mostra a data completa ("Lançado em 25 de jan. de 2018"), não só o ano da prancha | A data prevista importa para "Em breve", e os testes usam o texto |
 | 01/12/2026 | "Capa vira ficha" (`<ViewTransition>`) fica para o B-142 | Pede ligar a opção experimental do Next e mexer na ficha |
 | 01/12/2026 | Na Linha e no Destaque, a capa é um segundo link para a ficha, fora do Tab e do leitor de tela | O nome continua o único link acessível, e a capa, o maior alvo do card, também abre a ficha |
@@ -60,6 +60,10 @@ seu gosto, `ember`).
 | 14/12/2026 | A vitrine de coleções tem 3 colunas a partir de 1600 px (B-139) | Pedido do autor: em 1920 px, 2 colunas davam cards grandes e espaçados demais; abaixo de 1600 px, 3 colunas dariam cards na versão do celular |
 | 14/12/2026 | Esqueletos na vitrine e em "Outras coleções", na altura exata dos cards prontos (B-139) | Decisão do autor: sem eles, o CLS da vitrine chegava a 0,43; o aumento do LCP pelo título em Fraunces ficou registrado no PR, como no B-137 |
 | 15/12/2026 | "Outras coleções" segue a prancha: o card largo sem a descrição e com 3 capas, no lugar do compacto do plano (B-139) | Decisão do autor |
+| 21/12/2026 | Na Capa das recomendações, o motivo tem o rótulo ("Parecido com" ou "Recomendado por") numa linha e os termos numa só abaixo, cortada com reticências, no toque e na faixa do hover (B-106) | Decisão do autor: as capas com e sem âncora ficam com a mesma altura na fileira; o texto inteiro continua na descrição do link |
+| 21/12/2026 | Nas prateleiras "Porque você gostou de", a Capa mostra os atributos, e não a âncora (B-106) | O jogo já está no título; a âncora repetiria o mesmo nome em quase todas as capas |
+| 21/12/2026 | Na linha do tempo de "Em breve", a Capa não leva o selo "Em breve" (B-106) | A data prevista já está no chip, no lugar do ano |
+| 21/12/2026 | A prévia "Para você" da página inicial continua sem motivo (B-106) | O motivo entrou nas prateleiras das recomendações, onde a pessoa escolhe o que abrir; a prévia fica com os selos |
 | 15/12/2026 | O mosaico da coleção é um `<canvas>`, e não imagens (B-139) | Com `<img>`, o desfoque fazia uma peça do mosaico virar o LCP (4,7 → 5,1 s); canvas não conta para o LCP |
 | 15/12/2026 | O mosaico fica a 42% depois da entrada, como no plano (B-139) | A animação de entrada da prancha termina em 100% e deixa o mosaico mais vivo do que os 42% que ela declara |
 | 15/12/2026 | A grade da coleção só usa colunas que dividem os 24 jogos da página, e "Outras coleções" ganha um 4º e um 5º card em telas largas (B-139) | Pedido do autor: com `auto-fill`, a 1309 px eram 7 colunas e a última fileira ficava com 3 jogos; os cards de "Outras coleções" passavam de 570 px a 1820 px |
@@ -228,10 +232,17 @@ só a opacidade anima. Cada variante diz o que acende a capa.
   com algarismos tabulares.
 - O link inteiro tem o nome como nome acessível; o ano, os selos e o motivo entram por
   `aria-describedby`.
-- Hover e foco: o aceso, e uma faixa sobe na base com `Lightbulb` e "Em comum" e os termos (sem
+- Hover e foco: o aceso, e uma faixa sobe na base com `Lightbulb`, o rótulo e os termos (sem
   motivo, os gêneros). Sob o texto da faixa, `umbra-950` a 88% ou mais.
 - Toque (`can-hover`, a variante de `@media (hover: hover)`): o motivo vira uma linha abaixo do ano,
   sempre visível; é o mesmo nó, que muda de lugar na grade do card.
+- O motivo tem três rótulos. "Em comum" é o dos jogos semelhantes, com os termos em até 3 linhas na
+  faixa. Nas recomendações (B-106), "Parecido com" vem com até 2 jogos curtidos ("Celeste e Hollow
+  Knight"), e, sem âncora, "Recomendado por" vem com até 2 atributos. Nesses dois, o rótulo fica
+  numa linha e os termos numa só abaixo, cortada com reticências, no toque e na faixa. Assim as capas
+  com e sem âncora têm a mesma altura (35 px no toque, medido a 375 e 768 px). O texto inteiro vai na
+  descrição do link.
+- Com `release` (a linha do tempo de "Em breve"), a data vai no chip e o selo "Em breve" sai.
 - Selos em capa estreita: a moldura da capa é um `@container`, e a medida é a da capa, não a da tela.
   O selo que não cabe numa linha (8 px de folga de cada lado) quebra em duas e troca a pílula por
   `rounded-md`: "Em breve" abaixo de 106,7 px de capa, "Pérola escondida" abaixo de 148,4 px (o selo
@@ -268,8 +279,9 @@ só a opacidade anima. Cada variante diz o que acende a capa.
   português e números tabulares; o leitor de tela lê a frase inteira, "94% positivas em 11.448
   análises da Steam". Abaixo de 10 análises, "Poucas análises (7)", sem porcentagem, como a
   Steam. Sem análises, nada aparece. Quebra para a linha de baixo quando não cabe.
-- "Recomendado por" (`ReasonTerms`): sobretítulo e termos em selos âmbar, só visuais; o leitor de
-  tela lê a frase "Recomendado por: …".
+- "Recomendado por" (`ReasonTerms`): com âncora, primeiro a linha "Parecido com Celeste e Hollow
+  Knight" com `Lightbulb`, que quebra normalmente (B-106); depois o sobretítulo e os termos em selos
+  âmbar. Tudo só visual: o leitor de tela lê a frase "Parecido com …. Recomendado por: …".
 - As ações (notas, listas) chegam como filhos, no fim do painel, alinhadas à esquerda.
 - A capa é um segundo link para a ficha (`CardCoverLink`), com `tabIndex={-1}` e `aria-hidden`; acende
   no hover dela e no foco por teclado do nome. Sem link (jogo fora do catálogo), nem nome nem capa
@@ -317,7 +329,7 @@ e sem sessão; mudam só a prévia do topo e as chamadas.
   cabeçalho. No hover ou no foco de um jogo, a linha dele acende e aparecem todos os termos.
 - Em "Para você" não há linhas nem pílulas. As outras quatro capas ficam nos cantos, sobre um anel
   apagado; a partir de 1536 px, sobre o anel, menores pela ordem, com a luz do eclipse na cobertura
-  `ring`. Selos sim, motivo não (B-106).
+  `ring`. Selos sim, motivo não (decisão do B-106, 21/12/2026).
 
 ### Provas
 
@@ -515,10 +527,12 @@ direto. No celular, um degradê do fundo atrás da pílula esconde o que passa p
 ### Palco e fila de "Para você" (`ForYouSpotlight`)
 
 - **Palco:** o jogo ativo com a capa inclinada 2°, o sobretítulo "Primeiro… Quinto da sua lista",
-  o nome em Fraunces de 28 a 72 px, a meta e "Ver a ficha". Sem motivo e sem selos até o B-106. Fica
+  o nome em Fraunces de 28 a 72 px, a meta, o motivo completo (`ReasonTerms`, até 36rem) e "Ver a
+  ficha"; os selos "Em breve", "Acesso antecipado" e "Pérola escondida" ao lado do sobretítulo (B-106). Fica
   fora do leitor de tela e do Tab: quem lê a página usa a fila.
 - **Fila ("A fila de hoje"):** a partir de 1280 px, uma coluna com número, miniatura, nome e data;
-  abaixo, uma fileira rolável de miniaturas. O mouse ou o foco num item põe o jogo no palco.
+  abaixo, uma fileira rolável de miniaturas. O mouse ou o foco num item põe o jogo no palco. Cada
+  item descreve, para o leitor de tela, a data, os selos e o motivo inteiro (B-106).
 - **Troca automática (decisão do autor, 15/12/2026):** o palco passa ao jogo seguinte a cada 6 s e
   para enquanto o mouse ou o foco estão no palco ou na fila. O botão de pausa, ao lado de "Ver
   mais", fica âmbar quando pausado (WCAG 2.2.2). Com "reduzir movimento", nada troca sozinho e o

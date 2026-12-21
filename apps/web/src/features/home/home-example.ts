@@ -29,6 +29,7 @@ export const HOME_EXAMPLE_GAMES: SimilarGame[] = [
         { slug: 'difficult', name: 'Difícil' },
         { slug: 'platformer', name: 'Plataforma' },
       ],
+      anchors: [],
     },
   },
   {
@@ -52,6 +53,7 @@ export const HOME_EXAMPLE_GAMES: SimilarGame[] = [
         { slug: 'puzzle-platformer', name: 'Puzzle Platformer' },
         { slug: '2d-platformer', name: 'Plataforma 2D' },
       ],
+      anchors: [],
     },
   },
   {
@@ -75,6 +77,7 @@ export const HOME_EXAMPLE_GAMES: SimilarGame[] = [
         { slug: '2d-platformer', name: 'Plataforma 2D' },
         { slug: 'difficult', name: 'Difícil' },
       ],
+      anchors: [],
     },
   },
   {
@@ -98,6 +101,7 @@ export const HOME_EXAMPLE_GAMES: SimilarGame[] = [
         { slug: '2d-platformer', name: 'Plataforma 2D' },
         { slug: 'difficult', name: 'Difícil' },
       ],
+      anchors: [],
     },
   },
   {
@@ -121,6 +125,7 @@ export const HOME_EXAMPLE_GAMES: SimilarGame[] = [
         { slug: 'puzzle-platformer', name: 'Puzzle Platformer' },
         { slug: '2d-platformer', name: 'Plataforma 2D' },
       ],
+      anchors: [],
     },
   },
 ];

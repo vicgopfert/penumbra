@@ -101,6 +101,23 @@ describe('Respostas das recomendações', () => {
     ).toBe(true);
   });
 
+  it('o motivo sem âncoras, da API de antes do B-106, vale como lista vazia; aceita até 2', () => {
+    const reasonWith = (anchors?: unknown[]) =>
+      RecommendationOverviewSchema.safeParse({
+        ...overviewWith([]),
+        main: {
+          items: [{ ...items[0], reason: { ...items[0]!.reason, ...(anchors && { anchors }) } }],
+          hasMore: false,
+        },
+      });
+    const anchor = (slug: string) => ({ slug, name: slug });
+
+    expect(reasonWith().data?.main.items[0]!.reason?.anchors).toEqual([]);
+    expect(reasonWith([anchor('celeste'), anchor('hades')]).success).toBe(true);
+    expect(reasonWith([anchor('celeste'), anchor('hades'), anchor('inside')]).success).toBe(false);
+    expect(reasonWith([{ slug: 'celeste' }]).success).toBe(false);
+  });
+
   it('a prateleira por jogo exige o jogo de origem e a chave game:<slug>', () => {
     const shelf = { key: 'game:celeste', kind: 'liked-game', feature: null, game: celeste };
     const valid = (changes: object) =>

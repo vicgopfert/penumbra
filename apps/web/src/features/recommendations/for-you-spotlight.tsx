@@ -7,12 +7,16 @@ import { type FocusEvent, useEffect, useId, useRef, useState, useSyncExternalSto
 import { Button } from '@/components/ui/button';
 import { GameCover } from '@/features/games/game-cover';
 import { GameMeta } from '@/features/games/game-meta';
+import { ReleaseBadge, releaseBadgeLabel } from '@/features/games/release-badge';
 import { releaseDate } from '@/features/games/release-label';
 import { CLICK_ONLY_ATTRIBUTE, GAME_SLUG_ATTRIBUTE } from '@/features/metrics/game-slug-attribute';
 import { TrackedList } from '@/features/metrics/tracked-list';
 import { igdbImageUrl, igdbWideSrcSet } from '@/lib/igdb';
 import { cn } from '@/lib/utils';
+import { GemBadge } from './gem-badge';
 import { listHref, listTitle } from './lists';
+import { ReasonTerms } from './reason-terms';
+import { reasonSentence } from './reason-text';
 import { MoreLink } from './shelves';
 
 // O tempo de cada jogo no palco na troca automática.
@@ -26,7 +30,8 @@ const positionLabel = (index: number) => `${POSITIONS[index] ?? `${index + 1}º`
 // O "Para você" da visão geral: o palco com um jogo em destaque e a fila com a lista. Passar o mouse
 // ou o foco num item da fila põe aquele jogo no palco. A fila é a lista
 // acessível e a que conta as exibições; o palco repete o jogo ativo, fora do leitor de tela e do Tab,
-// e o clique nele conta para esse jogo. Sem o motivo e sem os selos até o B-106. A troca de modo
+// e o clique nele conta para esse jogo. O palco mostra os selos e o motivo completo (B-106), e a
+// fila os leva na descrição de cada jogo, para o leitor de tela. A troca de modo
 // remonta o bloco (a chave é o modo), e o palco volta ao primeiro; enquanto atualiza, uma varredura
 // de luz atravessa a seção.
 //
@@ -136,7 +141,15 @@ export function ForYouSpotlight({
 
 // Todos os jogos ficam empilhados na mesma célula, para o palco ter a altura do maior e não pular
 // na troca; o ativo aparece e os outros somem, sem receber o mouse.
-function Spot({ item: { game }, index, on }: { item: Recommendation; index: number; on: boolean }) {
+function Spot({
+  item: { game, reason, gem },
+  index,
+  on,
+}: {
+  item: Recommendation;
+  index: number;
+  on: boolean;
+}) {
   const href = `/jogos/${game.slug}`;
   return (
     <div
@@ -163,11 +176,20 @@ function Spot({ item: { game }, index, on }: { item: Recommendation; index: numb
         />
       </Link>
       <div className="flex min-w-0 flex-col gap-3.5 pb-1.5">
-        <p className="eyebrow text-lume-bright">{positionLabel(index)}</p>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <p className="eyebrow text-lume-bright">{positionLabel(index)}</p>
+          <ReleaseBadge releaseStatus={game.releaseStatus} />
+          {gem && <GemBadge />}
+        </div>
         <p className="line-clamp-3 max-w-[14ch] font-display text-[1.75rem] leading-none font-semibold tracking-[-0.02em] md:text-4xl xl:text-[3.5rem] min-[105rem]:text-7xl">
           {game.name}
         </p>
         <GameMeta game={game} className="gap-x-4 gap-y-1.5 text-[0.9375rem] text-mist" />
+        {reason && (
+          <div className="max-w-xl">
+            <ReasonTerms reason={reason} />
+          </div>
+        )}
         <Button asChild className="mt-1.5 self-start has-[>svg]:px-5.5">
           <Link href={href} tabIndex={-1}>
             Ver a ficha
@@ -241,9 +263,17 @@ function Queue({
         aria-label={title}
         className="enter-stagger relative -mx-gutter flex gap-2 overflow-x-auto px-gutter py-1 md:mx-0 md:px-0 xl:flex-col xl:gap-1 xl:overflow-visible xl:py-0"
       >
-        {items.map(({ game }, index) => {
+        {items.map(({ game, reason, gem }, index) => {
           const on = index === active;
           const dateId = `${id}-${index}`;
+          const aboutId = `${id}-${index}-about`;
+          const about = [
+            releaseBadgeLabel(game),
+            gem && 'Pérola escondida',
+            reason && reasonSentence(reason),
+          ]
+            .filter(Boolean)
+            .join('. ');
           return (
             <li
               key={game.slug}
@@ -253,7 +283,7 @@ function Queue({
               <Link
                 href={`/jogos/${game.slug}`}
                 aria-label={game.name}
-                aria-describedby={dateId}
+                aria-describedby={about ? `${dateId} ${aboutId}` : dateId}
                 data-on={on || undefined}
                 onMouseEnter={() => onActivate(index)}
                 onFocus={() => onActivate(index)}
@@ -275,6 +305,11 @@ function Queue({
                   <span id={dateId} className="text-xs text-ash tabular-nums max-xl:sr-only">
                     {releaseDate(game)}
                   </span>
+                  {about && (
+                    <span id={aboutId} className="sr-only">
+                      {about}
+                    </span>
+                  )}
                 </span>
               </Link>
             </li>

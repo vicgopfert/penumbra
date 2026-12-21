@@ -9,6 +9,7 @@ export const sampleRecommendation = (overrides: Partial<Recommendation> = {}): R
       { slug: 'platform', name: 'Plataforma' },
       { slug: 'fantasy', name: 'Fantasia' },
     ],
+    anchors: [],
   },
   lowKnown: false,
   gem: false,

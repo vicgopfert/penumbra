@@ -20,6 +20,35 @@ describe('RecommendationCard', () => {
     expect(screen.getByText('Recomendado por: Plataforma, Fantasia')).toHaveClass('sr-only');
   });
 
+  it('com âncoras, mostra "Parecido com" acima dos atributos, e o leitor de tela lê as duas (B-106)', () => {
+    const base = sampleRecommendation();
+    render(
+      <RecommendationCard
+        recommendation={{
+          ...base,
+          reason: {
+            ...base.reason!,
+            anchors: [
+              { slug: 'hollow-knight', name: 'Hollow Knight' },
+              { slug: 'ori', name: 'Ori and the Blind Forest' },
+            ],
+          },
+        }}
+      />,
+    );
+
+    expect(
+      screen.getByText(
+        'Parecido com Hollow Knight e Ori and the Blind Forest. Recomendado por: Plataforma, Fantasia',
+      ),
+    ).toHaveClass('sr-only');
+    const line = screen.getByText('Parecido com', { exact: true }).parentElement!;
+    expect(line).toHaveTextContent('Parecido com Hollow Knight e Ori and the Blind Forest');
+    expect(line.closest('[aria-hidden="true"]')).not.toBeNull();
+    expect(line).not.toHaveClass('truncate');
+    expect(screen.getAllByRole('link')).toHaveLength(1);
+  });
+
   it('sem motivo, mostra só o jogo', () => {
     render(<RecommendationCard recommendation={sampleRecommendation({ reason: null })} />);
 

@@ -40,8 +40,8 @@ const CORNER_META = 'xl:max-2xl:hidden';
 // Até 1535 px, as outras quatro ficam nos cantos, sobre um anel apagado. A partir de 1536 px, elas
 // ficam sobre o anel, em ângulos irregulares e menores pela ordem (o tamanho diz a ordem), e o anel
 // tem a luz do eclipse na cobertura "ring": clara no alto à esquerda, apagada embaixo à direita. Os
-// selos continuam, e o motivo fica fora, como nas outras fileiras (B-106). No celular, é a fileira
-// de capas.
+// selos continuam, e o motivo fica fora: o B-106 o pôs só nas prateleiras das recomendações. No
+// celular, é a fileira de capas.
 export function ForYouOrbit({ items }: { items: readonly Recommendation[] }) {
   const gradientId = useId();
   return (

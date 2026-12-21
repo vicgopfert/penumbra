@@ -33,6 +33,7 @@ const SIMILAR_EXAMPLE = {
           { slug: 'metroidvania', name: 'Metroidvania' },
           { slug: 'difficult', name: 'Difícil' },
         ],
+        anchors: [],
       },
     },
   ],

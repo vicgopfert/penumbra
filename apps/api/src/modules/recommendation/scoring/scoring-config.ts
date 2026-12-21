@@ -61,6 +61,12 @@ const qualityConfigSchema = z
     error: 'O piso de qualidade fica abaixo do limite da pérola.',
   });
 
+// O motivo ancorado em jogos (B-106): o cosseno mínimo para um jogo curtido virar âncora.
+const anchorsConfigSchema = z.object({
+  minSimilarity: z.number().min(0).lt(1),
+  rationale: z.string().min(1),
+});
+
 export const scoringConfigSchema = z.object({
   listBonus: z.object({
     [ListType.FAVORITE]: z.number().nonnegative(),
@@ -78,6 +84,7 @@ export const scoringConfigSchema = z.object({
   popularityWeightRationale: z.string().min(1),
   lists: listsConfigSchema,
   quality: qualityConfigSchema,
+  anchors: anchorsConfigSchema,
 });
 
 export type ScoringConfig = z.infer<typeof scoringConfigSchema>;

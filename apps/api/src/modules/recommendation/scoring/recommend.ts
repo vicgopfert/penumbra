@@ -1,5 +1,6 @@
 import type { DiscoveryMode } from '../../../generated/prisma/client';
 import type { ContentIndex, IndexedGame } from '../content-index';
+import { anchorer, anchorSources } from './anchors';
 import { explainer, type ScoredReason } from './explain';
 import { popularFallback } from './fallback';
 import { pickInterests } from './interests';
@@ -33,8 +34,10 @@ export interface RecommendationLists {
   basis: 'profile' | 'popular';
   // Na ordem da página, a principal primeiro; com `only`, só ela, ou nenhuma se não for do perfil.
   lists: readonly RankedList[];
-  // Calculado só para os jogos mostrados.
+  // Calculados só para os jogos mostrados.
   reasonOf(game: IndexedGame): ScoredReason | null;
+  // Os ids dos jogos curtidos que ancoram o motivo (B-106); vazio na lista de populares.
+  anchorsOf(game: IndexedGame): readonly string[];
 }
 
 export function recommend(
@@ -69,6 +72,7 @@ export function recommend(
         },
       ],
       reasonOf: (game) => reasons.get(game.id) ?? null,
+      anchorsOf: () => [],
     };
   }
 
@@ -98,5 +102,10 @@ export function recommend(
       config.lists,
     ),
     reasonOf: explainer(profile, index),
+    anchorsOf: anchorer(
+      anchorSources(interactions, config),
+      index.features.length,
+      config.anchors.minSimilarity,
+    ),
   };
 }

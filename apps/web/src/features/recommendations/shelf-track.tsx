@@ -50,6 +50,7 @@ export function ShelfTrack({ shelf, mode }: { shelf: RecommendationShelf; mode: 
           <ShelfRow
             items={items}
             more={shelf.hasMore ? { href: listHref(shelf.key), title } : null}
+            anchors={shelf.kind !== 'liked-game'}
             trackRef={track.ref}
           />
         )}
