@@ -1846,7 +1846,7 @@ mesmas etiquetas pontuava igual aos outros. As regras e os limiares foram gravad
   antes, que continua em `lowKnown`) com nota, `q` ≥ 0,80 e 80% ou mais de positivas na porcentagem
   da própria Steam. A segunda condição é do autor: com `μ` igual ou acima de 0,80, a nota ajustada
   sozinha levaria ao selo jogos com poucas análises abaixo de 80%. O selo na tela passa a ser só o da
-  pérola; as fileiras de capas da visão geral continuam sem selos (B-140), e o B-106 os liga.
+  pérola; as fileiras de capas da visão geral continuavam sem selos (B-140), e o B-106 os ligou.
 - **Linha do efeito do Fora do óbvio** (`lowKnownEffect` em `modes.ts`): continua contando os pouco
   conhecidos e diz quantos deles são pérolas, para que o número seja conferível pelos selos: "13
   destes 20 jogos entraram por serem pouco conhecidos: só pelo seu gosto, ficariam de fora. 2 deles
@@ -1897,3 +1897,76 @@ são pérolas escondidas." e 6 selos, sem rolagem lateral. A prévia do "experim
 3 etiquetas, no Fora do óbvio: 2 selos, um no cartão e um na capa, que quebra em duas linhas com a
 capa de cerca de 130 px. O "Como funciona" com o parágrafo do piso, a frase do selo e a linha das
 análises.
+
+## Motivo ancorado em jogos (B-106)
+
+Decisão do autor D1 (24/11/2026), plano aprovado em 18/12/2026 com as decisões 1, 3, 5 e 10 e os
+critérios R1 a R5, mais um complemento do autor sobre a linha da Capa. O motivo citava só
+atributos, e a visão geral, só capas, não mostrava motivo nenhum. As regras e os critérios foram
+gravados em 18/12/2026, às 17:58 UTC, antes de medir; o limiar está em
+`config/recommendation.json` (`scoring.anchors`).
+
+- **Quem pode ser âncora** (`scoring/anchors.ts`): um jogo da biblioteca curtido pela regra das
+  prateleiras "Porque você gostou de" (nota 4 ou mais, ou favorito; `isLiked` em `liked-games.ts`),
+  com peso positivo no perfil e vetor não vazio. Nunca o próprio jogo recomendado.
+- **Cosseno mínimo:** 0,5, o mesmo dos jogos semelhantes da ficha (B-50).
+- **Ordem:** pela contribuição `w_i · cos(v_i, v_j)`, do maior para o menor, com desempate pelo id
+  do jogo da biblioteca; até 2 âncoras (`RECOMMENDATION_ANCHORS_MAX`).
+- **Onde:** só nos jogos mostrados com base por perfil: a visão geral, com o trilho de cada
+  prateleira, o "ver mais" e a prévia do "experimentar". O cálculo usa um vetor denso reaproveitado
+  entre os jogos, e não percorre o catálogo. A lista de populares, o perfil só de preferências e os
+  jogos semelhantes da ficha ficam sem âncora.
+- **Contrato:** `reason.anchors`, lista de até 2 jogos com `slug` e `name`, com padrão vazio,
+  porque a web é publicada antes da API.
+- **Na tela:**
+  - Na Capa das prateleiras, uma linha: "Parecido com" os jogos ou, sem âncora, "Recomendado por"
+    até 2 atributos. O rótulo fica numa linha e os termos na de baixo, cortados com reticências.
+  - Nas prateleiras "Porque você gostou de", a Capa fica com os atributos, porque o jogo já está no
+    título.
+  - O palco, o cartão do "ver mais" e a descrição da fila mostram os dois motivos.
+  - A página inicial continua sem motivo.
+
+### Medição (18/12/2026)
+
+Nos 400 perfis da semente 71 (200 por avaliações) e nos três modos, no banco local, com o build de
+antes e a versão do B-106, as duas medidas na mesma sessão.
+
+- **R1, todo jogo mostrado tem motivo:** 73.731 de 73.731 jogos mostrados na visão geral dos
+  perfis por avaliações (principal, prateleiras e trilho), com atributos ou âncora. Nenhum jogo
+  estava sem motivo antes. Critério atendido.
+- **R2, as âncoras seguem a regra:** 639.171 itens conferidos por um recálculo independente, na
+  visão geral, no "ver mais" e na prévia: toda âncora é um jogo curtido do perfil, com cosseno de
+  0,5 ou mais, nunca o próprio jogo, no máximo 2 e na ordem da regra. Nenhuma violação. Critério
+  atendido.
+- **R3, tempo da visão geral em processo, até 10% acima:** como no B-79, com os 400 perfis nos três
+  modos (1.200 cálculos), em duas rodadas alternadas. Mediana antes e depois: 16,63 → 17,12 ms
+  (+2,9%) e 16,69 → 17,21 ms (+3,1%). Critério atendido.
+- **R4, só o campo novo muda:** de 56.515 respostas (1.200 visões gerais, 53.115 páginas de
+  listas, 1.200 prévias e 1.000 listas de jogos semelhantes), 56.515 ficam iguais com
+  `reason.anchors` tirado. Critério atendido.
+- **Biblioteca grande (só registro):** perfis com 50 jogos curtidos, 300 cálculos. Mediana 28,35 →
+  30,44 ms e 28,56 → 30,61 ms (+7,4% e +7,2%).
+- **Cosseno da primeira âncora:** mediana 0,71, p5 0,53 e p95 0,85 (64.355 jogos).
+- **Jogos mostrados com ao menos uma âncora e com duas:**
+
+| Modo | Principal | "Em breve" | Por jogo | Interesse | Na tela |
+| --- | --- | --- | --- | --- | --- |
+| Mais conhecidos | 83,4% / 12,3% | 67,6% / 8,1% | 97,5% / 5,6% | 76,2% / 14,8% | 72,9% / 11,6% |
+| Só pelo seu gosto | 91,8% / 16,7% | 74,5% / 9,1% | 99,5% / 5,9% | 83,4% / 17,8% | 80,0% / 13,8% |
+| Fora do óbvio | 87,4% / 15,8% | 74,0% / 9,0% | 99,1% / 6,1% | 80,8% / 16,8% | 78,3% / 13,2% |
+
+"Na tela" conta as capas que mostram a âncora: a principal, "Em breve" e os interesses, sem as
+prateleiras por jogo, cujas capas mostram os atributos.
+
+- **No navegador** (21/12/2026), com contas de teste locais, a 375, 768 e 1280 px, com e sem
+  mouse:
+  - No toque, todo bloco de motivo tem 35 px, com âncora ou com atributos, a 375 e a 768 px. Isso
+    foi medido numa fileira que mistura os dois casos ("Porque você curte Visual novel").
+  - As capas mudam de altura só quando o nome quebra em duas linhas, como antes.
+  - Com dois nomes longos a 375 px, a linha corta com reticências, e o leitor de tela recebe o
+    texto inteiro.
+  - O "Como funciona" mostra o parágrafo novo.
+  - Não houve rolagem lateral.
+- **R5, taxa de clique da principal (só descritivo):** janela de antes do deploy do B-109
+  (18/12/2026) ao deploy do B-106, e janela do mesmo tamanho depois, por `events:report`; fica
+  registrada aqui depois da janela de depois.
