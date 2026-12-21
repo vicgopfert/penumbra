@@ -292,11 +292,15 @@ describe('Recomendações (GET /recommendations)', () => {
       title: 'roguelikes e roguelites',
     });
     expect(roguelike.items.map(({ game }) => game.slug)).toEqual(['spelunky']);
-    // A etiqueta contribuiu e pode virar prateleira: o motivo é ela, antes do gênero.
-    expect(roguelike.items[0]!.reason).toEqual({
-      kind: 'features',
-      features: [{ slug: 'roguelike', name: 'Roguelike' }],
-    });
+    // A etiqueta contribuiu e pode virar prateleira: o motivo é ela, antes do gênero. As âncoras
+    // são os dois jogos curtidos (B-106): com a mesma contribuição, a ordem vem do id, que aqui é
+    // sorteado.
+    const reason = roguelike.items[0]!.reason!;
+    expect(reason.features).toEqual([{ slug: 'roguelike', name: 'Roguelike' }]);
+    expect(reason.anchors.toSorted((a, b) => a.slug.localeCompare(b.slug))).toEqual([
+      { slug: 'dead-cells', name: 'Dead Cells' },
+      { slug: 'rogue-legacy', name: 'Rogue Legacy' },
+    ]);
   });
 
   it('"Porque você gostou de": só de jogo com nota 4 ou mais ou favorito, com "ver mais"', async () => {

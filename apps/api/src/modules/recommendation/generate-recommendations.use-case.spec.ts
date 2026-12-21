@@ -222,7 +222,42 @@ describe('GenerateRecommendationsUseCase', () => {
         { slug: 'roguelike', name: 'Roguelike' },
         { slug: 'fantasy', name: 'Fantasia' },
       ],
+      anchors: [{ slug: 'dead-cells', name: 'dead-cells' }],
     });
+  });
+
+  it('o motivo ancorado cita só jogos curtidos, no "ver mais" também (B-106)', async () => {
+    rate('dead-cells', 3);
+    list('celeste', ListType.WANT_TO_PLAY);
+    list('spelunky', ListType.COMPLETED);
+    rate('hades', 4);
+
+    const result = await execute();
+    const page = await pageOf('main');
+    const anchors = [
+      ...result.main.items,
+      ...result.shelves.flatMap(({ items, more = [] }) => [...items, ...more]),
+      ...page.items,
+    ].flatMap(({ reason }) => reason?.anchors.map(({ slug }) => slug) ?? []);
+
+    expect(anchors.length).toBeGreaterThan(0);
+    expect(new Set(anchors)).toEqual(new Set(['hades']));
+  });
+
+  it('só com preferências, ou na lista de populares, o motivo fica sem âncora', async () => {
+    repository.state.preferenceFeatureIds.push(featureId('horror'));
+    const byPreferences = await execute();
+    repository.state.preferenceFeatureIds.length = 0;
+    rate('hades', 1);
+    const popular = await execute();
+
+    expect(byPreferences.basis).toBe('profile');
+    expect(popular.basis).toBe('popular');
+    for (const { main, shelves } of [byPreferences, popular]) {
+      for (const { reason } of [...main.items, ...shelves.flatMap(({ items }) => items)]) {
+        expect(reason?.anchors ?? []).toEqual([]);
+      }
+    }
   });
 
   it('junta a nota e as listas do mesmo jogo numa interação só', async () => {
@@ -276,7 +311,7 @@ describe('GenerateRecommendationsUseCase', () => {
     expect(outOfIndex).toEqual(inIndex);
   });
 
-  it('o jogo da biblioteca que saiu do catálogo ainda explica pelas etiquetas dele', async () => {
+  it('o jogo da biblioteca que saiu do catálogo ainda explica pelas etiquetas dele e vira âncora', async () => {
     rate('celeste', 5);
     repository.outOfCatalog.add('celeste');
 
@@ -286,6 +321,7 @@ describe('GenerateRecommendationsUseCase', () => {
     expect(climbOnly?.reason).toEqual({
       kind: 'features',
       features: [{ slug: 'rock-climbing', name: 'Escalada' }],
+      anchors: [{ slug: 'celeste', name: 'celeste' }],
     });
   });
 

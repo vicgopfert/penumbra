@@ -65,6 +65,10 @@
       "floor": 0.4,
       "gem": 0.8,
       "rationale": "Piso de qualidade e pérola escondida (B-109), fixados em 18/12/2026, 14:21 UTC, antes da rodada 4 (D6, decisão do autor). Nota ajustada q = (pos + m·μ) / (pos + neg + m), só com 10 análises da Steam ou mais, o mesmo mínimo da loja e da ficha: abaixo disso, inclusive os anunciados e os jogos fora da Steam, o jogo não é cortado e não vira pérola. μ = 0,806: média simples da porcentagem de positivas dos 16.032 jogáveis com nota no catálogo de produção, lida em 18/12/2026; a média simples, e não a soma das análises, para os jogos gigantes não dominarem. m = 10: a média do catálogo pesa como 10 análises, a menor amostra que a Steam avalia. Piso 0,40: abaixo disso, a Steam chama as análises de ligeiramente negativas ou pior; o jogo sai dos candidatos das recomendações em todos os modos. Pérola 0,80, onde a Steam passa a dizer muito positivas: o jogo pouco conhecido vira pérola com q de 0,80 ou mais e com 80% ou mais na porcentagem da própria loja, porque com μ acima de 0,80 a nota ajustada sozinha daria o selo a jogos de poucas análises abaixo disso (decisão do autor)."
+    },
+    "anchors": {
+      "minSimilarity": 0.5,
+      "rationale": "Motivo ancorado em jogos (B-106), fixado em 18/12/2026, 17:58 UTC, antes de medir (decisão do autor). Um jogo da biblioteca vira âncora (\"Parecido com <jogo>\") se o jogador gostou dele, pela regra das prateleiras por jogo (nota 4 ou mais, ou favorito), com peso positivo no perfil, e se o cosseno com o jogo mostrado for de 0,5 ou mais: o mesmo mínimo dos jogos semelhantes da ficha, porque o site já chama de parecido o que passa dele. Entre os que passam, até 2, pela contribuição w_i · cos(v_i, v_j), com desempate pelo id; nunca o próprio jogo. Sem nenhum acima do mínimo, fica o motivo pelos atributos."
     }
   },
   "similarGames": {

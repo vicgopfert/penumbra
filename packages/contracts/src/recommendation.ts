@@ -4,6 +4,8 @@ import { FeatureLabelSchema, GameSummarySchema, ImageIdSchema, positiveInt } fro
 import { LibraryGameSchema } from './library';
 
 export const RECOMMENDATION_REASONS_MAX = 3;
+// Os jogos da biblioteca citados no motivo ancorado (B-106).
+export const RECOMMENDATION_ANCHORS_MAX = 2;
 // As capturas do fundo do palco de "Para você", depois da arte (B-140).
 export const STAGE_BACKDROP_SCREENSHOTS = 4;
 // Além do teto da lista a página vem vazia; este é só o limite do parâmetro.
@@ -35,12 +37,22 @@ export const RecommendationPageQuerySchema = RecommendationQuerySchema.extend({
 
 export type RecommendationPageQuery = z.output<typeof RecommendationPageQuerySchema>;
 
+// Um jogo da biblioteca de que o jogador gostou, parecido com o recomendado (B-106). Pode ter saído
+// do catálogo: só o nome aparece, sem link.
+export const RecommendationAnchorSchema = LibraryGameSchema.pick({ slug: true, name: true });
+
+export type RecommendationAnchor = z.infer<typeof RecommendationAnchorSchema>;
+
 // As etiquetas, gêneros ou temas que mais contribuíram, do maior para o menor. O motivo "Porque
 // você gostou de <jogo>" saiu no B-79: com as etiquetas no vetor, todo jogo recomendado tem um
-// atributo a favor, e a frase virou o título das prateleiras por jogo.
+// atributo a favor, e a frase virou o título das prateleiras por jogo. As âncoras (B-106) são os
+// jogos curtidos de maior contribuição, do maior para o menor, e ficam vazias na lista de populares,
+// no perfil só de preferências e nos jogos semelhantes. Com padrão, porque a Vercel publica a web
+// antes de o Render publicar a API.
 export const RecommendationReasonSchema = z.object({
   kind: z.literal('features'),
   features: z.array(FeatureLabelSchema).min(1).max(RECOMMENDATION_REASONS_MAX),
+  anchors: z.array(RecommendationAnchorSchema).max(RECOMMENDATION_ANCHORS_MAX).default([]),
 });
 
 export type RecommendationReason = z.infer<typeof RecommendationReasonSchema>;

@@ -23,7 +23,19 @@ describe('readScoringConfig', () => {
         mainCap: 100,
         shelfCap: 200,
       },
+      anchors: { minSimilarity: 0.5 },
     });
+  });
+
+  it('recusa o cosseno mínimo das âncoras fora de [0, 1)', () => {
+    const config = readScoringConfig();
+    const withMin = (minSimilarity: number) =>
+      scoringConfigSchema.safeParse({ ...config, anchors: { ...config.anchors, minSimilarity } })
+        .success;
+
+    expect(withMin(0)).toBe(true);
+    expect(withMin(1)).toBe(false);
+    expect(withMin(-0.1)).toBe(false);
   });
 
   it('recusa tamanhos de lista incoerentes', () => {

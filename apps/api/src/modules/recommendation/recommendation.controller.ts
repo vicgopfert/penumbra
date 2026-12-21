@@ -43,6 +43,10 @@ export const ITEM_EXAMPLE = {
       { slug: 'platform', name: 'Plataforma' },
       { slug: 'adventure', name: 'Aventura' },
     ],
+    anchors: [
+      { slug: 'celeste', name: 'Celeste' },
+      { slug: 'hollow-knight', name: 'Hollow Knight' },
+    ],
   },
   lowKnown: true,
   gem: true,
@@ -50,7 +54,11 @@ export const ITEM_EXAMPLE = {
 
 export const SECOND_ITEM_EXAMPLE = {
   game: { ...GAME_EXAMPLE, slug: 'dead-cells', name: 'Dead Cells' },
-  reason: { kind: 'features', features: [{ slug: 'roguelike', name: 'Roguelike' }] },
+  reason: {
+    kind: 'features',
+    features: [{ slug: 'roguelike', name: 'Roguelike' }],
+    anchors: [],
+  },
   lowKnown: false,
   gem: false,
 };
