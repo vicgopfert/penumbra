@@ -228,19 +228,39 @@ describe('RecommendationsView', () => {
     expect(screen.getByRole('link', { name: 'Ver mais: Porque você curte Terror' })).toBeVisible();
   });
 
-  it('o palco mostra o primeiro da fila, sem motivo nem selos, fora do leitor de tela e do Tab', async () => {
-    stubList(sampleRecommendationOverview({ items: forYou }));
+  it('o palco mostra o primeiro da fila, com os selos e o motivo, fora do leitor de tela e do Tab; a fila os leva na descrição (B-106)', async () => {
+    const [first, ...rest] = forYou;
+    const anchored = {
+      ...first!,
+      gem: true,
+      reason: {
+        ...first!.reason!,
+        anchors: [
+          { slug: 'hollow-knight', name: 'Hollow Knight' },
+          { slug: 'ori', name: 'Ori' },
+        ],
+      },
+    };
+    stubList(sampleRecommendationOverview({ items: [anchored, ...rest] }));
     const { container } = renderWithQuery(<RecommendationsView />);
 
     const queue = await screen.findByRole('list', { name: 'Para você' });
     const links = within(queue).getAllByRole('link');
     expect(links.map((link) => link.getAttribute('aria-label'))).toEqual(FOR_YOU);
-    expect(links[0]).toHaveAccessibleDescription('25 de jan. de 2018');
+    expect(links[0]).toHaveAccessibleDescription(
+      '25 de jan. de 2018 Pérola escondida. Parecido com Hollow Knight e Ori. Recomendado por: Plataforma, Fantasia',
+    );
+    expect(links[1]).toHaveAccessibleDescription(
+      '25 de jan. de 2018 Recomendado por: Plataforma, Fantasia',
+    );
     expect(screen.queryByRole('link', { name: 'Ver a ficha' })).not.toBeInTheDocument();
 
     const stage = activeSpot(container);
     expect(stage).toHaveAttribute('data-game-slug', 'celeste');
     expect(stage).toHaveTextContent('Primeiro da sua lista');
+    expect(stage).toHaveTextContent('Pérola escondida');
+    expect(stage).toHaveTextContent('Parecido com Hollow Knight e Ori');
+    expect(stage).toHaveTextContent('Recomendado por');
     expect(stage.closest('[aria-hidden="true"]')).not.toBeNull();
     for (const link of within(stage).getAllByRole('link', { hidden: true })) {
       expect(link).toHaveAttribute('tabindex', '-1');
@@ -370,7 +390,7 @@ describe('RecommendationsView', () => {
     expect(screen.queryByRole('button', { name: 'Pausar a troca automática' })).toBeNull();
   });
 
-  it('nas prateleiras, mostra as capas com o nome no link e abaixo da capa, sem selos nem motivo', async () => {
+  it('nas prateleiras, as capas levam o nome no link e abaixo da capa, o motivo numa linha e os selos (B-106)', async () => {
     const covers = ['Darkwood', 'Inside', 'Limbo', 'Signalis', 'Sem Capa'].map((name, i) =>
       sampleRecommendation({
         game: sampleGame({
@@ -408,12 +428,55 @@ describe('RecommendationsView', () => {
     ]);
     expect(links[0]).toHaveTextContent('Darkwood');
     expect(within(shelf).queryByRole('heading', { level: 3 })).not.toBeInTheDocument();
-    expect(within(shelf).queryByText('Pérola escondida')).not.toBeInTheDocument();
-    expect(within(shelf).queryByText(/Recomendado por/)).not.toBeInTheDocument();
+    expect(within(shelf).getAllByText('Pérola escondida')).toHaveLength(5);
+    expect(links[0]).toHaveAccessibleDescription(
+      '2018 · Aventura Pérola escondida Recomendado por Plataforma e Fantasia',
+    );
     expect(links[4]).toHaveTextContent('Sem Capa');
     expect(within(shelf).getByRole('link', { name: /^Ver a lista toda/ })).toHaveAttribute(
       'href',
       '/recomendacoes/tema-horror',
+    );
+  });
+
+  it('a âncora entra na prateleira de interesse, e não na "Porque você gostou de", que já diz o jogo', async () => {
+    const [ori] = recommendationsOf(['Ori']);
+    const withAnchor = {
+      ...ori!,
+      reason: { ...ori!.reason!, anchors: [{ slug: 'hollow-knight', name: 'Hollow Knight' }] },
+    };
+    stubList(
+      sampleRecommendationOverview({
+        shelves: [
+          {
+            key: 'game:hollow-knight',
+            kind: 'liked-game',
+            feature: null,
+            game: { slug: 'hollow-knight', name: 'Hollow Knight', inCatalog: true },
+            items: [withAnchor],
+            hasMore: false,
+          },
+          {
+            key: 'theme:horror',
+            kind: 'interest',
+            feature: { type: 'THEME', slug: 'horror', name: 'Terror', title: 'Terror' },
+            items: [{ ...withAnchor, game: sampleGame({ slug: 'inside', name: 'Inside' }) }],
+            hasMore: false,
+          },
+        ],
+      }),
+    );
+    renderWithQuery(<RecommendationsView />);
+
+    const liked = await screen.findByRole('region', {
+      name: 'Porque você gostou de Hollow Knight',
+    });
+    expect(within(liked).getByRole('link', { name: 'Ori' })).toHaveAccessibleDescription(
+      '2018 · Aventura Recomendado por Plataforma e Fantasia',
+    );
+    const horror = screen.getByRole('region', { name: 'Porque você curte Terror' });
+    expect(within(horror).getByRole('link', { name: 'Inside' })).toHaveAccessibleDescription(
+      '2018 · Aventura Parecido com Hollow Knight',
     );
   });
 
@@ -475,11 +538,12 @@ describe('RecommendationsView', () => {
 
     const shelf = await screen.findByRole('region', { name: 'Em breve no seu gosto' });
     expect(within(shelf).getByRole('link', { name: 'kemuri' })).toHaveAccessibleDescription(
-      'Previsto para 2027',
+      'Previsto para 2027 Recomendado por Plataforma e Fantasia',
     );
     expect(within(shelf).getByRole('link', { name: 'noita' })).toHaveAccessibleDescription(
-      'Sem data prevista',
+      'Sem data prevista Recomendado por Plataforma e Fantasia',
     );
+    expect(within(shelf).queryByText('Em breve', { exact: true })).not.toBeInTheDocument();
     // Na linha do tempo, pela data prevista, e os sem data no fim.
     expect(coverLinks(shelf).map((link) => link.getAttribute('aria-label'))).toEqual([
       'gurei',

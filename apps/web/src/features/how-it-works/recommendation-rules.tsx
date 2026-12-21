@@ -14,7 +14,7 @@ const modeName = (mode: (typeof DISCOVERY_MODE_TEXTS)[number]['mode']) =>
 const percent = (share: number) => `${Math.round(share * 100)}%`;
 
 export function RecommendationSection({ numbers }: { numbers: RecommendationNumbers }) {
-  const { listBonus, popularityWeight, blockShares } = numbers;
+  const { listBonus, popularityWeight, blockShares, anchors } = numbers;
   return (
     <Section id="recomendacoes">
       <Subsection title="O seu perfil">
@@ -60,6 +60,15 @@ export function RecommendationSection({ numbers }: { numbers: RecommendationNumb
           {modeName('DISCOVERY')}, o selo &ldquo;Pérola escondida&rdquo; marca o jogo que só entrou
           por causa do modo (pela afinidade sozinha, ele ficaria de fora) e tem 80% ou mais de
           análises positivas, também na nota ajustada.
+        </p>
+        <p>
+          Se você deu nota {anchors.likedMinScore} ou mais a algum jogo, ou o pôs nos favoritos, o
+          motivo também cita até 2 desses jogos que se parecem com o recomendado: &ldquo;Parecido
+          com Celeste e Hollow Knight&rdquo;. Só entra o jogo com afinidade de pelo menos{' '}
+          {formatNumber(anchors.minSimilarity)} com o recomendado, como nos jogos parecidos da
+          ficha, e vêm primeiro os que mais contribuem, pela nota e pela semelhança. Nas prateleiras
+          &ldquo;Porque você gostou de&rdquo;, que já dizem o jogo no título, as capas mostram os
+          atributos.
         </p>
         <p>
           Jogos com análises da Steam muito negativas ficam fora das recomendações, em todos os

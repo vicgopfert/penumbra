@@ -27,3 +27,6 @@ export function ReleaseBadge({
 
 export const hasReleaseBadge = ({ releaseStatus }: Pick<GameSummary, 'releaseStatus'>) =>
   releaseStatus !== 'RELEASED';
+
+export const releaseBadgeLabel = ({ releaseStatus }: Pick<GameSummary, 'releaseStatus'>) =>
+  releaseStatus === 'RELEASED' ? null : BADGES[releaseStatus].label;

@@ -3,10 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { sampleGame } from '@/test/catalog';
 import { GameTile } from './game-tile';
 
-const REASON = [
-  { slug: 'precision-platformer', name: 'Plataforma de Precisão' },
-  { slug: 'difficult', name: 'Difícil' },
-];
+const REASON = { kind: 'common', terms: ['Plataforma de Precisão', 'Difícil'] } as const;
 
 describe('GameTile', () => {
   it('o link para a ficha tem o nome do jogo, que também aparece abaixo da capa com o ano e o gênero', () => {
@@ -34,6 +31,40 @@ describe('GameTile', () => {
     expect(link).toHaveAccessibleDescription(
       '2027 · Aventura Em breve Pérola escondida Em comum: Plataforma de Precisão, Difícil',
     );
+  });
+
+  it('nas recomendações, "Parecido com" os jogos curtidos numa linha, com o texto inteiro na descrição (B-106)', () => {
+    render(
+      <GameTile
+        game={sampleGame()}
+        reason={{ kind: 'anchors', terms: ['The Binding of Isaac: Rebirth', 'Hollow Knight'] }}
+      />,
+    );
+
+    const link = screen.getByRole('link', { name: 'Celeste' });
+    expect(link).toHaveAccessibleDescription(
+      '2018 · Aventura Parecido com The Binding of Isaac: Rebirth e Hollow Knight',
+    );
+    expect(screen.getByText('The Binding of Isaac: Rebirth e Hollow Knight')).toHaveClass(
+      'truncate',
+    );
+    expect(screen.queryByText(/Em comum/)).not.toBeInTheDocument();
+  });
+
+  it('sem âncora, "Recomendado por" os atributos, também numa linha', () => {
+    render(<GameTile game={sampleGame()} reason={{ kind: 'features', terms: ['Plataforma'] }} />);
+
+    expect(screen.getByRole('link', { name: 'Celeste' })).toHaveAccessibleDescription(
+      '2018 · Aventura Recomendado por Plataforma',
+    );
+    expect(screen.getByText('Plataforma')).toHaveClass('truncate');
+  });
+
+  it('com a data no chip, não repete o selo "Em breve", e a pérola continua', () => {
+    render(<GameTile game={sampleGame({ releaseStatus: 'UPCOMING' })} gem release />);
+
+    expect(screen.queryByText('Em breve')).not.toBeInTheDocument();
+    expect(screen.getByText('Pérola escondida')).toBeInTheDocument();
   });
 
   it('sem os selos pedidos, não mostra "Em breve" nem "Pérola escondida"', () => {

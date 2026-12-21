@@ -1,9 +1,10 @@
-import type { FeatureLabel, GameSummary } from '@indie/contracts';
+import type { GameSummary } from '@indie/contracts';
 import { CalendarDays, Lightbulb, Shapes } from 'lucide-react';
 import Link from 'next/link';
 import { useId } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { GemBadge } from '@/features/recommendations/gem-badge';
+import { joinNames } from '@/features/recommendations/reason-text';
 import { cn } from '@/lib/utils';
 import { COVER_FRAME, CoverGlow } from './cover-light';
 import { GameCover } from './game-cover';
@@ -49,6 +50,21 @@ const GEM_WRAP = cn(
   ICON_ONLY,
 );
 
+// O motivo da Capa: "Em comum" nos jogos semelhantes, com os termos em até 3 linhas na faixa; nas
+// recomendações (B-106), "Parecido com" os jogos curtidos ou "Recomendado por" os atributos: o
+// rótulo numa linha e os termos numa só abaixo, cortada com reticências, no toque e na faixa, para
+// as capas com e sem âncora terem a mesma altura (o texto inteiro continua na descrição do link).
+export interface TileReason {
+  kind: 'common' | 'anchors' | 'features';
+  terms: readonly string[];
+}
+
+const REASON_LEADS = {
+  common: 'Em comum',
+  anchors: 'Parecido com',
+  features: 'Recomendado por',
+} as const;
+
 // A variante Capa: o link inteiro tem o nome do jogo como nome acessível, e o ano, o gênero, os
 // selos e o motivo entram como descrição. lit deixa a capa acesa em repouso (o destaque do "Para
 // você" da página inicial); release troca o ano e o gênero pela data de lançamento num chip ("Em
@@ -65,7 +81,7 @@ export function GameTile({
   metaClassName,
 }: {
   game: GameSummary;
-  reason?: readonly FeatureLabel[] | undefined;
+  reason?: TileReason | undefined;
   gem?: boolean | undefined;
   badges?: boolean;
   eager?: boolean;
@@ -78,10 +94,11 @@ export function GameTile({
   const meta = release
     ? releaseLabel(game)
     : [game.firstReleaseDate?.slice(0, 4), game.genres[0]?.name].filter(Boolean).join(' · ');
-  const releaseBadge = badges && hasReleaseBadge(game);
+  // Com a data no chip, o selo "Em breve" repetiria a informação.
+  const releaseBadge = badges && !release && hasReleaseBadge(game);
   const showGem = badges && gem;
   const hasBadges = releaseBadge || showGem;
-  const hasReason = !!reason && reason.length > 0;
+  const hasReason = !!reason && reason.terms.length > 0;
   const describedBy = [
     meta && `${id}-meta`,
     hasBadges && `${id}-badges`,
@@ -146,7 +163,7 @@ export function GameTile({
           {meta}
         </span>
       )}
-      {hasReason ? (
+      {hasReason && reason.kind === 'common' && (
         <span
           id={`${id}-reason`}
           className={cn('mt-1 text-xs leading-snug text-mist', RAISED_BAND)}
@@ -154,26 +171,36 @@ export function GameTile({
           <span className="inline-flex items-center gap-1 font-semibold text-lume-bright can-hover:flex can-hover:gap-1.5">
             <Lightbulb aria-hidden className="size-3.5 shrink-0" />
             <span>
-              Em comum<span className="can-hover:sr-only">:</span>
+              {REASON_LEADS.common}
+              <span className="can-hover:sr-only">:</span>
             </span>
           </span>{' '}
-          <span className="can-hover:mt-1 can-hover:line-clamp-3">
-            {reason.map(({ name }) => name).join(', ')}
-          </span>
+          <span className="can-hover:mt-1 can-hover:line-clamp-3">{reason.terms.join(', ')}</span>
         </span>
-      ) : (
-        game.genres.length > 0 && (
-          <span
-            aria-hidden="true"
-            className={cn(
-              'hidden text-xs leading-snug can-hover:flex can-hover:gap-1.5',
-              RAISED_BAND,
-            )}
-          >
-            <Shapes className="mt-px size-3.5 shrink-0 text-lume-bright" />
-            <span className="line-clamp-2">{game.genres.map(({ name }) => name).join(' · ')}</span>
-          </span>
-        )
+      )}
+      {hasReason && reason.kind !== 'common' && (
+        <span
+          id={`${id}-reason`}
+          className={cn('mt-1 block min-w-0 text-xs leading-snug text-mist', RAISED_BAND)}
+        >
+          <span className="flex items-center gap-1 font-semibold text-lume-bright can-hover:gap-1.5">
+            <Lightbulb aria-hidden className="size-3.5 shrink-0" />
+            {REASON_LEADS[reason.kind]}
+          </span>{' '}
+          <span className="mt-0.5 block truncate can-hover:mt-1">{joinNames(reason.terms)}</span>
+        </span>
+      )}
+      {!hasReason && game.genres.length > 0 && (
+        <span
+          aria-hidden="true"
+          className={cn(
+            'hidden text-xs leading-snug can-hover:flex can-hover:gap-1.5',
+            RAISED_BAND,
+          )}
+        >
+          <Shapes className="mt-px size-3.5 shrink-0 text-lume-bright" />
+          <span className="line-clamp-2">{game.genres.map(({ name }) => name).join(' · ')}</span>
+        </span>
       )}
     </Link>
   );
