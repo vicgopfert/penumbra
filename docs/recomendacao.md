@@ -1968,5 +1968,18 @@ prateleiras por jogo, cujas capas mostram os atributos.
   - O "Como funciona" mostra o parágrafo novo.
   - Não houve rolagem lateral.
 - **R5, taxa de clique da principal (só descritivo):** janela de antes do deploy do B-109
-  (18/12/2026) ao deploy do B-106, e janela do mesmo tamanho depois, por `events:report`; fica
-  registrada aqui depois da janela de depois.
+  (18/12/2026) ao deploy do B-106 (21/12/2026, merge às 17:15 UTC), e janela do mesmo tamanho
+  depois, por `events:report`; fica registrada aqui depois da janela de depois. As duas janelas têm
+  cerca de 3 dias, e a de depois termina em 24/12/2026, véspera de Natal, então o tráfego pode ser
+  atípico. O número continua só descritivo.
+
+**Produção (21/12/2026, depois do PR #135).** Conta do autor, nos três modos pelo parâmetro da
+consulta, sem mudar o modo gravado: a visão geral e todas as páginas de todas as listas (95 páginas
+por modo) sem nenhum jogo sem motivo; todas as âncoras entre os 11 jogos curtidos da conta, nunca o
+próprio jogo, no máximo 2 e sem repetição. Nas capas que mostram a âncora, 186, 197 e 194 de 208
+têm âncora (Mais conhecidos, Só pelo seu gosto e Fora do óbvio). Na tela, a 375 e 768 px com toque,
+o motivo com 35 px em todas as prateleiras, inclusive em "Porque você curte Romance", que mistura
+âncora e atributos; nas prateleiras "Porque você gostou de", os atributos. A 1280 px, a faixa do
+hover com "Parecido com" e o nome cortado. O palco com a linha "Parecido com" acima do
+"Recomendado por", a fila com o motivo na descrição, o cartão do "ver mais" com a linha e o "Como
+funciona" com o parágrafo novo; sem rolagem lateral.
