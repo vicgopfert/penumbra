@@ -1,7 +1,7 @@
 import { ListType, ReleaseStatus } from '../../../generated/prisma/client';
 import type { IndexedGame } from '../content-index';
 import { anchorer, anchorSources } from './anchors';
-import type { Interaction } from './profile';
+import type { Interaction, ProfileListType } from './profile';
 import { scoringConfig } from './scoring.fixture';
 
 const { FAVORITE, COMPLETED, WANT_TO_PLAY } = ListType;
@@ -27,7 +27,7 @@ function game(id: string, raw: number[]): IndexedGame {
 function interaction(
   source: IndexedGame,
   score: number | null,
-  lists: ListType[] = [],
+  lists: ProfileListType[] = [],
 ): Interaction {
   return { gameId: source.id, slug: source.slug, score, lists, vector: source, likedAt: null };
 }

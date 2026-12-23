@@ -40,6 +40,11 @@ const LISTS: Record<ListType, { id: string; title: string; empty: ReactNode }> =
       </>
     ),
   },
+  DISMISSED: {
+    id: 'ocultados',
+    title: 'Ocultados',
+    empty: 'Nenhum jogo oculto. Use "Não me interessa" nas recomendações para tirar um jogo delas.',
+  },
 };
 
 const TASTE_GROUPS = [

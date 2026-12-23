@@ -27,7 +27,7 @@ const somePreferences: Preferences = {
 
 const emptyLibrary = (): Library => ({
   ratings: [],
-  lists: { FAVORITE: [], COMPLETED: [], WANT_TO_PLAY: [] },
+  lists: { FAVORITE: [], COMPLETED: [], WANT_TO_PLAY: [], DISMISSED: [] },
 });
 
 const entry = (game: LibraryGame) => ({ game, addedAt: AT });
@@ -89,7 +89,12 @@ describe('ProfileView', () => {
     stubProfile({
       library: {
         ratings: [{ game: celeste, score: 4, updatedAt: AT }],
-        lists: { FAVORITE: [entry(celeste)], COMPLETED: [], WANT_TO_PLAY: [entry(hades)] },
+        lists: {
+          FAVORITE: [entry(celeste)],
+          COMPLETED: [],
+          WANT_TO_PLAY: [entry(hades)],
+          DISMISSED: [],
+        },
       },
     });
     renderWithQuery(<ProfileView />);
@@ -213,7 +218,12 @@ describe('ProfileView', () => {
     stubProfile({
       library: {
         ...emptyLibrary(),
-        lists: { FAVORITE: [entry(celeste)], COMPLETED: [entry(celeste)], WANT_TO_PLAY: [] },
+        lists: {
+          FAVORITE: [entry(celeste)],
+          COMPLETED: [entry(celeste)],
+          WANT_TO_PLAY: [],
+          DISMISSED: [],
+        },
       },
     });
     const { queryClient } = renderWithQuery(<ProfileView />);

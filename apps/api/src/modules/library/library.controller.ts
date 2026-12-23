@@ -52,7 +52,7 @@ const PREFERENCES_EXAMPLE = {
 };
 
 const SLUG_PARAM = { name: 'slug', description: 'Slug do jogo, o mesmo da ficha' };
-const LIST_PARAM = { name: 'list', enum: ['favorite', 'completed', 'want-to-play'] };
+const LIST_PARAM = { name: 'list', enum: ['favorite', 'completed', 'want-to-play', 'dismissed'] };
 const UNAUTHORIZED = { description: 'Sem sessão válida' };
 const FORBIDDEN = { description: 'Origem da requisição diferente do frontend' };
 
@@ -98,10 +98,12 @@ export class LibraryController {
   @ApiParam(SLUG_PARAM)
   @ApiOkResponse({
     description:
-      'Jogo na lista e as listas em que ele ficou; entrar em "concluídos" tira de "quero jogar" e vice-versa',
+      'Jogo na lista e as listas em que ele ficou; entrar em "concluídos" tira de "quero jogar" e vice-versa, e o mesmo vale entre "quero jogar" e "ocultados" (dismissed: "Não me interessa", que só tira o jogo das recomendações, sem peso no perfil)',
     schema: { example: { lists: ['FAVORITE', 'COMPLETED'] } },
   })
-  @ApiBadRequestResponse({ description: 'Lista diferente de favorite, completed ou want-to-play' })
+  @ApiBadRequestResponse({
+    description: 'Lista diferente de favorite, completed, want-to-play ou dismissed',
+  })
   @ApiForbiddenResponse(FORBIDDEN)
   @ApiNotFoundResponse({ description: 'Jogo inexistente ou fora do catálogo' })
   addToList(
@@ -119,7 +121,9 @@ export class LibraryController {
   @ApiNoContentResponse({
     description: 'Jogo fora da lista, ou já não estava; vale para jogo fora do catálogo',
   })
-  @ApiBadRequestResponse({ description: 'Lista diferente de favorite, completed ou want-to-play' })
+  @ApiBadRequestResponse({
+    description: 'Lista diferente de favorite, completed, want-to-play ou dismissed',
+  })
   @ApiForbiddenResponse(FORBIDDEN)
   @ApiNotFoundResponse({ description: 'Jogo inexistente' })
   async removeFromList(
@@ -141,6 +145,7 @@ export class LibraryController {
           FAVORITE: [{ game: LIBRARY_GAME_EXAMPLE, addedAt: '2026-11-02T12:00:00.000Z' }],
           COMPLETED: [],
           WANT_TO_PLAY: [],
+          DISMISSED: [],
         },
       },
     },

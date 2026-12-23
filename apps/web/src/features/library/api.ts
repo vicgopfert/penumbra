@@ -40,18 +40,18 @@ export async function applyLibraryAction(
         body: { score: action.score },
         schema: RatingSchema,
       });
-      return { ...current, rating };
+      return { rating, lists: current.lists.filter((list) => list !== 'DISMISSED') };
     }
     case 'unrate':
       await apiFetch(`/me/ratings/${game(slug)}`, { method: 'DELETE' });
       return { ...current, rating: null };
-    // "Concluídos" e "quero jogar" se excluem: as listas certas vêm na resposta.
+    // As listas certas vêm na resposta; ocultar (B-107) tira também a nota.
     case 'add': {
       const { lists } = await apiFetch(`/me/lists/${LIST_PATHS[action.list]}/${game(slug)}`, {
         method: 'PUT',
         schema: GameListsSchema,
       });
-      return { ...current, lists };
+      return { rating: action.list === 'DISMISSED' ? null : current.rating, lists };
     }
     case 'remove':
       await apiFetch(`/me/lists/${LIST_PATHS[action.list]}/${game(slug)}`, { method: 'DELETE' });

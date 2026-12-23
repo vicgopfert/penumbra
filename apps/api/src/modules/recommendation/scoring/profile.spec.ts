@@ -1,10 +1,13 @@
 import { ListType } from '../../../generated/prisma/client';
 import {
   buildProfile,
+  dismissedGameIdsOf,
   hasPositiveComponent,
   interactionsOf,
   interactionWeight,
+  type LibraryState,
   profileDot,
+  type ProfileListType,
 } from './profile';
 import {
   FEATURES,
@@ -19,7 +22,7 @@ import {
 const { FAVORITE, COMPLETED, WANT_TO_PLAY } = ListType;
 
 describe('interactionWeight', () => {
-  const weight = (score: number | null, lists: ListType[] = []) =>
+  const weight = (score: number | null, lists: ProfileListType[] = []) =>
     interactionWeight({ score, lists }, scoringConfig);
 
   it('centra a nota em 3: notas 1 e 2 afastam, 3 é neutra, 4 e 5 aproximam', () => {
@@ -152,6 +155,30 @@ describe('interactionsOf', () => {
       likedAt: 100,
     });
     expect(hades!.vector).toBe(gameOf(index, 'hades'));
+  });
+
+  it('o jogo ocultado não vira interação, mesmo com nota e noutra lista, e o perfil não muda (B-107)', () => {
+    const library = {
+      ratings: [{ gameId: gameId('hades'), score: 4, ratedAt: 100 }],
+      listEntries: [{ gameId: gameId('hades'), listType: FAVORITE, addedAt: 50 }],
+      unindexedGames: new Map(),
+    };
+    const hidden = {
+      ratings: [...library.ratings, { gameId: gameId('dead-cells'), score: 5, ratedAt: 100 }],
+      listEntries: [
+        ...library.listEntries,
+        { gameId: gameId('dead-cells'), listType: COMPLETED, addedAt: 60 },
+        { gameId: gameId('dead-cells'), listType: ListType.DISMISSED, addedAt: 70 },
+        { gameId: gameId('spelunky'), listType: ListType.DISMISSED, addedAt: 80 },
+      ],
+      unindexedGames: new Map(),
+    };
+    const profileOf = (state: LibraryState) =>
+      buildProfile(interactionsOf(index, state), [], index.features.length, scoringConfig);
+
+    expect(interactionsOf(index, hidden).map(({ slug }) => slug)).toEqual(['hades']);
+    expect(dismissedGameIdsOf(hidden)).toEqual(new Set([gameId('dead-cells'), gameId('spelunky')]));
+    expect([...profileOf(hidden).vector]).toEqual([...profileOf(library).vector]);
   });
 
   it('monta o vetor do jogo fora do índice com os atributos gravados no banco', () => {

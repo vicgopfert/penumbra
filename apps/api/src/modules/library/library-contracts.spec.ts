@@ -37,7 +37,7 @@ describe('ListTypeSchema', () => {
 
   it('recusa uma lista desconhecida', () => {
     expect(ListTypeSchema.safeParse('WISHLIST').error?.issues[0]?.message).toBe(
-      'Lista deve ser FAVORITE, COMPLETED ou WANT_TO_PLAY.',
+      'Lista deve ser FAVORITE, COMPLETED, WANT_TO_PLAY ou DISMISSED.',
     );
   });
 });
@@ -52,7 +52,7 @@ describe('ListParamSchema', () => {
   it('recusa o valor do banco e listas desconhecidas na URL', () => {
     for (const list of ['FAVORITE', 'want_to_play', 'wishlist']) {
       expect(ListParamSchema.safeParse(list).error?.issues[0]?.message).toBe(
-        'Lista deve ser favorite, completed ou want-to-play.',
+        'Lista deve ser favorite, completed, want-to-play ou dismissed.',
       );
     }
   });

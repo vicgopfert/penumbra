@@ -1,7 +1,7 @@
 import { FeatureType, ListType, ReleaseStatus } from '../../../generated/prisma/client';
 import type { IndexedFeature, IndexedGame } from '../content-index';
 import { explainer, type ScoredReason } from './explain';
-import { buildProfile, type Interaction } from './profile';
+import { buildProfile, type Interaction, type ProfileListType } from './profile';
 import {
   featurePosition,
   gameOf,
@@ -105,7 +105,12 @@ describe('explain sem atributo que vire motivo', () => {
     featurePositions: Int32Array.from(weights.keys()),
     weights: Float64Array.from(weights),
   });
-  const liked = (gameId: string, score: number, weights: number[], lists: ListType[] = []) => ({
+  const liked = (
+    gameId: string,
+    score: number,
+    weights: number[],
+    lists: ProfileListType[] = [],
+  ) => ({
     gameId,
     slug: gameId,
     score,

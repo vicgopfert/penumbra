@@ -159,6 +159,7 @@ enum ListType {
   FAVORITE
   COMPLETED
   WANT_TO_PLAY
+  DISMISSED
 }
 
 // E-mail guardado já normalizado (minúsculas, sem espaços): o índice único garante a unicidade.

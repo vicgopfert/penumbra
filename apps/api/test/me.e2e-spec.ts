@@ -146,6 +146,32 @@ describe('Biblioteca, preferências e modo (/me)', () => {
       expect(GameListsSchema.parse(response.body)).toEqual({ lists: ['FAVORITE', 'COMPLETED'] });
     });
 
+    it('ocultar tira a nota e as outras listas, e qualquer marca nova tira de "ocultados" (B-107)', async () => {
+      const state = async () =>
+        GameLibraryStateSchema.parse((await as(jogadora).get('/api/me/library/celeste')).body);
+      await as(jogadora).put('/api/me/ratings/celeste', { score: 2 });
+      await as(jogadora).put('/api/me/lists/favorite/celeste');
+      await as(jogadora).put('/api/me/lists/want-to-play/celeste');
+      const dismissed = await as(jogadora).put('/api/me/lists/dismissed/celeste');
+
+      expect(dismissed.status).toBe(200);
+      expect(GameListsSchema.parse(dismissed.body)).toEqual({ lists: ['DISMISSED'] });
+      expect(await state()).toEqual({ rating: null, lists: ['DISMISSED'] });
+      await as(jogadora).put('/api/me/lists/completed/baba-is-you');
+      const completed = await as(jogadora).put('/api/me/lists/dismissed/baba-is-you');
+      expect(GameListsSchema.parse(completed.body)).toEqual({ lists: ['DISMISSED'] });
+
+      for (const list of ['favorite', 'completed', 'want-to-play']) {
+        await as(jogadora).put('/api/me/lists/dismissed/celeste');
+        const marked = await as(jogadora).put(`/api/me/lists/${list}/celeste`);
+        expect(GameListsSchema.parse(marked.body).lists).not.toContain('DISMISSED');
+        await as(jogadora).delete(`/api/me/lists/${list}/celeste`);
+      }
+      await as(jogadora).put('/api/me/lists/dismissed/celeste');
+      expect((await as(jogadora).put('/api/me/ratings/celeste', { score: 4 })).status).toBe(200);
+      expect(await state()).toMatchObject({ rating: { score: 4 }, lists: [] });
+    });
+
     it('PUT repetido não duplica e DELETE repetido responde 204', async () => {
       await as(jogadora).put('/api/me/lists/favorite/celeste');
       await as(jogadora).put('/api/me/lists/favorite/celeste');
@@ -162,7 +188,7 @@ describe('Biblioteca, preferências e modo (/me)', () => {
 
         expect(response.status).toBe(400);
         expect(errorMessage(response.body)).toEqual([
-          'Lista deve ser favorite, completed ou want-to-play.',
+          'Lista deve ser favorite, completed, want-to-play ou dismissed.',
         ]);
       }
     });
@@ -189,6 +215,20 @@ describe('Biblioteca, preferências e modo (/me)', () => {
         FAVORITE: [],
         COMPLETED: [],
         WANT_TO_PLAY: [{ game: { slug: 'recem-lancado' } }],
+        DISMISSED: [],
+      });
+    });
+
+    it('traz os jogos ocultados à parte, em "DISMISSED" (B-107)', async () => {
+      await as(jogadora).put('/api/me/lists/dismissed/celeste');
+
+      const body = await library(jogadora);
+
+      expect(body.lists.DISMISSED.map(({ game }) => game.slug)).toEqual(['celeste']);
+      expect(body.lists.WANT_TO_PLAY).toEqual([]);
+      expect((await as(jogadora).get('/api/me/library/celeste')).body).toEqual({
+        rating: null,
+        lists: ['DISMISSED'],
       });
     });
 
@@ -211,7 +251,7 @@ describe('Biblioteca, preferências e modo (/me)', () => {
       );
       expect(await library(jogadora)).toEqual({
         ratings: [],
-        lists: { FAVORITE: [], COMPLETED: [], WANT_TO_PLAY: [] },
+        lists: { FAVORITE: [], COMPLETED: [], WANT_TO_PLAY: [], DISMISSED: [] },
       });
     });
 
@@ -388,18 +428,20 @@ describe('Biblioteca, preferências e modo (/me)', () => {
       });
       await as(jogadora).put('/api/me/ratings/puzzle-dois', { score: 4 });
       await as(jogadora).put('/api/me/lists/want-to-play/terror-dois');
+      // Ocultado também fica fora dos jogos para avaliar (B-107).
+      await as(jogadora).put('/api/me/lists/dismissed/terror-um');
       await as(outra).put('/api/me/preferences', {
         genres: ['puzzle'],
         themes: ['horror'],
         tags: ['roguelike'],
       });
 
+      // Sem Terror Um (ocultado) e Terror Dois (na lista), Celeste é o primeiro do terror.
       const expected = [
         'puzzle-um',
         'rogue-um',
-        'terror-um',
-        'puzzle-tres',
         'celeste',
+        'puzzle-tres',
         'baba-is-you',
         'recem-lancado',
       ];

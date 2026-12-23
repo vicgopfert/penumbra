@@ -138,6 +138,22 @@ describe('Exclusão da própria conta (DELETE /api/me)', () => {
     expect(login.status).toBe(401);
   });
 
+  it('apaga também os jogos ocultados da conta, e só os dela (B-107)', async () => {
+    const dismissedOf = (userId: string) =>
+      prisma.listEntry.count({ where: { userId, listType: 'DISMISSED' } });
+    const jogadora = await fullAccount('jogadora@example.com');
+    const outra = await fullAccount('outra@example.com');
+    for (const { cookie } of [jogadora, outra]) {
+      await helpers.as(cookie).put('/api/me/lists/dismissed/celeste');
+    }
+    expect(await dismissedOf(jogadora.id)).toBe(1);
+
+    expect((await deleteAccount(jogadora.cookie)).status).toBe(204);
+
+    expect(await dismissedOf(jogadora.id)).toBe(0);
+    expect(await dismissedOf(outra.id)).toBe(1);
+  });
+
   it('conta a exclusão só pela data, no dia de Brasília', async () => {
     const { cookie } = await fullAccount('jogadora@example.com');
 

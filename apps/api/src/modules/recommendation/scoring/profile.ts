@@ -2,11 +2,14 @@ import { type FeatureType, ListType } from '../../../generated/prisma/client';
 import type { ContentIndex, ContentVector } from '../content-index';
 import type { ScoringConfig } from './scoring-config';
 
+// As listas que entram no perfil: "ocultados" (B-107) só tira o jogo dos candidatos.
+export type ProfileListType = Exclude<ListType, typeof ListType.DISMISSED>;
+
 export interface Interaction {
   gameId: string;
   slug: string;
   score: number | null;
-  lists: readonly ListType[];
+  lists: readonly ProfileListType[];
   // Sem vetor, o jogo só sai dos candidatos.
   vector: ContentVector | null;
   // A data mais recente entre a nota e a entrada em favoritos, em milissegundos; nula sem nenhuma
@@ -26,16 +29,29 @@ export interface LibraryState {
   >;
 }
 
+// Os jogos ocultados ("Não me interessa", B-107): saem dos candidatos e de todo o resto.
+export function dismissedGameIdsOf({
+  listEntries,
+}: Pick<LibraryState, 'listEntries'>): ReadonlySet<string> {
+  return new Set(
+    listEntries
+      .filter(({ listType }) => listType === ListType.DISMISSED)
+      .map(({ gameId }) => gameId),
+  );
+}
+
 // Nota e listas do mesmo jogo viram uma interação só. O jogo fora do índice tem o vetor montado com
-// os atributos gravados no banco.
+// os atributos gravados no banco. O jogo ocultado não é interação, mesmo com nota ou noutra lista:
+// não pesa no perfil, não é âncora nem jogo curtido (D3).
 export function interactionsOf(
   index: Pick<ContentIndex, 'games' | 'positionByGameId' | 'vectorOf'>,
   { ratings, listEntries, unindexedGames }: LibraryState,
 ): Interaction[] {
   const byGame = new Map<
     string,
-    { score: number | null; lists: ListType[]; likedAt: number | null }
+    { score: number | null; lists: ProfileListType[]; likedAt: number | null }
   >();
+  const dismissed = dismissedGameIdsOf({ listEntries });
   const entryOf = (gameId: string) => {
     const entry = byGame.get(gameId) ?? { score: null, lists: [], likedAt: null };
     byGame.set(gameId, entry);
@@ -45,11 +61,13 @@ export function interactionsOf(
     entry.likedAt = Math.max(entry.likedAt ?? at, at);
   };
   for (const { gameId, score, ratedAt } of ratings) {
+    if (dismissed.has(gameId)) continue;
     const entry = entryOf(gameId);
     entry.score = score;
     liked(entry, ratedAt);
   }
   for (const { gameId, listType, addedAt } of listEntries) {
+    if (dismissed.has(gameId) || listType === ListType.DISMISSED) continue;
     const entry = entryOf(gameId);
     entry.lists.push(listType);
     if (listType === ListType.FAVORITE) liked(entry, addedAt);

@@ -24,11 +24,13 @@ import type { FeatureType } from '../../generated/prisma/client';
 import { CatalogService } from '../catalog/catalog.service';
 import { type LibraryGameRow, LibraryRepository } from './library.repository';
 
-// "Concluídos" e "quero jogar" se excluem; "favoritos" combina com qualquer uma.
+// "Concluídos" e "quero jogar" se excluem; "favoritos" combina com as duas. Ocultar (B-107) tira
+// qualquer outra marca do jogo, nota inclusive, e qualquer marca nova o tira de "ocultados".
 const EXCLUSIVE_LISTS: Record<ListType, ListType[]> = {
-  FAVORITE: [],
-  COMPLETED: ['WANT_TO_PLAY'],
-  WANT_TO_PLAY: ['COMPLETED'],
+  FAVORITE: ['DISMISSED'],
+  COMPLETED: ['WANT_TO_PLAY', 'DISMISSED'],
+  WANT_TO_PLAY: ['COMPLETED', 'DISMISSED'],
+  DISMISSED: ['FAVORITE', 'COMPLETED', 'WANT_TO_PLAY'],
 };
 
 const PREFERENCE_GROUPS = [
@@ -72,7 +74,10 @@ export class LibraryService {
 
   async addToList(userId: string, slug: string, listType: ListType): Promise<GameLists> {
     const gameId = await this.catalogGameId(slug);
-    const lists = await this.library.addToList(userId, gameId, listType, EXCLUSIVE_LISTS[listType]);
+    const lists = await this.library.addToList(userId, gameId, listType, {
+      lists: EXCLUSIVE_LISTS[listType],
+      rating: listType === 'DISMISSED',
+    });
     return { lists };
   }
 
@@ -99,6 +104,7 @@ export class LibraryService {
         FAVORITE: entriesOf('FAVORITE'),
         COMPLETED: entriesOf('COMPLETED'),
         WANT_TO_PLAY: entriesOf('WANT_TO_PLAY'),
+        DISMISSED: entriesOf('DISMISSED'),
       },
     };
   }
