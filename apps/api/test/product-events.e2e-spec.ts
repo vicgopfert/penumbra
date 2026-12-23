@@ -104,6 +104,37 @@ describe('Eventos de uso (POST /api/events)', () => {
     ]);
   });
 
+  it('grava as ações no card com a lista, o modo e a página, a desfeita à parte, e as conta no relatório (B-107)', async () => {
+    const card = { list: 'INTEREST', mode: 'BALANCED', page: 'RECOMMENDATION_LIST' } as const;
+    const response = await send([
+      { kind: 'NOT_INTERESTED', game: 'hades', ...card },
+      { kind: 'PLAYED', game: 'celeste', list: 'MAIN', mode: 'DISCOVERY', page: 'RECOMMENDATIONS' },
+      { kind: 'ACTION_UNDONE', game: 'hades', action: 'NOT_INTERESTED', ...card },
+      { kind: 'WANT_TO_PLAY', game: 'celeste', list: 'MAIN', mode: 'BALANCED' },
+    ]);
+    const scored = await send([{ kind: 'PLAYED', game: 'celeste', score: 4, ...card }]);
+
+    expect(response.status).toBe(204);
+    expect(scored.status).toBe(400);
+    expect(await rows()).toMatchObject([
+      { kind: 'NOT_INTERESTED', ...card, gameId: await gameId('hades'), undoneKind: null },
+      { kind: 'PLAYED', list: 'MAIN', mode: 'DISCOVERY', page: 'RECOMMENDATIONS' },
+      { kind: 'ACTION_UNDONE', ...card, undoneKind: 'NOT_INTERESTED' },
+      { kind: 'WANT_TO_PLAY', list: 'MAIN', mode: 'BALANCED', page: null },
+    ]);
+
+    const day = (offset: number) =>
+      new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+    const bound = (offset: number) => ({
+      label: day(offset),
+      at: new Date(`${day(offset)}T03:00:00Z`),
+    });
+    const report = await usageReport(prisma, bound(-1), bound(2), new Date(), 20);
+    expect(report).toContain('## Ações no card das recomendações');
+    expect(report).toContain('| INTEREST | 1 | 0 | 0 | 1 | 0 |');
+    expect(report).toContain('| MAIN | 0 | 1 | 0 | 0 | 0 |');
+  });
+
   it('recusa tipo desconhecido, campo a mais e lote vazio com 400, sem gravar nada', async () => {
     const unknown = await send([{ kind: 'DISMISS', game: 'hades' }]);
     const extra = await send([{ ...pageView, ip: '203.0.113.7' }]);
@@ -200,6 +231,7 @@ describe('Eventos de uso (POST /api/events)', () => {
         'homeTarget',
         'tryGames',
         'tryTastes',
+        'undoneKind',
       ].sort(),
     );
     for (const name of names) expect(name).not.toMatch(/ip|mail|agent|address|visitId|session/i);

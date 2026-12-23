@@ -16,6 +16,9 @@ export const PRODUCT_EVENT_KINDS = [
   'HOME_CLICK',
   'TRY_PREVIEW',
   'TRY_SAVE',
+  'NOT_INTERESTED',
+  'PLAYED',
+  'ACTION_UNDONE',
 ] as const;
 
 export const PRODUCT_PAGES = [
@@ -69,6 +72,12 @@ export const HOME_TARGETS = [
 ] as const;
 
 export type HomeTarget = (typeof HOME_TARGETS)[number];
+
+// As ações no card das recomendações (B-107) que o "Desfazer" pode voltar. A nota do "Já joguei"
+// não vai no evento.
+export const CARD_ACTIONS = ['WANT_TO_PLAY', 'NOT_INTERESTED', 'PLAYED'] as const;
+
+export type CardAction = (typeof CARD_ACTIONS)[number];
 
 export const PRODUCT_EVENTS_MAX = 20;
 export const IMPRESSION_GAMES_MAX = 50;
@@ -138,6 +147,29 @@ export const ProductEventSchema = z.discriminatedUnion(
       tastes: TryCountSchema,
     }),
     z.strictObject({ kind: z.literal('TRY_SAVE') }),
+    // As ações no card das recomendações (B-107), com a lista e o modo em que o jogo estava.
+    z.strictObject({
+      kind: z.literal('NOT_INTERESTED'),
+      game: GameSlugSchema,
+      list: ListKindSchema,
+      mode: ModeSchema,
+      page: ListPageSchema,
+    }),
+    z.strictObject({
+      kind: z.literal('PLAYED'),
+      game: GameSlugSchema,
+      list: ListKindSchema,
+      mode: ModeSchema,
+      page: ListPageSchema,
+    }),
+    z.strictObject({
+      kind: z.literal('ACTION_UNDONE'),
+      game: GameSlugSchema,
+      action: z.enum(CARD_ACTIONS),
+      list: ListKindSchema,
+      mode: ModeSchema,
+      page: ListPageSchema,
+    }),
   ],
   { error: 'Tipo de evento desconhecido.' },
 );

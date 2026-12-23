@@ -106,6 +106,9 @@ enum ProductEventKind {
   HOME_CLICK
   TRY_PREVIEW
   TRY_SAVE
+  NOT_INTERESTED
+  PLAYED
+  ACTION_UNDONE
 }
 
 enum ProductPage {
@@ -504,6 +507,8 @@ model ProductEvent {
   // Na prévia do "experimentar" (B-105), só quantos jogos e gostos foram escolhidos.
   tryGames   Int?                    @db.SmallInt
   tryTastes  Int?                    @db.SmallInt
+  // A ação desfeita no card (B-107): WANT_TO_PLAY, NOT_INTERESTED ou PLAYED.
+  undoneKind ProductEventKind?
 
   @@index([occurredAt])
   @@index([userId])

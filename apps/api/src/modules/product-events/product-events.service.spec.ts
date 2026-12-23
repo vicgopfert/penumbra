@@ -165,6 +165,61 @@ describe('ProductEventsService', () => {
     expect(events.rows[2]).not.toHaveProperty('gameId');
   });
 
+  it('grava as ações no card com a lista e o modo, e a ação desfeita à parte (B-107)', async () => {
+    await service().record(
+      [
+        { kind: 'NOT_INTERESTED', game: 'hades', list: 'INTEREST', mode: 'BALANCED' },
+        {
+          kind: 'PLAYED',
+          game: 'celeste',
+          list: 'MAIN',
+          mode: 'DISCOVERY',
+          page: 'RECOMMENDATION_LIST',
+        },
+        {
+          kind: 'ACTION_UNDONE',
+          game: 'hades',
+          action: 'NOT_INTERESTED',
+          list: 'INTEREST',
+          mode: 'BALANCED',
+          page: 'RECOMMENDATIONS',
+        },
+        { kind: 'NOT_INTERESTED', game: 'sumiu', list: 'MAIN', mode: 'BALANCED' },
+      ],
+      undefined,
+      NOW,
+    );
+
+    const base = { userId: null, occurredAt: NOW };
+    expect(events.rows).toEqual([
+      {
+        ...base,
+        kind: 'NOT_INTERESTED',
+        list: 'INTEREST',
+        mode: 'BALANCED',
+        page: null,
+        gameId: 'id-hades',
+      },
+      {
+        ...base,
+        kind: 'PLAYED',
+        list: 'MAIN',
+        mode: 'DISCOVERY',
+        page: 'RECOMMENDATION_LIST',
+        gameId: 'id-celeste',
+      },
+      {
+        ...base,
+        kind: 'ACTION_UNDONE',
+        undoneKind: 'NOT_INTERESTED',
+        list: 'INTEREST',
+        mode: 'BALANCED',
+        page: 'RECOMMENDATIONS',
+        gameId: 'id-hades',
+      },
+    ]);
+  });
+
   it('guarda os eventos por 12 meses', () => {
     expect(retentionCutoff(NOW)).toEqual(new Date('2025-11-25T12:00:00Z'));
   });

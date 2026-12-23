@@ -97,6 +97,22 @@ function toRow(event: ProductEvent, idOf: (slug: string) => string | undefined):
       return { kind: event.kind, mode: event.mode, tryGames: event.games, tryTastes: event.tastes };
     case 'TRY_SAVE':
       return { kind: event.kind };
+    case 'NOT_INTERESTED':
+    case 'PLAYED':
+      return withGame(idOf(event.game), {
+        kind: event.kind,
+        list: event.list,
+        mode: event.mode,
+        page: event.page ?? null,
+      });
+    case 'ACTION_UNDONE':
+      return withGame(idOf(event.game), {
+        kind: event.kind,
+        undoneKind: event.action,
+        list: event.list,
+        mode: event.mode,
+        page: event.page ?? null,
+      });
   }
 }
 
