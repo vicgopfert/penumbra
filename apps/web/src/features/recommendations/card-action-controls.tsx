@@ -21,83 +21,107 @@ const SCORES = Array.from({ length: RATING_MAX - RATING_MIN + 1 }, (_, i) => RAT
 // "Já joguei" não vale para um jogo que ainda não saiu.
 const canPlay = (game: GameSummary) => game.releaseStatus !== 'UPCOMING';
 
+// O rótulo do palco com mouse, a partir de 768 px: fechado, só o ícone aparece; o botão se abre no
+// hover e no foco do teclado. O texto continua no nome acessível o tempo todo.
+const STAGE_LABEL =
+  'md:whitespace-nowrap md:can-hover:max-w-0 md:can-hover:overflow-hidden md:can-hover:opacity-0 md:can-hover:motion-safe:transition-[max-width,opacity,margin,padding] md:can-hover:motion-safe:duration-240 md:can-hover:motion-safe:ease-standard md:can-hover:group-hover/action:ml-2 md:can-hover:group-hover/action:max-w-48 md:can-hover:group-hover/action:pr-1 md:can-hover:group-hover/action:opacity-100 md:can-hover:group-focus-visible/action:ml-2 md:can-hover:group-focus-visible/action:max-w-48 md:can-hover:group-focus-visible/action:pr-1 md:can-hover:group-focus-visible/action:opacity-100';
+
 // As três ações, com o nome do jogo para o leitor de tela. bar: a fileira no pé da Linha, com o
-// ícone sobre o rótulo; stage: os botões do palco, em pílula, e em três colunas no celular.
+// ícone sobre o rótulo; stage: os botões do palco, em pílula ao lado do "Ver a ficha" (leading) e,
+// no celular, em três colunas abaixo do palco.
 export function CardActionButtons({
   game,
   actions,
   variant,
   className,
   firstButton,
+  leading,
 }: {
   game: GameSummary;
   actions: CardActions;
   variant: 'bar' | 'stage';
   className?: string;
   firstButton?: RefObject<HTMLButtonElement | null>;
+  leading?: ReactNode;
 }) {
   const [playing, setPlaying] = useState<HTMLElement | null>(null);
   const played = canPlay(game);
   const button =
     variant === 'bar'
-      ? 'flex min-h-11 flex-1 flex-col items-center justify-start gap-1 rounded-lg px-1 py-1.5 text-center text-xs leading-tight font-semibold text-mist transition-colors duration-160 hover:bg-umbra-800 hover:text-light disabled:opacity-40 [&_svg]:size-4.5 [&_svg]:text-lume'
+      ? 'flex min-h-11 flex-1 flex-col items-center justify-start gap-1 rounded-lg px-1 py-1.5 text-center text-xs leading-tight font-semibold text-mist transition-colors duration-160 hover:bg-[rgb(255_255_255/0.08)] hover:text-light disabled:opacity-40 [&_svg]:size-4.5 [&_svg]:text-lume'
       : buttonVariants({
           variant: 'outline',
-          size: 'sm',
+          size: null,
           className:
-            'max-md:h-auto max-md:min-h-11 max-md:flex-1 max-md:flex-col max-md:gap-1 max-md:rounded-2xl max-md:px-1 max-md:py-2 max-md:text-xs [&_svg]:text-lume',
+            'group/action h-11 gap-1.5 px-3.5 text-sm max-md:h-auto max-md:min-h-11 max-md:flex-1 max-md:flex-col max-md:gap-1 max-md:rounded-2xl max-md:px-1 max-md:py-2 max-md:text-xs md:can-hover:gap-0 md:can-hover:px-[13px] [&_svg]:text-lume',
         });
+  const label = variant === 'stage' ? STAGE_LABEL : undefined;
+
+  const group = (
+    <div
+      role="group"
+      aria-label={`Ações para ${game.name}`}
+      className={cn(
+        variant === 'bar'
+          ? 'flex gap-1 rounded-xl bg-umbra-950/45 p-1 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.05)]'
+          : 'flex gap-2 max-md:flex-1 md:flex-wrap',
+      )}
+    >
+      <button
+        ref={firstButton}
+        type="button"
+        disabled={actions.saving}
+        className={button}
+        onClick={(event) => actions.perform({ action: 'WANT_TO_PLAY' }, event.currentTarget)}
+      >
+        <BookmarkPlus aria-hidden />
+        <span className={label}>
+          Quero jogar<span className="sr-only">: {game.name}</span>
+        </span>
+      </button>
+      {played && (
+        <button
+          type="button"
+          disabled={actions.saving}
+          aria-haspopup="dialog"
+          className={button}
+          onClick={(event) => setPlaying(event.currentTarget)}
+        >
+          <Star aria-hidden />
+          <span className={label}>
+            Já joguei<span className="sr-only">: {game.name}</span>
+          </span>
+        </button>
+      )}
+      <button
+        type="button"
+        disabled={actions.saving}
+        className={button}
+        onClick={(event) => actions.perform({ action: 'NOT_INTERESTED' }, event.currentTarget)}
+      >
+        <EyeOff aria-hidden />
+        <span className={label}>
+          Não me interessa<span className="sr-only">: {game.name}</span>
+        </span>
+      </button>
+    </div>
+  );
 
   return (
     <div className={className}>
-      <div
-        role="group"
-        aria-label={`Ações para ${game.name}`}
-        className={cn(
-          variant === 'bar'
-            ? 'flex gap-1 border-t border-umbra-700 pt-2'
-            : 'flex gap-2 md:flex-wrap',
-        )}
-      >
-        <button
-          ref={firstButton}
-          type="button"
-          disabled={actions.saving}
-          className={button}
-          onClick={(event) => actions.perform({ action: 'WANT_TO_PLAY' }, event.currentTarget)}
-        >
-          <BookmarkPlus aria-hidden />
-          <span>
-            Quero jogar<span className="sr-only">: {game.name}</span>
-          </span>
-        </button>
-        {played && (
-          <button
-            type="button"
-            disabled={actions.saving}
-            aria-haspopup="dialog"
-            className={button}
-            onClick={(event) => setPlaying(event.currentTarget)}
-          >
-            <Star aria-hidden />
-            <span>
-              Já joguei<span className="sr-only">: {game.name}</span>
-            </span>
-          </button>
-        )}
-        <button
-          type="button"
-          disabled={actions.saving}
-          className={button}
-          onClick={(event) => actions.perform({ action: 'NOT_INTERESTED' }, event.currentTarget)}
-        >
-          <EyeOff aria-hidden />
-          <span>
-            Não me interessa<span className="sr-only">: {game.name}</span>
-          </span>
-        </button>
-      </div>
-      <ActionError actions={actions} hidden={playing !== null} />
+      {leading ? (
+        <div className="flex items-center gap-2">
+          {leading}
+          {group}
+        </div>
+      ) : (
+        group
+      )}
+      <ActionError
+        actions={actions}
+        hidden={playing !== null}
+        className={leading ? 'md:absolute md:top-full' : undefined}
+      />
       {played && (
         <PlayedDialog
           game={game}
@@ -336,10 +360,18 @@ function StarPicker({
   );
 }
 
-function ActionError({ actions, hidden }: { actions: CardActions; hidden?: boolean }) {
+function ActionError({
+  actions,
+  hidden,
+  className,
+}: {
+  actions: CardActions;
+  hidden?: boolean;
+  className?: string | undefined;
+}) {
   if (!actions.error || hidden) return null;
   return (
-    <p role="alert" className="mt-2 text-xs text-danger-bright">
+    <p role="alert" className={cn('mt-2 text-xs text-danger-bright', className)}>
       {actions.error}
     </p>
   );
@@ -364,7 +396,7 @@ const ICONS: Record<CardActionDone['action'], ReactNode> = {
 
 const PANELS = {
   card: {
-    box: 'gap-3 rounded-lg p-4',
+    box: 'gap-3 rounded-xl p-4',
     text: 'text-[0.9375rem]',
     detail: true,
   },

@@ -1,7 +1,7 @@
 'use client';
 
 import type { DiscoveryMode, RecommendationPage } from '@indie/contracts';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
@@ -36,7 +36,8 @@ function ListHeading({ listKey, about }: { listKey: string; about?: Recommendati
 }
 
 // O "ver mais" (B-140): "Voltar às recomendações" como pílula com a seta, o título aceso, o dial na
-// variante fina, a faixa do Fora do óbvio e as Linhas em 2 colunas (3 a partir de 1680 px), com a
+// variante fina, a faixa do Fora do óbvio e as Linhas em 2 colunas, 3 de 1680 a 1920 px e 4 acima
+// disso, com a
 // paginação.
 export function RecommendationListView({ listKey, page }: ListProps) {
   return (
@@ -119,7 +120,7 @@ function ListSkeleton() {
       </p>
       <div aria-hidden="true" className="flex flex-col gap-6">
         <Skeleton className="h-61 rounded-3xl md:h-[124px]" />
-        <div className="grid gap-5 md:grid-cols-2 min-[105rem]:grid-cols-3">
+        <div className="grid gap-5 md:grid-cols-2 min-[105rem]:grid-cols-3 min-[120.0625rem]:grid-cols-4">
           {Array.from({ length: 4 }, (_, card) => (
             <Skeleton key={card} className="h-44 rounded-2xl" />
           ))}
@@ -152,7 +153,8 @@ function ListGames({ list, updating }: { list: RecommendationPage; updating: boo
           <RecommendationGrid
             items={items}
             actions={listKind(key)}
-            className="gap-5 min-[105rem]:grid-cols-3"
+            className="gap-5 min-[105rem]:grid-cols-3 min-[120.0625rem]:grid-cols-4"
+            end={hasMore && <NextPageCard href={listHref(key, page + 1)} page={page + 1} />}
           />
         </TrackedList>
       ) : page > 1 ? (
@@ -173,5 +175,28 @@ function ListGames({ list, updating }: { list: RecommendationPage; updating: boo
         />
       )}
     </section>
+  );
+}
+
+// Com 3 colunas (1680 a 1920 px), as 20 da página deixam um lugar vazio na última fileira; quando há
+// próxima página, ele vira o caminho para ela, no formato do card de fim das prateleiras. Com 1, 2
+// ou 4 colunas, as fileiras fecham, e o card não aparece.
+function NextPageCard({ href, page }: { href: string; page: number }) {
+  return (
+    <Link
+      href={href}
+      className="group flex h-full min-h-44 flex-col justify-between rounded-xl bg-umbra-850 p-5 text-light shadow-[inset_0_0_0_1px_var(--color-umbra-700)] transition-[background-color,box-shadow] duration-280 hover:bg-umbra-800 hover:shadow-[inset_0_0_0_1px_rgb(255_181_71/0.4),0_12px_32px_-12px_rgb(255_181_71/0.35)] focus-visible:bg-umbra-800"
+    >
+      <span className="grid size-11 place-items-center rounded-full bg-umbra-700 text-lume">
+        <ArrowRight
+          aria-hidden
+          className="size-5 transition-[translate] duration-160 group-hover:translate-x-1"
+        />
+      </span>
+      <span className="flex flex-col gap-1.5">
+        <span className="text-lg leading-tight font-semibold">Ver os próximos jogos</span>
+        <span className="text-sm text-ash">Página {page}</span>
+      </span>
+    </Link>
   );
 }

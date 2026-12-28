@@ -1,6 +1,6 @@
 'use client';
 
-import type { DiscoveryMode, Recommendation } from '@indie/contracts';
+import type { DiscoveryMode, GameSummary, Recommendation } from '@indie/contracts';
 import { ArrowRight, Pause, Play } from 'lucide-react';
 import Link from 'next/link';
 import { type FocusEvent, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
@@ -140,8 +140,9 @@ export function ForYouSpotlight({
               actions={stage}
               variant="stage"
               firstButton={firstStageButton}
+              leading={<StageLink game={stageItem.game} />}
               className={cn(
-                'col-start-1 row-start-2 md:pl-48 xl:pl-70 min-[105rem]:pl-85',
+                'col-start-1 row-start-2 md:relative md:row-start-1 md:mb-1.5 md:ml-48 md:self-end md:justify-self-start xl:ml-70 min-[105rem]:ml-85',
                 stageDone && 'invisible',
               )}
             />
@@ -151,7 +152,7 @@ export function ForYouSpotlight({
                 actions={stage}
                 done={stage.done}
                 size="stage"
-                className="col-start-1 row-span-2 row-start-1 xl:max-w-240"
+                className="col-start-1 row-span-2 row-start-1 md:row-span-1 xl:max-w-240"
               />
             )}
           </div>
@@ -223,7 +224,7 @@ function Spot({
             <ReasonTerms reason={reason} />
           </div>
         )}
-        <Button asChild className="mt-1.5 self-start has-[>svg]:px-5.5">
+        <Button asChild className="mt-1.5 self-start has-[>svg]:px-5.5 md:invisible">
           <Link href={href} tabIndex={-1}>
             Ver a ficha
             <ArrowRight aria-hidden />
@@ -231,6 +232,26 @@ function Spot({
         </Button>
       </div>
     </div>
+  );
+}
+
+// A partir de 768 px, o "Ver a ficha" do jogo ativo fica na linha das ações, no lugar do botão do
+// Spot, que só guarda o espaço. Como no Spot, fica fora do leitor de tela e do Tab, e o clique conta
+// para o jogo.
+function StageLink({ game }: { game: GameSummary }) {
+  return (
+    <span
+      aria-hidden="true"
+      {...{ [GAME_SLUG_ATTRIBUTE]: game.slug, [CLICK_ONLY_ATTRIBUTE]: '' }}
+      className="hidden md:contents"
+    >
+      <Button asChild className="has-[>svg]:px-5.5">
+        <Link href={`/jogos/${game.slug}`} tabIndex={-1}>
+          Ver a ficha
+          <ArrowRight aria-hidden />
+        </Link>
+      </Button>
+    </span>
   );
 }
 

@@ -74,6 +74,7 @@ export function ActionableCard({
         <GameCard
           game={game}
           badges={gem && <GemBadge />}
+          ambient
           footer={
             <CardActionButtons game={game} actions={actions} variant="bar" firstButton={first} />
           }
