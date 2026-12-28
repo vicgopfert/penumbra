@@ -68,6 +68,10 @@ seu gosto, `ember`).
 | 15/12/2026 | O mosaico fica a 42% depois da entrada, como no plano (B-139) | A animação de entrada da prancha termina em 100% e deixa o mosaico mais vivo do que os 42% que ela declara |
 | 15/12/2026 | A grade da coleção só usa colunas que dividem os 24 jogos da página, e "Outras coleções" ganha um 4º e um 5º card em telas largas (B-139) | Pedido do autor: com `auto-fill`, a 1309 px eram 7 colunas e a última fileira ficava com 3 jogos; os cards de "Outras coleções" passavam de 570 px a 1820 px |
 | 18/12/2026 | O selo "Pouco conhecido" vira "Pérola escondida" (B-109) | Decisão do autor: o selo passa a exigir 80% ou mais de análises positivas da Steam, também na nota ajustada; o pouco conhecido sem isso fica sem selo e continua contado na faixa do Fora do óbvio. O texto novo mede 132,4 px, e a quebra em capa estreita foi de 148 para 148,4 px |
+| 28/12/2026 | As ações do palco de "Para você" ficam ao lado do "Ver a ficha", só com o ícone, e cada botão se abre com o texto no hover e no foco do teclado (B-107) | Pedido do autor: a fileira de botões abaixo do palco mudava os espaçamentos aprovados no B-140. No toque, o texto fica sempre visível; abaixo de 768 px, as ações continuam em três colunas abaixo do palco |
+| 28/12/2026 | A Linha sai de `umbra-850` para `umbra-800`, com contorno `line` a 55% e filete de luz a 6% (B-107) | Pedido do autor: os cards se misturavam com o fundo da página. Os metadados em `ash` ficam em cerca de 5,2:1 sobre o painel |
+| 28/12/2026 | No "ver mais", a Linha tem a capa do jogo ampliada e desfocada como luz do painel, cantos de 24 px, a barra de ações numa faixa translúcida e o contorno âmbar no hover (B-107) | Pedido do autor: cards mais modernos e com a cor de cada jogo. É o recurso do Destaque, com o mesmo véu: sob o texto, o fundo não passa de 38/255 mesmo com uma capa branca |
+| 28/12/2026 | A grade do "ver mais" tem 3 colunas de 1680 a 1920 px, com o card "Ver os próximos jogos" no lugar vazio da última fileira, e 4 colunas acima de 1920 px (B-107) | Pedido do autor: com 3 colunas, as 20 da página deixavam um espaço no fim; 4 colunas só acima de 1920 px. O tamanho da página não muda, porque o relatório das métricas calcula a posição dos cliques com ele |
 
 ## Cor
 
@@ -283,6 +287,13 @@ só a opacidade anima. Cada variante diz o que acende a capa.
   Knight" com `Lightbulb`, que quebra normalmente (B-106); depois o sobretítulo e os termos em selos
   âmbar. Tudo só visual: o leitor de tela lê a frase "Parecido com …. Recomendado por: …".
 - As ações (notas, listas) chegam como filhos, no fim do painel, alinhadas à esquerda.
+- **Painel (28/12/2026, B-107):** `umbra-800`, com o contorno `line` a 55% e o filete de luz a 6%.
+- **Luz da capa (`ambient`, B-107):** nas recomendações, a capa a 50%, ampliada 1,5×, desfocada e
+  com saturação de 200% fica atrás do painel, sob o véu de `umbra-900` que vai de 50% atrás da capa
+  a 80% antes do texto e do pé do card. O painel tem raio de 24 px; os metadados vão em `mist`; no
+  hover, o contorno âmbar a 28% e o brilho `0 24px 60px -24px` âmbar a 35%.
+- **Ações no pé (B-107):** "Quero jogar", "Já joguei" e "Não me interessa" numa faixa `umbra-950` a
+  45%, raio de 24 px, com o ícone sobre o rótulo; o hover clareia o botão em 8%.
 - A capa é um segundo link para a ficha (`CardCoverLink`), com `tabIndex={-1}` e `aria-hidden`; acende
   no hover dela e no foco por teclado do nome. Sem link (jogo fora do catálogo), nem nome nem capa
   abrem a ficha.
@@ -530,6 +541,11 @@ direto. No celular, um degradê do fundo atrás da pílula esconde o que passa p
   o nome em Fraunces de 28 a 72 px, a meta, o motivo completo (`ReasonTerms`, até 36rem) e "Ver a
   ficha"; os selos "Em breve", "Acesso antecipado" e "Pérola escondida" ao lado do sobretítulo (B-106). Fica
   fora do leitor de tela e do Tab: quem lê a página usa a fila.
+- **Ações do palco (B-107):** a partir de 768 px, ao lado do "Ver a ficha", três botões redondos de
+  44 px só com o ícone; cada um se abre em 240 ms com o texto no hover e no foco do teclado, e os
+  vizinhos deslizam. No toque, o texto fica sempre visível; com "reduzir movimento", abre sem
+  animação. O nome acessível traz o texto e o jogo o tempo todo. Abaixo de 768 px, três colunas
+  abaixo do palco, com o ícone sobre o rótulo.
 - **Fila ("A fila de hoje"):** a partir de 1280 px, uma coluna com número, miniatura, nome e data;
   abaixo, uma fileira rolável de miniaturas. O mouse ou o foco num item põe o jogo no palco. Cada
   item descreve, para o leitor de tela, a data, os selos e o motivo inteiro (B-106).
@@ -576,8 +592,10 @@ direto. No celular, um degradê do fundo atrás da pílula esconde o que passa p
   conhecidos e quantos deles são pérolas escondidas, B-109) numa faixa `moon-tint`, raio
   de 16 px, borda luar a 25% e o eclipse em anel de 22 px, logo abaixo do dial. Só no Fora do óbvio;
   a frase dos populares usa a faixa âmbar com `Info`.
-- **Cartões:** as Linhas (`RecommendationCard`) em 1 coluna no celular, 2 a partir de 768 px e 3
-  a partir de 1680 px, com 20 px de intervalo, e a paginação de sempre.
+- **Cartões:** as Linhas, com a luz da capa e as ações, em 1 coluna no celular, 2 a partir de 768
+  px, 3 de 1680 a 1920 px e 4 acima disso, com 20 px de intervalo, e a paginação de sempre. Com 3
+  colunas, as 20 da página deixam um lugar na última fileira: quando há próxima página, ele recebe
+  o card "Ver os próximos jogos", no formato do card de fim das prateleiras (B-107).
 - **Estados:** carregando, esqueletos com a altura do dial fino e de duas linhas de cartões; perfil
   vazio, o mesmo painel da visão geral; a lista nova do modo entra com o fade de 420 ms.
 

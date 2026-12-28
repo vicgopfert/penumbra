@@ -2017,7 +2017,9 @@ As regras e os critérios foram gravados em 22/12/2026, às 23:07:55 UTC, antes 
   - O filtro de `interactionsOf`, que ignora os jogos ocultados, fica como defesa, mesmo que a
     regra já impeça um jogo ocultado com outra marca.
 - **Onde as ações aparecem** (decisão 2(a)):
-  - no palco, três botões abaixo de "Ver a ficha", com o nome do jogo no nome acessível;
+  - no palco, três botões ao lado de "Ver a ficha", com o nome do jogo no nome acessível (ajuste do
+    autor, 28/12/2026: só o ícone, abrindo com o texto no hover e no foco; abaixo de 768 px, em
+    três colunas abaixo do palco);
   - na Linha do "ver mais", uma barra de três botões no fim do card;
   - nas capas das prateleiras, o botão "⋯" ("Ações para" o jogo), no canto superior direito, com
     um menu das três ações. No toque, fica sempre visível; com mouse, aparece no hover e no foco.
