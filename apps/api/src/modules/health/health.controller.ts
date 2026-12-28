@@ -12,7 +12,17 @@ export class HealthController {
   @Get()
   @ApiOkResponse({
     description:
-      'API no ar, com o estado do banco e do índice de conteúdo. Responde 200 mesmo em "degraded" (banco fora do ar ou índice carregando ou com falha), para o health check do Render não tirar do ar uma API que ainda serve catálogo e contas',
+      'API no ar, sem consultar o banco: é a rota do health check do Render, chamada a cada poucos segundos, e uma consulta a cada chamada impediria o Neon de suspender. O estado do banco e do índice está em GET /api/health/details',
+    schema: { example: { status: 'ok' } },
+  })
+  live() {
+    return this.health.live();
+  }
+
+  @Get('details')
+  @ApiOkResponse({
+    description:
+      'Estado do banco e do índice de conteúdo, para conferência. Consulta o banco: acorda o Neon se ele estiver suspenso. Responde 200 mesmo em "degraded" (banco fora do ar ou índice carregando ou com falha)',
     schema: {
       example: {
         status: 'ok',

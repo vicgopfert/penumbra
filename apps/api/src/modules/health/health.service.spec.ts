@@ -21,6 +21,13 @@ function healthWith(query: () => Promise<unknown>, index: ContentIndexStatus = R
 const up = () => Promise.resolve([{ '?column?': 1 }]);
 
 describe('HealthService', () => {
+  it('responde que a API está no ar sem consultar o banco', () => {
+    const query = jest.fn(up);
+
+    expect(healthWith(query).live()).toEqual({ status: 'ok' });
+    expect(query).not.toHaveBeenCalled();
+  });
+
   it('informa o banco no ar e o índice pronto', async () => {
     await expect(healthWith(up).check()).resolves.toEqual({
       status: 'ok',
