@@ -74,12 +74,13 @@ consultas, que existe sem o índice. Em produção, cada carga registra no log a
 
 A carga é cerca de dez vezes mais lenta que a local, pela distância até o banco e pela CPU
 compartilhada do plano gratuito. Isso não afeta o health check do Render, porque a carga
-roda depois que a API já está no ar. Nesses segundos, o `/api/health` responde 200 com
-`degraded` e o índice em `loading`.
+roda depois que a API já está no ar. Nesses segundos, o `/api/health/details` responde 200
+com `degraded` e o índice em `loading`; a rota do health check, `/api/health`, não olha o
+índice nem o banco (B-149).
 
 Se a carga falha na inicialização, a API sobe mesmo assim, com o índice em `failed` em
-`GET /api/health`, que continua respondendo 200 em `degraded`, porque o health check do
-Render aceita qualquer 2xx ou 3xx. Uma recarga que falha mantém o índice anterior.
+`GET /api/health/details`, que continua respondendo 200 em `degraded`. Uma recarga que falha
+mantém o índice anterior.
 
 ## Por que o padrão é por bloco
 

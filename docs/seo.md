@@ -50,6 +50,10 @@ Allow: /
 Disallow: /api/
 Disallow: /catalogo?
 
+User-Agent: Reflectionbot
+User-Agent: ShapBot
+Disallow: /
+
 Sitemap: https://penumbraindie.com.br/sitemap.xml
 ```
 
@@ -57,6 +61,7 @@ Sitemap: https://penumbraindie.com.br/sitemap.xml
 - **`/api/`** leva ao Render pelo *rewrite* da Vercel. Bloqueado, o robô não acorda a API por ali e, ao renderizar a página, não grava eventos de visita do B-100, que não filtram robôs.
 - **`/catalogo?`**: os filtros do catálogo geram combinações sem fim, e a ficha leva a várias delas. O bloqueio segue a orientação do Google para navegação facetada. O custo: as páginas filtradas, como "roguelike", não entram no índice; páginas de entrada por filtro ficam para depois, como a "Feito no Brasil" do B-129. As fichas chegam ao buscador pelo sitemap.
 - **As páginas da conta não entram no bloqueio:** já têm `noindex`, e bloqueadas o robô não veria a tag (decisão do autor).
+- **Reflectionbot e ShapBot bloqueados no site inteiro (B-149, 28/12/2026, decisão do autor):** os dois coletam páginas para modelos de IA e não trazem visitantes. No Firewall da Vercel, num dia, foram 631 e 109 dos 1,1 mil pedidos às fichas; o Googlebot, 5 no site inteiro. Cada ficha fora do cache consulta o banco, e um robô que percorre o sitemap pede uma ficha diferente a cada minuto, o dia todo: o Neon não suspendia, e a computação do mês acabou em 25/12. O Reflectionbot diz respeitar o `robots.txt` em cerca de um dia (https://reflection.ai/bot). O Google e o Bravebot continuam liberados. Se um dos dois ignorar o bloqueio, a regra "AI Bots" do Firewall da Vercel pode negar o pedido, por decisão do autor.
 - Código: `apps/web/src/app/robots.ts`.
 
 ## Sitemap
