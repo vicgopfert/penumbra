@@ -61,6 +61,8 @@ describe('RegisterForm', () => {
       unknown
     >;
     expect(body.usageMetricsConsent).toBe(consent);
+    // Com a caixa marcada, vai a versão do texto mostrado (B-107).
+    expect(body.usageMetricsConsentVersion).toBe(consent ? 2 : undefined);
   });
 
   it('mostra o tamanho mínimo da senha e recusa uma curta sem chamar a API', async () => {

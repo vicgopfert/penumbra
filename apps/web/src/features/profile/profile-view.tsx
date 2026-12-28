@@ -47,7 +47,7 @@ function Profile({ user }: { user: User }) {
           refreshing={library.isFetching}
         />
       )}
-      <UsageMetricsSection user={user} />
+      <UsageMetricsSection user={user} settled={!library.isPending && !preferences.isPending} />
       <DeleteAccountSection />
     </div>
   );

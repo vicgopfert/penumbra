@@ -1,6 +1,11 @@
 'use client';
 
-import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, RegisterSchema } from '@indie/contracts';
+import {
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+  RegisterSchema,
+  USAGE_METRICS_CONSENT_VERSION,
+} from '@indie/contracts';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -34,7 +39,11 @@ export function RegisterForm({ redirectTo }: { redirectTo: string }) {
 
   const onSubmit = form.handleSubmit(async (input) => {
     try {
-      await register.mutateAsync(input);
+      await register.mutateAsync(
+        input.usageMetricsConsent
+          ? { ...input, usageMetricsConsentVersion: USAGE_METRICS_CONSENT_VERSION }
+          : input,
+      );
       // As escolhas do "experimentar" fazem o papel da partida a frio.
       router.replace(redirectTo === TRY_SAVE_PATH ? redirectTo : onboardingHref(redirectTo));
     } catch (error) {

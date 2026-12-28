@@ -22,10 +22,12 @@ export const PERSONAL_DATA: PersonalDataGroup[] = [
       '(Argon2id), do qual não é possível recuperá-la. Também guardamos a data do cadastro, a da ' +
       'confirmação do e-mail, a do fim das boas-vindas, o modo de descoberta escolhido (Mais ' +
       'conhecidos, Só pelo seu gosto ou Fora do óbvio), o tipo de conta (comum ou de administração) e, se você ' +
-      'permitiu as métricas de uso, a data da permissão.',
+      'permitiu as métricas de uso, a data da permissão e a versão do texto que você aceitou, com ' +
+      'a data em que o aceitou.',
     purpose:
       'Identificar você, permitir a entrada na conta, mandar os e-mails da conta, ordenar as ' +
-      'recomendações pelo modo escolhido e saber se as métricas de uso podem ser ligadas à conta.',
+      'recomendações pelo modo escolhido e saber se as métricas de uso podem ser ligadas à conta, e ' +
+      'com qual texto.',
     legalBasis: CONTRACT,
     retention: 'Enquanto a conta existir.',
   },
