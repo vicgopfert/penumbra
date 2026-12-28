@@ -11,6 +11,7 @@ import { SessionGate, useClearAccountWhenUnauthorized } from '@/features/auth/se
 import { TrackedList } from '@/features/metrics/tracked-list';
 import { isNotFound } from '@/lib/api-client';
 import { AmbientLight } from './ambient-light';
+import { CardActionsScope } from './card-actions';
 import { useModeDial, useRecommendationPage } from './hooks';
 import { listHref, listKind, listTitleParts, RECOMMENDATIONS_PATH } from './lists';
 import { RecommendationGrid } from './recommendation-grid';
@@ -101,7 +102,9 @@ function RecommendationList({ listKey, page, mode }: ListProps & { mode: Discove
       <AmbientLight mode={basis === 'profile' ? dial.shown : null} />
       <ListHeading listKey={listKey} about={list.data} />
       <ModeControls dial={dial} basis={basis} updating={list.isPlaceholderData} slim />
-      <ListGames list={list.data} updating={list.isPlaceholderData} />
+      <CardActionsScope since={list.dataUpdatedAt} mode={list.data.mode} page="RECOMMENDATION_LIST">
+        <ListGames list={list.data} updating={list.isPlaceholderData} />
+      </CardActionsScope>
     </>
   );
 }
@@ -146,7 +149,11 @@ function ListGames({ list, updating }: { list: RecommendationPage; updating: boo
           listPage={page}
           page="RECOMMENDATION_LIST"
         >
-          <RecommendationGrid items={items} className="gap-5 min-[105rem]:grid-cols-3" />
+          <RecommendationGrid
+            items={items}
+            actions={listKind(key)}
+            className="gap-5 min-[105rem]:grid-cols-3"
+          />
         </TrackedList>
       ) : page > 1 ? (
         <p>

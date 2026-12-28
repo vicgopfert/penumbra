@@ -4,6 +4,7 @@ import type { DiscoveryMode, RecommendationOverview } from '@indie/contracts';
 import { useSession } from '@/features/auth/hooks';
 import { SessionGate, useClearAccountWhenUnauthorized } from '@/features/auth/session-gate';
 import { AmbientLight } from './ambient-light';
+import { CardActionsScope } from './card-actions';
 import { ForYouSpotlight } from './for-you-spotlight';
 import { useModeDial, useRecommendationOverview } from './hooks';
 import { RECOMMENDATIONS_PATH } from './lists';
@@ -76,7 +77,13 @@ function Recommendations({ mode }: { mode: DiscoveryMode }) {
     <>
       <AmbientLight mode={basis === 'profile' ? dial.shown : null} />
       <ModeControls dial={dial} basis={basis} updating={overview.isPlaceholderData} />
-      <RecommendedGames overview={overview.data} updating={overview.isPlaceholderData} />
+      <CardActionsScope
+        since={overview.dataUpdatedAt}
+        mode={overview.data.mode}
+        page="RECOMMENDATIONS"
+      >
+        <RecommendedGames overview={overview.data} updating={overview.isPlaceholderData} />
+      </CardActionsScope>
     </>
   );
 }

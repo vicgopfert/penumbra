@@ -1,7 +1,7 @@
 import type { GameSummary } from '@indie/contracts';
 import { CalendarDays, Lightbulb, Shapes } from 'lucide-react';
 import Link from 'next/link';
-import { useId } from 'react';
+import { type ReactNode, useId } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { GemBadge } from '@/features/recommendations/gem-badge';
 import { joinNames } from '@/features/recommendations/reason-text';
@@ -18,14 +18,16 @@ import { releaseLabel } from './release-label';
 const RAISED_BAND = cn(
   'can-hover:relative can-hover:pointer-events-none can-hover:col-start-1 can-hover:row-start-1 can-hover:mt-0 can-hover:mb-1.5 can-hover:self-end can-hover:rounded-b-md can-hover:px-3 can-hover:pt-10 can-hover:pb-3',
   'can-hover:bg-[linear-gradient(to_top,rgb(8_8_13/0.92),rgb(8_8_13/0.88)_calc(100%-2.5rem),transparent)] can-hover:text-light',
-  'can-hover:opacity-0 can-hover:transition-[opacity,translate] can-hover:duration-160 can-hover:ease-standard can-hover:group-hover:opacity-100 can-hover:group-focus-visible:opacity-100',
-  'can-hover:motion-safe:translate-y-0.5 can-hover:motion-safe:group-hover:-translate-y-1 can-hover:motion-safe:group-focus-visible:-translate-y-1',
+  'can-hover:opacity-0 can-hover:transition-[opacity,translate] can-hover:duration-160 can-hover:ease-standard can-hover:group-hover:opacity-100 can-hover:group-focus-visible:opacity-100 can-hover:group-hover/tile:opacity-100',
+  'can-hover:motion-safe:translate-y-0.5 can-hover:motion-safe:group-hover:-translate-y-1 can-hover:motion-safe:group-focus-visible:-translate-y-1 can-hover:motion-safe:group-hover/tile:-translate-y-1',
 );
 
-// A capa acende no hover e no foco do link inteiro.
+// A capa acende no hover e no foco do link inteiro; com as ações (B-107), também no hover do botão
+// do menu e com o menu aberto (group/tile).
 const LIFT =
-  'motion-safe:group-hover:-translate-y-1 motion-safe:group-focus-visible:-translate-y-1';
-const GLOW = 'group-hover:opacity-100 group-focus-visible:opacity-100';
+  'motion-safe:group-hover:-translate-y-1 motion-safe:group-focus-visible:-translate-y-1 motion-safe:group-hover/tile:-translate-y-1 motion-safe:group-has-[[data-state=open]]/tile:-translate-y-1';
+const GLOW =
+  'group-hover:opacity-100 group-focus-visible:opacity-100 group-hover/tile:opacity-100 group-has-[[data-state=open]]/tile:opacity-100';
 
 // Em capa estreita, o selo se ajusta pela largura da capa (@container), e não da tela, para valer
 // em qualquer fileira ou grade. Abaixo de 112 px, fica só o ícone, num círculo de 24 px com o mesmo
@@ -50,6 +52,24 @@ const GEM_WRAP = cn(
   ICON_ONLY,
 );
 
+// Com o menu de ações no canto (B-107), os selos ganham 40 px a menos: só o ícone abaixo de 176 px,
+// e as larguras em que cabem numa linha sobem 40 px ("Em breve" sempre cabe acima de 176 px).
+const ACTIONS_ICON_ONLY =
+  '@max-[176px]:size-6 @max-[176px]:min-h-0 @max-[176px]:justify-center @max-[176px]:gap-0 @max-[176px]:rounded-full @max-[176px]:p-0';
+const ACTIONS_ICON_ONLY_LABEL = '@max-[176px]:sr-only';
+const ACTIONS_RELEASE_WRAP = {
+  UPCOMING: cn('max-w-full', ACTIONS_ICON_ONLY),
+  EARLY_ACCESS: cn(
+    'max-w-full @max-[198px]:h-auto @max-[198px]:min-h-6 @max-[198px]:rounded-md @max-[198px]:py-1 @max-[198px]:leading-tight @max-[198px]:whitespace-normal',
+    ACTIONS_ICON_ONLY,
+  ),
+  RELEASED: '',
+};
+const ACTIONS_GEM_WRAP = cn(
+  'max-w-full @max-[188.4px]:h-auto @max-[188.4px]:min-h-6 @max-[188.4px]:rounded-md @max-[188.4px]:py-1 @max-[188.4px]:leading-tight @max-[188.4px]:whitespace-normal',
+  ACTIONS_ICON_ONLY,
+);
+
 // O motivo da Capa: "Em comum" nos jogos semelhantes, com os termos em até 3 linhas na faixa; nas
 // recomendações (B-106), "Parecido com" os jogos curtidos ou "Recomendado por" os atributos: o
 // rótulo numa linha e os termos numa só abaixo, cortada com reticências, no toque e na faixa, para
@@ -69,6 +89,7 @@ const REASON_LEADS = {
 // selos e o motivo entram como descrição. lit deixa a capa acesa em repouso (o destaque do "Para
 // você" da página inicial); release troca o ano e o gênero pela data de lançamento num chip ("Em
 // breve" das recomendações); textClassName ajusta a largura do nome e do ano numa capa estreita, e metaClassName, só a do ano.
+// actions: o menu de ações das recomendações (B-107), fora do link, no canto da capa.
 export function GameTile({
   game,
   reason,
@@ -79,6 +100,7 @@ export function GameTile({
   release = false,
   textClassName,
   metaClassName,
+  actions,
 }: {
   game: GameSummary;
   reason?: TileReason | undefined;
@@ -89,6 +111,7 @@ export function GameTile({
   release?: boolean;
   textClassName?: string | undefined;
   metaClassName?: string | undefined;
+  actions?: ReactNode;
 }) {
   const id = useId();
   const meta = release
@@ -107,7 +130,10 @@ export function GameTile({
     .filter(Boolean)
     .join(' ');
 
-  return (
+  const withActions = actions !== undefined;
+  const iconOnlyLabel = withActions ? ACTIONS_ICON_ONLY_LABEL : ICON_ONLY_LABEL;
+
+  const link = (
     <Link
       href={`/jogos/${game.slug}`}
       aria-label={game.name}
@@ -128,16 +154,24 @@ export function GameTile({
         {hasBadges && (
           <span
             id={`${id}-badges`}
-            className="absolute top-2 right-2 left-2 flex flex-col items-start gap-1"
+            className={cn(
+              'absolute top-2 right-2 left-2 flex flex-col items-start gap-1',
+              withActions && 'right-12',
+            )}
           >
             {releaseBadge && (
               <ReleaseBadge
                 releaseStatus={game.releaseStatus}
-                className={RELEASE_WRAP[game.releaseStatus]}
-                labelClassName={ICON_ONLY_LABEL}
+                className={(withActions ? ACTIONS_RELEASE_WRAP : RELEASE_WRAP)[game.releaseStatus]}
+                labelClassName={iconOnlyLabel}
               />
             )}{' '}
-            {showGem && <GemBadge className={GEM_WRAP} labelClassName={ICON_ONLY_LABEL} />}
+            {showGem && (
+              <GemBadge
+                className={withActions ? ACTIONS_GEM_WRAP : GEM_WRAP}
+                labelClassName={iconOnlyLabel}
+              />
+            )}
           </span>
         )}
       </div>
@@ -203,6 +237,14 @@ export function GameTile({
         </span>
       )}
     </Link>
+  );
+
+  if (!withActions) return link;
+  return (
+    <div className="group/tile relative">
+      {link}
+      {actions}
+    </div>
   );
 }
 
