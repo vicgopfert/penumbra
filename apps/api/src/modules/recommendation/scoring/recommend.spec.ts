@@ -112,6 +112,43 @@ describe('recommend', () => {
     }
   });
 
+  it('deixa de fora os jogos ocultados, sem mudar as prateleiras nem a ordem dos outros (B-107)', () => {
+    const taste = tasteIndex();
+    const base = input({ interactions: TASTE_LIBRARY.map((slug) => rated(taste, slug, 5)) });
+    const before = recommend(taste, base, scoringConfig);
+    const hidden = mainOf(before).games[0]!.slug;
+    const after = recommend(
+      taste,
+      { ...base, dismissedGameIds: new Set(['g-' + hidden]) },
+      scoringConfig,
+    );
+    const without = (games: readonly { slug: string }[]) =>
+      games.map(({ slug }) => slug).filter((slug) => slug !== hidden);
+
+    expect(after.lists.map(({ key }) => key)).toEqual(before.lists.map(({ key }) => key));
+    for (const [i, list] of after.lists.entries()) {
+      expect(list.games.map(({ slug }) => slug)).not.toContain(hidden);
+      if (list.kind !== 'main') {
+        expect(without(list.games)).toEqual(
+          without(before.lists[i]!.games).slice(0, list.games.length),
+        );
+      }
+    }
+  });
+
+  it('na lista de populares, deixa de fora os jogos ocultados (B-107)', () => {
+    const before = recommend(index, input({}), scoringConfig);
+    const hidden = slugs(before)[0]!;
+    const after = recommend(
+      index,
+      input({ dismissedGameIds: new Set(['g-' + hidden]) }),
+      scoringConfig,
+    );
+
+    expect(after.basis).toBe('popular');
+    expect(slugs(after)).toEqual(slugs(before).filter((slug) => slug !== hidden));
+  });
+
   it('com um interesse só, a principal é a ordem da pontuação', () => {
     // Hades e Dead Cells dividem um gênero e um tema: o primeiro a entrar cobre os dois jogos, e o
     // segundo não cobre nada novo.

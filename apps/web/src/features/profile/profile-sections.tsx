@@ -17,7 +17,12 @@ import { PROFILE_PATH } from './paths';
 
 type SectionProps = { library: Library; busy: boolean; onDone: (status: string) => void };
 
-const LISTS: Record<ListType, { id: string; title: string; empty: ReactNode }> = {
+// remove: o botão de tirar o jogo da lista e a frase lida depois; nos ocultados (B-107), tirar é
+// mostrar o jogo de novo nas recomendações.
+const LISTS: Record<
+  ListType,
+  { id: string; title: string; empty: ReactNode; remove?: { label: string; done: string } }
+> = {
   FAVORITE: {
     id: 'favoritos',
     title: 'Favoritos',
@@ -39,6 +44,12 @@ const LISTS: Record<ListType, { id: string; title: string; empty: ReactNode }> =
         </Link>
       </>
     ),
+  },
+  DISMISSED: {
+    id: 'ocultados',
+    title: 'Ocultados',
+    empty: 'Nenhum jogo oculto. Use "Não me interessa" nas recomendações para tirar um jogo delas.',
+    remove: { label: 'Mostrar nas recomendações', done: 'volta às recomendações na próxima carga' },
   },
 };
 
@@ -186,7 +197,8 @@ function ListedGame({
 }: GameProps & { list: ListType }) {
   const titleId = useId();
   const { run, error } = useProfileAction(game, library, onDone);
-  const { title } = LISTS[list];
+  const { title, remove } = LISTS[list];
+  const status = remove ? `${game.name} ${remove.done}.` : `${game.name} saiu de ${title}.`;
   return (
     <ProfileGameCard game={game} titleId={titleId} error={error}>
       <Button
@@ -194,9 +206,9 @@ function ListedGame({
         variant="outline"
         disabled={busy}
         aria-describedby={titleId}
-        onClick={() => run({ kind: 'remove', list }, `${game.name} saiu de ${title}.`, onRemoved)}
+        onClick={() => run({ kind: 'remove', list }, status, onRemoved)}
       >
-        Tirar de {title}
+        {remove ? remove.label : `Tirar de ${title}`}
       </Button>
     </ProfileGameCard>
   );

@@ -198,6 +198,43 @@ describe('Recomendações (GET /recommendations)', () => {
     expect(list).not.toContain('celeste');
   });
 
+  it('o jogo ocultado sai da visão geral e de todas as páginas, e volta ao desfazer (B-107)', async () => {
+    await rate('hollow-knight', 5);
+    await rate('inside', 4);
+    // A visão geral, com o trilho, e todas as páginas de todas as listas.
+    const shown = async () => {
+      const overview = await recommendations();
+      const slugsOf = (items: readonly { game: { slug: string } }[]) =>
+        items.map(({ game }) => game.slug);
+      const all = [
+        ...slugsOf(overview.main.items),
+        ...overview.shelves.flatMap(({ items, more = [] }) => slugsOf([...items, ...more])),
+      ];
+      for (const key of ['main', ...overview.shelves.map(({ key }) => key)]) {
+        for (let page = 1; ; page++) {
+          const result = await listPage(key, `?page=${page}`);
+          all.push(...slugsOf(result.items));
+          if (!result.hasMore) break;
+        }
+      }
+      return { overview, all };
+    };
+    const before = await shown();
+    const hidden = before.overview.main.items[0]!.game.slug;
+
+    await helpers.as(jogadora).put(`/api/me/lists/dismissed/${hidden}`);
+    const after = await shown();
+    await helpers.as(jogadora).delete(`/api/me/lists/dismissed/${hidden}`);
+    const undone = await shown();
+
+    expect(before.all).toContain(hidden);
+    expect(after.all).not.toContain(hidden);
+    expect(after.overview.shelves.map(({ key }) => key)).toEqual(
+      before.overview.shelves.map(({ key }) => key),
+    );
+    expect(undone).toEqual(before);
+  });
+
   it('com só notas negativas, recorre aos mais populares', async () => {
     await rate('darkwood', 1);
 

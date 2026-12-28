@@ -71,6 +71,51 @@ describe('tracker', () => {
     expect(sessionStorage.getItem('penumbra:visita')).toBeNull();
   });
 
+  it('com o consentimento ao texto 1, não manda as ações novas no card (B-107)', () => {
+    setMetricsGate('allowed', 1);
+    track(pageView());
+    track({ kind: 'NOT_INTERESTED', game: 'hades', list: 'INTEREST', mode: 'BALANCED' });
+    track({ kind: 'PLAYED', game: 'hades', list: 'INTEREST', mode: 'BALANCED' });
+    track({
+      kind: 'ACTION_UNDONE',
+      game: 'hades',
+      action: 'PLAYED',
+      list: 'INTEREST',
+      mode: 'BALANCED',
+    });
+    track({ kind: 'WANT_TO_PLAY', game: 'hades', list: 'INTEREST', mode: 'BALANCED' });
+    flush();
+
+    expect(sent.mock.calls.flat(2).map((event) => event.kind)).toEqual([
+      'PAGE_VIEW',
+      'WANT_TO_PLAY',
+    ]);
+  });
+
+  it('um lote só com eventos que o texto aceito não cita não sai', () => {
+    setMetricsGate('allowed', 1);
+    track({ kind: 'NOT_INTERESTED', game: 'hades', list: 'INTEREST', mode: 'BALANCED' });
+    flush();
+
+    expect(sent).not.toHaveBeenCalled();
+  });
+
+  it('com o texto 2, ou sem conta, manda as ações no card', () => {
+    const dismissed: ProductEvent = {
+      kind: 'NOT_INTERESTED',
+      game: 'hades',
+      list: 'INTEREST',
+      mode: 'BALANCED',
+    };
+    for (const version of [2, null]) {
+      setMetricsGate('allowed', version);
+      track(dismissed);
+      flush();
+    }
+
+    expect(sent).toHaveBeenCalledTimes(2);
+  });
+
   it('o clique de saída sai na hora', () => {
     setMetricsGate('allowed');
     track({ kind: 'EXIT_CLICK', game: 'hades', exit: 'OFFICIAL_SITE' }, { now: true });

@@ -5,7 +5,8 @@ import { isUnauthorized } from '@/lib/api-client';
 import { getRecommendationOverview, getRecommendationPage, saveDiscoveryMode } from './api';
 
 // A ficha do jogo invalida esta chave, que cobre a visão geral e o "ver mais": o que o jogador
-// muda lá vale nas próximas listas.
+// muda lá vale nas próximas listas. As ações no card (B-107) a marcam como velha sem recarregar, e
+// a volta à aba também não recarrega: o painel com o "Desfazer" fica até a próxima carga da página.
 export const RECOMMENDATIONS_QUERY_KEY = ['recommendations'] as const;
 
 export function useRecommendationOverview(mode: DiscoveryMode, enabled = true) {
@@ -14,6 +15,7 @@ export function useRecommendationOverview(mode: DiscoveryMode, enabled = true) {
     queryFn: () => getRecommendationOverview(mode),
     // Ao trocar o modo, a lista anterior fica na tela até a nova chegar.
     placeholderData: keepPreviousData,
+    refetchOnWindowFocus: false,
     enabled,
   });
 }
@@ -24,6 +26,7 @@ export function useRecommendationPage(key: string, mode: DiscoveryMode, page: nu
     queryKey: [...RECOMMENDATIONS_QUERY_KEY, 'list', key, mode, page],
     queryFn: () => getRecommendationPage(key, mode, page),
     placeholderData: keepPreviousData,
+    refetchOnWindowFocus: false,
   });
 }
 

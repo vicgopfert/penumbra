@@ -1,6 +1,6 @@
 'use client';
 
-import type { DiscoveryMode, Recommendation } from '@indie/contracts';
+import type { DiscoveryMode, GameSummary, Recommendation } from '@indie/contracts';
 import { ArrowRight, Pause, Play } from 'lucide-react';
 import Link from 'next/link';
 import { type FocusEvent, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
@@ -13,6 +13,8 @@ import { CLICK_ONLY_ATTRIBUTE, GAME_SLUG_ATTRIBUTE } from '@/features/metrics/ga
 import { TrackedList } from '@/features/metrics/tracked-list';
 import { igdbImageUrl, igdbWideSrcSet } from '@/lib/igdb';
 import { cn } from '@/lib/utils';
+import { ActionPanel, CardActionButtons } from './card-action-controls';
+import { useCardActions } from './card-actions';
 import { GemBadge } from './gem-badge';
 import { listHref, listTitle } from './lists';
 import { ReasonTerms } from './reason-terms';
@@ -36,9 +38,12 @@ const positionLabel = (index: number) => `${POSITIONS[index] ?? `${index + 1}º`
 // de luz atravessa a seção.
 //
 // Sozinho, o palco passa ao jogo seguinte a cada 6 s, em ciclo. A troca para enquanto o mouse ou o
-// foco estão no palco ou na fila, recomeça a contar depois de cada troca, e não acontece com
-// "reduzir movimento". O botão de pausa atende ao critério de pausar o que se move sozinho (WCAG
-// 2.2.2).
+// foco estão no palco ou na fila e enquanto o palco mostra o painel de uma ação, recomeça a contar
+// depois de cada troca, e não acontece com "reduzir movimento". O botão de pausa atende ao critério
+// de pausar o que se move sozinho (WCAG 2.2.2).
+//
+// Abaixo do palco, as ações do jogo ativo (B-107), fora do aria-hidden e no Tab, com o nome do
+// jogo. Feita a ação, o painel ocupa o palco, e o item da fila mostra a versão curta dele.
 //
 // No fundo, a arte e as capturas do jogo ativo passam uma a uma, apagadas, como nas vitrines de loja.
 // Continuam passando com o mouse em cima, que é quando a pessoa olha o jogo; param com a pausa e
@@ -72,15 +77,19 @@ export function ForYouSpotlight({
   const slide = slideOf.game === active ? slideOf.slide : 0;
   const headingId = useId();
   const title = listTitle('main');
+  const stageItem = items[active] ?? items[0]!;
+  const firstStageButton = useRef<HTMLButtonElement>(null);
+  const stage = useCardActions(stageItem.game, 'MAIN', firstStageButton);
+  const stageDone = stage.done !== null;
 
   useEffect(() => {
-    if (!rotating || paused || hovered || focused) return;
+    if (!rotating || paused || hovered || focused || stageDone) return;
     const timer = setTimeout(
       () => setActive((index) => (index + 1) % items.length),
       STAGE_ROTATION_MS,
     );
     return () => clearTimeout(timer);
-  }, [rotating, paused, hovered, focused, active, items.length]);
+  }, [rotating, paused, hovered, focused, stageDone, active, items.length]);
 
   useEffect(() => {
     if (!sliding || paused) return;
@@ -114,13 +123,38 @@ export function ForYouSpotlight({
           onBlur={onBlur}
           className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_400px] xl:items-end xl:gap-10 min-[105rem]:grid-cols-[minmax(0,1fr)_460px] min-[105rem]:gap-16"
         >
-          <div
-            aria-hidden="true"
-            className="grid min-h-62.5 items-end md:min-h-75 xl:min-h-115 min-[105rem]:min-h-140"
-          >
-            {items.map((item, index) => (
-              <Spot key={item.game.slug} item={item} index={index} on={index === active} />
-            ))}
+          <div className="grid min-w-0 gap-4 xl:gap-5">
+            <div
+              aria-hidden="true"
+              className={cn(
+                'col-start-1 row-start-1 grid min-h-62.5 items-end md:min-h-75 xl:min-h-115 min-[105rem]:min-h-140',
+                stageDone && 'invisible',
+              )}
+            >
+              {items.map((item, index) => (
+                <Spot key={item.game.slug} item={item} index={index} on={index === active} />
+              ))}
+            </div>
+            <CardActionButtons
+              game={stageItem.game}
+              actions={stage}
+              variant="stage"
+              firstButton={firstStageButton}
+              leading={<StageLink game={stageItem.game} />}
+              className={cn(
+                'col-start-1 row-start-2 md:relative md:row-start-1 md:mb-1.5 md:ml-48 md:self-end md:justify-self-start xl:ml-70 min-[105rem]:ml-85',
+                stageDone && 'invisible',
+              )}
+            />
+            {stage.done && (
+              <ActionPanel
+                game={stageItem.game}
+                actions={stage}
+                done={stage.done}
+                size="stage"
+                className="col-start-1 row-span-2 row-start-1 md:row-span-1 xl:max-w-240"
+              />
+            )}
           </div>
           <Queue
             items={items}
@@ -190,7 +224,7 @@ function Spot({
             <ReasonTerms reason={reason} />
           </div>
         )}
-        <Button asChild className="mt-1.5 self-start has-[>svg]:px-5.5">
+        <Button asChild className="mt-1.5 self-start has-[>svg]:px-5.5 md:invisible">
           <Link href={href} tabIndex={-1}>
             Ver a ficha
             <ArrowRight aria-hidden />
@@ -198,6 +232,26 @@ function Spot({
         </Button>
       </div>
     </div>
+  );
+}
+
+// A partir de 768 px, o "Ver a ficha" do jogo ativo fica na linha das ações, no lugar do botão do
+// Spot, que só guarda o espaço. Como no Spot, fica fora do leitor de tela e do Tab, e o clique conta
+// para o jogo.
+function StageLink({ game }: { game: GameSummary }) {
+  return (
+    <span
+      aria-hidden="true"
+      {...{ [GAME_SLUG_ATTRIBUTE]: game.slug, [CLICK_ONLY_ATTRIBUTE]: '' }}
+      className="hidden md:contents"
+    >
+      <Button asChild className="has-[>svg]:px-5.5">
+        <Link href={`/jogos/${game.slug}`} tabIndex={-1}>
+          Ver a ficha
+          <ArrowRight aria-hidden />
+        </Link>
+      </Button>
+    </span>
   );
 }
 
@@ -263,60 +317,99 @@ function Queue({
         aria-label={title}
         className="enter-stagger relative -mx-gutter flex gap-2 overflow-x-auto px-gutter py-1 md:mx-0 md:px-0 xl:flex-col xl:gap-1 xl:overflow-visible xl:py-0"
       >
-        {items.map(({ game, reason, gem }, index) => {
-          const on = index === active;
-          const dateId = `${id}-${index}`;
-          const aboutId = `${id}-${index}-about`;
-          const about = [
-            releaseBadgeLabel(game),
-            gem && 'Pérola escondida',
-            reason && reasonSentence(reason),
-          ]
-            .filter(Boolean)
-            .join('. ');
-          return (
-            <li
-              key={game.slug}
-              {...{ [GAME_SLUG_ATTRIBUTE]: game.slug }}
-              className="w-24 shrink-0 md:w-28 xl:w-auto"
-            >
-              <Link
-                href={`/jogos/${game.slug}`}
-                aria-label={game.name}
-                aria-describedby={about ? `${dateId} ${aboutId}` : dateId}
-                data-on={on || undefined}
-                onMouseEnter={() => onActivate(index)}
-                onFocus={() => onActivate(index)}
-                className="group/queue flex flex-col gap-2 rounded-2xl p-1.5 text-mist transition-[background-color,color] duration-160 hover:bg-white/4 hover:text-light data-on:bg-white/4 data-on:text-light data-on:shadow-[inset_3px_0_0_var(--color-lume)] xl:grid xl:grid-cols-[28px_56px_minmax(0,1fr)] xl:items-center xl:gap-3.5 xl:px-3 xl:py-2.5"
-              >
-                <span
-                  aria-hidden="true"
-                  className="hidden font-display text-xl font-semibold text-[#4a4a66] tabular-nums transition-colors duration-160 group-data-on/queue:text-lume xl:block"
-                >
-                  {String(index + 1).padStart(2, '0')}
-                </span>
-                <span className="block brightness-70 transition-[filter,translate] duration-280 ease-out-soft group-hover/queue:brightness-100 group-data-on/queue:brightness-100 motion-safe:group-hover/queue:-translate-y-0.5 motion-safe:group-data-on/queue:-translate-y-0.5 [&_img]:rounded-lg [&>div]:rounded-lg">
-                  <GameCover name={game.name} coverImageId={game.coverImageId} size="fluid" />
-                </span>
-                <span className="flex min-w-0 flex-col gap-1">
-                  <span className="line-clamp-2 text-xs leading-[1.3] font-semibold xl:line-clamp-1 xl:text-[0.9375rem] xl:leading-normal">
-                    {game.name}
-                  </span>
-                  <span id={dateId} className="text-xs text-ash tabular-nums max-xl:sr-only">
-                    {releaseDate(game)}
-                  </span>
-                  {about && (
-                    <span id={aboutId} className="sr-only">
-                      {about}
-                    </span>
-                  )}
-                </span>
-              </Link>
-            </li>
-          );
-        })}
+        {items.map((item, index) => (
+          <QueueItem
+            key={item.game.slug}
+            item={item}
+            index={index}
+            on={index === active}
+            idPrefix={`${id}-${index}`}
+            onActivate={onActivate}
+          />
+        ))}
       </ul>
     </div>
+  );
+}
+
+// Feita a ação, o item fica no lugar, escondido, e a versão curta do painel o cobre.
+function QueueItem({
+  item: { game, reason, gem },
+  index,
+  on,
+  idPrefix,
+  onActivate,
+}: {
+  item: Recommendation;
+  index: number;
+  on: boolean;
+  idPrefix: string;
+  onActivate: (index: number) => void;
+}) {
+  const link = useRef<HTMLAnchorElement>(null);
+  const actions = useCardActions(game, 'MAIN', link);
+  const { done } = actions;
+  const dateId = idPrefix;
+  const aboutId = `${idPrefix}-about`;
+  const about = [
+    releaseBadgeLabel(game),
+    gem && 'Pérola escondida',
+    reason && reasonSentence(reason),
+  ]
+    .filter(Boolean)
+    .join('. ');
+  return (
+    <li
+      {...{ [GAME_SLUG_ATTRIBUTE]: game.slug }}
+      className="relative w-24 shrink-0 md:w-28 xl:w-auto"
+    >
+      <Link
+        ref={link}
+        inert={!!done}
+        href={`/jogos/${game.slug}`}
+        aria-label={game.name}
+        aria-describedby={about ? `${dateId} ${aboutId}` : dateId}
+        data-on={on || undefined}
+        onMouseEnter={() => onActivate(index)}
+        onFocus={() => onActivate(index)}
+        className={cn(
+          'group/queue flex flex-col gap-2 rounded-2xl p-1.5 text-mist transition-[background-color,color] duration-160 hover:bg-white/4 hover:text-light data-on:bg-white/4 data-on:text-light data-on:shadow-[inset_3px_0_0_var(--color-lume)] xl:grid xl:grid-cols-[28px_56px_minmax(0,1fr)] xl:items-center xl:gap-3.5 xl:px-3 xl:py-2.5',
+          done && 'invisible',
+        )}
+      >
+        <span
+          aria-hidden="true"
+          className="hidden font-display text-xl font-semibold text-[#4a4a66] tabular-nums transition-colors duration-160 group-data-on/queue:text-lume xl:block"
+        >
+          {String(index + 1).padStart(2, '0')}
+        </span>
+        <span className="block brightness-70 transition-[filter,translate] duration-280 ease-out-soft group-hover/queue:brightness-100 group-data-on/queue:brightness-100 motion-safe:group-hover/queue:-translate-y-0.5 motion-safe:group-data-on/queue:-translate-y-0.5 [&_img]:rounded-lg [&>div]:rounded-lg">
+          <GameCover name={game.name} coverImageId={game.coverImageId} size="fluid" />
+        </span>
+        <span className="flex min-w-0 flex-col gap-1">
+          <span className="line-clamp-2 text-xs leading-[1.3] font-semibold xl:line-clamp-1 xl:text-[0.9375rem] xl:leading-normal">
+            {game.name}
+          </span>
+          <span id={dateId} className="text-xs text-ash tabular-nums max-xl:sr-only">
+            {releaseDate(game)}
+          </span>
+          {about && (
+            <span id={aboutId} className="sr-only">
+              {about}
+            </span>
+          )}
+        </span>
+      </Link>
+      {done && (
+        <ActionPanel
+          game={game}
+          actions={actions}
+          done={done}
+          size="queue"
+          className="absolute inset-0"
+        />
+      )}
+    </li>
   );
 }
 

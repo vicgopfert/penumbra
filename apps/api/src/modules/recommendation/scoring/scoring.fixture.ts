@@ -1,4 +1,4 @@
-import { FeatureType, type ListType, ReleaseStatus } from '../../../generated/prisma/client';
+import { FeatureType, ReleaseStatus } from '../../../generated/prisma/client';
 import {
   buildContentIndex,
   type ContentIndex,
@@ -6,7 +6,7 @@ import {
   type IndexedGame,
 } from '../content-index';
 import { readTfidfConfig } from '../tfidf';
-import type { Interaction } from './profile';
+import type { Interaction, ProfileListType } from './profile';
 import type { ReviewSummary } from './quality';
 import { readScoringConfig, type ScoringConfig } from './scoring-config';
 import type { ScoredCandidates } from './score';
@@ -335,7 +335,7 @@ export function rated(
   index: ContentIndex,
   slug: string,
   score: number | null,
-  lists: ListType[] = [],
+  lists: ProfileListType[] = [],
   likedAt: number | null = null,
 ): Interaction {
   return { gameId: gameId(slug), slug, score, lists, vector: gameOf(index, slug), likedAt };

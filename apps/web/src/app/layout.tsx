@@ -6,6 +6,7 @@ import { SiteHeader } from '@/components/site-header';
 import { displayFont, sansFont } from '@/config/fonts';
 import { siteConfig } from '@/config/site';
 import { EmailConfirmationBanner } from '@/features/auth/email-confirmation-banner';
+import { ConsentUpdateBanner } from '@/features/metrics/consent-update-banner';
 import { cn } from '@/lib/utils';
 import { Providers } from './providers';
 import './globals.css';
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Providers>
           <SiteHeader />
           <EmailConfirmationBanner />
+          <ConsentUpdateBanner />
           {children}
           <SiteFooter />
         </Providers>

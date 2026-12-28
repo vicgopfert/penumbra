@@ -86,8 +86,11 @@ describe('Jogos semelhantes (GET /games/:slug/similar)', () => {
     const jogadora = await helpers.register('jogadora@example.com');
     const outra = await helpers.register('outra@example.com');
     await helpers.as(jogadora).put('/api/me/ratings/ori', { score: 5 });
+    // O jogo ocultado continua entre os semelhantes da ficha, iguais para todos (B-107).
+    await helpers.as(jogadora).put('/api/me/lists/dismissed/dead-cells');
 
     const anonymous = await similar('hollow-knight');
+    expect(anonymous.items.map(({ game }) => game.slug)).toContain('dead-cells');
 
     expect(await similar('hollow-knight', helpers.as(jogadora).get)).toEqual(anonymous);
     expect(await similar('hollow-knight', helpers.as(outra).get)).toEqual(anonymous);

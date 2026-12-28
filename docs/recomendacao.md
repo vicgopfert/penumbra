@@ -1968,5 +1968,149 @@ prateleiras por jogo, cujas capas mostram os atributos.
   - O "Como funciona" mostra o parágrafo novo.
   - Não houve rolagem lateral.
 - **R5, taxa de clique da principal (só descritivo):** janela de antes do deploy do B-109
-  (18/12/2026) ao deploy do B-106, e janela do mesmo tamanho depois, por `events:report`; fica
-  registrada aqui depois da janela de depois.
+  (18/12/2026) ao deploy do B-106 (21/12/2026, merge às 17:15 UTC), e janela do mesmo tamanho
+  depois, por `events:report`; fica registrada aqui depois da janela de depois. As duas janelas têm
+  cerca de 3 dias, e a de depois termina em 24/12/2026, véspera de Natal, então o tráfego pode ser
+  atípico. O número continua só descritivo.
+
+**Produção (21/12/2026, depois do PR #135).** Conta do autor, nos três modos pelo parâmetro da
+consulta, sem mudar o modo gravado: a visão geral e todas as páginas de todas as listas (95 páginas
+por modo) sem nenhum jogo sem motivo; todas as âncoras entre os 11 jogos curtidos da conta, nunca o
+próprio jogo, no máximo 2 e sem repetição. Nas capas que mostram a âncora, 186, 197 e 194 de 208
+têm âncora (Mais conhecidos, Só pelo seu gosto e Fora do óbvio). Na tela, a 375 e 768 px com toque,
+o motivo com 35 px em todas as prateleiras, inclusive em "Porque você curte Romance", que mistura
+âncora e atributos; nas prateleiras "Porque você gostou de", os atributos. A 1280 px, a faixa do
+hover com "Parecido com" e o nome cortado. O palco com a linha "Parecido com" acima do
+"Recomendado por", a fila com o motivo na descrição, o cartão do "ver mais" com a linha e o "Como
+funciona" com o parágrafo novo; sem rolagem lateral.
+
+## Ações no card (B-107)
+
+Decisão do autor D1 (24/11/2026) e D3: "Não me interessa" só tira o jogo dos candidatos, sem peso
+no perfil. O plano foi aprovado em 22/12/2026, com as decisões 1 a 10 como recomendadas, a decisão
+11 na opção (b) e os critérios A1 a A4, mais cinco ajustes do autor:
+- o inventário de `ListEntry`;
+- o mesmo jogo em vários lugares da página;
+- o comportamento do palco;
+- a conferência em produção feita pelo autor;
+- a vigência e o histórico em `legal.ts`.
+
+As regras e os critérios foram gravados em 22/12/2026, às 23:07:55 UTC, antes de medir.
+
+- **As três ações:**
+  - "Quero jogar" e a nota já existiam na ficha e usam as mesmas rotas (`PUT/DELETE
+    /me/lists/:lista/:slug` e `/me/ratings/:slug`).
+  - "Não me interessa" é o valor novo `DISMISSED` em `ListType`, pela rota de listas que já
+    existia (`PUT/DELETE /me/lists/dismissed/:slug`), e entra na matriz de posse (B-30).
+  - As três tiram o jogo dos candidatos. Só o "Quero jogar" (+0,5) e a nota (nota − 3) mudam o
+    perfil.
+- **O jogo ocultado só sai dos candidatos:**
+  - não vira interação, não tem peso, não é âncora (B-106) e não conta como curtido;
+  - não conta como biblioteca para pular a partida a frio nem para o "perfil vazio";
+  - sai dos jogos da partida a frio.
+  - O catálogo, as coleções e a ficha continuam mostrando o jogo. Os semelhantes da ficha não mudam,
+    porque são iguais para todos (F-17).
+- **Regra das marcas** (`EXCLUSIVE_LISTS` no repositório da biblioteca):
+  - ocultar exclui qualquer outra marca do jogo: apaga a nota e o tira de "Favoritos",
+    "Concluídos" e "Quero jogar";
+  - qualquer marca nova (uma nota ou outra lista) tira o jogo de "Ocultados".
+  - O filtro de `interactionsOf`, que ignora os jogos ocultados, fica como defesa, mesmo que a
+    regra já impeça um jogo ocultado com outra marca.
+- **Onde as ações aparecem** (decisão 2(a)):
+  - no palco, três botões ao lado de "Ver a ficha", com o nome do jogo no nome acessível (ajuste do
+    autor, 28/12/2026: só o ícone, abrindo com o texto no hover e no foco; abaixo de 768 px, em
+    três colunas abaixo do palco);
+  - na Linha do "ver mais", uma barra de três botões no fim do card;
+  - nas capas das prateleiras, o botão "⋯" ("Ações para" o jogo), no canto superior direito, com
+    um menu das três ações. No toque, fica sempre visível; com mouse, aparece no hover e no foco.
+  - Ficam sem ações a prévia da página inicial e a do "experimentar", que não têm conta.
+- **"Já joguei"** (decisão 5): a nota de 1 a 5 é obrigatória, e "Terminei", opcional, grava em
+  "Concluídos". Só grava em "Salvar": clicar na estrela não grava sozinho. Não aparece em jogo
+  "Em breve"; o acesso antecipado mantém a ação.
+- **O painel do "Desfazer"** (decisão 3(a)):
+  - Depois da ação, o card é trocado, no mesmo lugar e na mesma altura, por um painel com o ícone
+    da ação, a frase e o botão "Desfazer", que recebe o foco.
+  - Não há prazo: o painel fica até a próxima carga (WCAG 2.2.1).
+  - Todas as ocorrências do jogo na página (palco, fila, prateleiras, trilho, "ver mais") mostram
+    o painel, sem nova consulta, e o "Desfazer" de qualquer uma restaura todas.
+  - No palco, o painel ocupa o palco (até 960 px de largura a partir de 1280 px), a troca
+    automática fica parada enquanto ele aparece, e depois do "Desfazer" o foco volta ao botão que
+    abriu a ação.
+- **Recarga** (decisão 4): a lista na tela não é pedida de novo; o cache fica marcado como velho. A
+  carga seguinte (outra página, troca de modo ou volta à página) já vem sem o jogo.
+- **Desvio do backlog, aprovado pelo autor:** o backlog previa "Desfazer" por alguns segundos e a
+  lista recarregada na hora. Ficou o painel sem prazo (decisão 3(a)) e a lista sem recarga
+  (decisão 4).
+- **Perfil** (decisão 7): a seção "Ocultados (N)", depois de "Quero jogar", com "Mostrar nas
+  recomendações" em cada jogo.
+- **Contrato e deploy** (decisão 9): `lists.DISMISSED` tem padrão vazio, porque a Vercel publica
+  antes do Render. Nos minutos entre os dois deploys, "Não me interessa" responde 400 e mostra o
+  erro no card; o intervalo foi aceito.
+
+**Alerta: o "Desfazer" não devolve uma nota apagada ao ocultar.** Ocultar apaga a nota e as outras
+marcas do jogo, e o "Desfazer" só tira a marca de "Ocultados". Hoje isso não acontece, porque os
+cards só trazem jogos sem marca: um jogo com nota ou em lista já não é candidato. Qualquer
+superfície futura com "Não me interessa" num jogo já marcado precisa tratar isso antes, por
+exemplo confirmando com a pessoa ou guardando a nota para o desfazer.
+
+### Inventário de `ListEntry`
+
+Todo código que lê `ListEntry` ou as listas da biblioteca, com o comportamento de `DISMISSED` e o
+teste que o cobre (ajuste 1 do autor):
+
+| Ponto | Comportamento do jogo ocultado | Teste |
+| --- | --- | --- |
+| `interactionsOf` | Ignorado | `profile.spec` |
+| Vetor do perfil e pesos | Não mudam | `profile.spec`, `generate-recommendations.use-case.spec` |
+| Âncoras (B-106) | Nem âncora nem curtido, mesmo com nota e nos favoritos | `generate-recommendations.use-case.spec` |
+| Candidatos | Excluído, sem mudar as prateleiras nem a ordem dos outros | `recommend.spec`, `generate-recommendations.use-case.spec`, `recommendations.e2e` |
+| Lista de populares | Excluído | `recommend.spec`, `generate-recommendations.use-case.spec` |
+| "Perfil vazio" e pular a partida a frio | Só ocultados conta como vazio | `generate-recommendations.use-case.spec` |
+| Jogos da partida a frio | Excluído | `me.e2e` |
+| Regra das marcas | Ocultar tira a nota e as outras listas; qualquer marca nova tira de "Ocultados" | `library.service.spec`, `me.e2e` |
+| Biblioteca do perfil e estado do jogo na ficha (`/me/library`) | `DISMISSED` à parte, com padrão vazio | `me.e2e`, `ownership.e2e`, `library-contracts.spec` |
+| Importação do "experimentar" | Não tira de "Ocultados" nem põe em "Quero jogar" | `try-without-account.e2e` |
+| Jogos semelhantes da ficha | Não mudam | `similar-games.e2e` |
+| Perfil na web | Seção "Ocultados", fora do "perfil vazio" | `profile-view.spec` |
+| Exclusão da conta | Os ocultados saem com a conta, e só os dela | `account-deletion.e2e` |
+| Prévia do "experimentar" | Não lê a biblioteca | — |
+| Exportação | Não existe | — |
+
+### Medição (22 e 23/12/2026)
+
+Nos 400 perfis da semente 71 e nos três modos, no banco local, com o build da `main` e o da versão
+do B-107. As medições começaram às 23:29:52 UTC de 22/12, depois dos critérios gravados.
+
+- **A1, perfis sem ocultados não mudam:** 56.515 de 56.515 respostas iguais (as visões gerais e
+  todas as páginas de todas as listas, as prévias e os semelhantes de 1.000 jogos). Os arquivos da
+  foto de antes e de depois são idênticos byte a byte. Critério atendido.
+- **A2, o jogo ocultado some:** em 100 perfis por avaliações nos três modos (300 pares), o 1º jogo
+  da principal aparecia antes em todos e, ocultado, não apareceu em nenhum: nem na visão geral, com
+  o trilho, nem em nenhuma página de nenhuma lista. 300 de 300. Critério atendido.
+- **A3, o desfazer volta ao que era:** tirada a marca, 14.082 de 14.082 respostas iguais às de
+  antes, nos 300 pares. Critério atendido.
+- **A4, sem peso no perfil:** com o jogo ocultado, as chaves das prateleiras ficaram as mesmas nos
+  300 pares. Um teste unitário confirma o vetor do perfil idêntico, e os testes do inventário
+  confirmam que em nenhum ponto o jogo ocultado conta como interação, âncora ou biblioteca. Critério
+  atendido.
+- **Tempo da visão geral (só registro), mediana antes e depois:** Mais conhecidos 27,2 → 28,8 ms,
+  Só pelo seu gosto 23,3 → 24,5 ms e Fora do óbvio 26,7 → 28,0 ms.
+- **No navegador** (23/12/2026), com uma conta de teste local, a 375, 768, 1280, 1920 e 2560 px,
+  com toque, mouse e teclado:
+  - Um jogo em 8 lugares da página: a ação mostrou o painel em todos, e o "Desfazer" pela fila
+    restaurou todos, com o foco no item da fila. Nenhuma recomendação foi pedida de novo.
+  - No palco, o foco vai ao "Desfazer"; a troca automática ficou parada por 14 s com o painel
+    visível; depois do "Desfazer", o foco volta ao botão da ação.
+  - O painel tem a altura do que substitui: a seção do palco (713 px), o item da fila (99,3 px), o
+    card do "ver mais" (265,4 px) e a capa no toque (295 px a 375, 305 px a 768). A altura da
+    página não muda.
+  - O menu "⋯": o Tab chega a ele, o Enter abre no primeiro item, as setas percorrem os itens, e o
+    Esc fecha e devolve o foco. Em jogo "Em breve", tem só 2 itens. Nenhum selo coberto, em 70
+    capas com selo por largura; o caso mais apertado ("Acesso antecipado" a 1280 px) tem 8 px de
+    folga.
+  - O "Já joguei" pelo teclado: "Salvar" fica desabilitado até haver nota.
+  - Dois ajustes saíram da conferência: o painel do palco limitado a 960 px a partir de 1280 px, e
+    os ícones da barra do "ver mais" alinhados no topo quando o rótulo quebra a 375 px.
+  - O perfil: "Ocultados (1)", "Mostrar nas recomendações" lido com o nome do jogo, e o jogo de
+    volta às recomendações, a 1280 px pelo teclado e a 375 px no toque, com o botão de 44 px.
+  - Nenhuma rolagem lateral.

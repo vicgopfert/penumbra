@@ -1,4 +1,4 @@
-import type { Recommendation, RecommendationShelf } from '@indie/contracts';
+import type { Recommendation, RecommendationOverview, RecommendationShelf } from '@indie/contracts';
 import { NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { DiscoveryMode, ListType } from '../../generated/prisma/client';
 import type { CatalogRepository } from '../catalog/catalog.repository';
@@ -61,6 +61,12 @@ const withoutMore = ({ more, ...shelf }: RecommendationShelf) => {
 };
 
 const slugOf = (id: string) => id.replace(/^g-/, '');
+
+// As âncoras de todos os jogos da visão geral, com o trilho.
+const shownSlugsOfAnchors = ({ main, shelves }: RecommendationOverview) =>
+  [...main.items, ...shelves.flatMap(({ items, more = [] }) => [...items, ...more])].flatMap(
+    ({ reason }) => reason?.anchors.map(({ slug }) => slug) ?? [],
+  );
 
 // O banco: o estado do usuário e os jogos, com os atributos de cada um.
 class FakeRepository implements Pick<
@@ -242,6 +248,87 @@ describe('GenerateRecommendationsUseCase', () => {
 
     expect(anchors.length).toBeGreaterThan(0);
     expect(new Set(anchors)).toEqual(new Set(['hades']));
+  });
+
+  describe('jogos ocultados (B-107)', () => {
+    const dismiss = (slug: string) => list(slug, ListType.DISMISSED);
+    const undismiss = (slug: string) => {
+      repository.state.listEntries = repository.state.listEntries.filter(
+        ({ gameId: id, listType }) => !(id === gameId(slug) && listType === ListType.DISMISSED),
+      );
+    };
+    // A visão geral, com o trilho, e todas as páginas de todas as listas.
+    const everything = async () => {
+      const overview = await execute();
+      const pages = [];
+      for (const key of ['main', ...overview.shelves.map(({ key }) => key)]) {
+        for (let page = 1; ; page++) {
+          const result = await pageOf(key, page);
+          pages.push(result);
+          if (!result.hasMore) break;
+        }
+      }
+      return { overview, pages };
+    };
+    const shownSlugs = ({ overview, pages }: Awaited<ReturnType<typeof everything>>) => [
+      ...overview.main.items.map(({ game }) => game.slug),
+      ...overview.shelves.flatMap(({ items, more = [] }) =>
+        [...items, ...more].map(({ game }) => game.slug),
+      ),
+      ...pages.flatMap(({ items }) => items.map(({ game }) => game.slug)),
+    ];
+
+    it('só com jogos ocultados, indica a partida a frio: eles não contam como biblioteca', async () => {
+      dismiss('hades');
+
+      expect((await execute()).basis).toBe('empty');
+    });
+
+    it('o jogo ocultado sai da visão geral e de todas as páginas, com as mesmas prateleiras, e volta ao desfazer', async () => {
+      rate('dead-cells', 5);
+      rate('celeste', 4);
+      const before = await everything();
+      const hidden = before.overview.main.items[0]!.game.slug;
+
+      dismiss(hidden);
+      const after = await everything();
+      undismiss(hidden);
+      const undone = await everything();
+
+      expect(shownSlugs(before)).toContain(hidden);
+      expect(shownSlugs(after)).not.toContain(hidden);
+      expect(after.overview.shelves.map(({ key }) => key)).toEqual(
+        before.overview.shelves.map(({ key }) => key),
+      );
+      expect(undone).toEqual(before);
+    });
+
+    it('o jogo ocultado não pesa no perfil nem é âncora ou jogo curtido, mesmo com nota e nos favoritos', async () => {
+      rate('dead-cells', 5);
+      dismiss('hades');
+      const onlyHidden = await everything();
+      rate('hades', 5);
+      list('hades', ListType.FAVORITE);
+      const withRatingAndFavorite = await everything();
+
+      expect(withRatingAndFavorite).toEqual(onlyHidden);
+      const anchors = shownSlugsOfAnchors(withRatingAndFavorite.overview);
+      expect(anchors).not.toContain('hades');
+      expect(withRatingAndFavorite.overview.shelves.map(({ key }) => key)).not.toContain(
+        'game:hades',
+      );
+    });
+
+    it('na lista de populares, o jogo ocultado também sai', async () => {
+      rate('hades', 1);
+      const before = await execute();
+      const hidden = before.main.items[0]!.game.slug;
+      dismiss(hidden);
+      const after = await execute();
+
+      expect(before.basis).toBe('popular');
+      expect(after.main.items.map(({ game }) => game.slug)).not.toContain(hidden);
+    });
   });
 
   it('só com preferências, ou na lista de populares, o motivo fica sem âncora', async () => {

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiError, sampleUser, stubFetch } from '@/test/fetch';
 import { renderWithQuery } from '@/test/render';
 import { MetricsProvider } from './metrics-provider';
-import { flush, resetMetricsForTests } from './tracker';
+import { flush, resetMetricsForTests, track } from './tracker';
 import { sendEvents } from './transport';
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/jogos/celeste' }));
@@ -40,6 +40,24 @@ describe('MetricsProvider', () => {
       flush();
       expect(sent).toHaveBeenCalled();
     });
+  });
+
+  it('com o consentimento ao texto 1, manda a página vista e não as ações novas no card (B-107)', async () => {
+    stubFetch(() =>
+      Response.json({
+        ...sampleUser,
+        usageMetricsConsentAt: '2026-11-25T15:00:00Z',
+        usageMetricsConsentVersion: 1,
+      }),
+    );
+    renderWithQuery(<MetricsProvider />);
+    track({ kind: 'NOT_INTERESTED', game: 'celeste', list: 'MAIN', mode: 'BALANCED' });
+
+    await waitFor(() => {
+      flush();
+      expect(sent).toHaveBeenCalled();
+    });
+    expect(sent.mock.calls.flat(2).map((event) => event.kind)).toEqual(['PAGE_VIEW']);
   });
 
   it('com conta e sem consentimento, não manda nada', async () => {

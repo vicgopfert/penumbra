@@ -8,6 +8,11 @@ export const legalConfig = {
   contactEmail: 'penumbraindie@gmail.com',
   privacyHistory: [
     {
+      date: '2026-12-28',
+      change:
+        'Ações nos cards das recomendações: os jogos ocultados com "Não me interessa" na biblioteca e, nas métricas de uso, o "Já joguei" (sem a nota), o "Não me interessa" e o "Desfazer". A permissão das métricas de uso passou a guardar a versão do texto aceito; quem aceitou o texto anterior vê a pergunta de novo, e até responder vale o texto anterior, sem essas ações.',
+    },
+    {
       date: '2026-11-30',
       change:
         'Experimentar sem conta: as escolhas, que não são gravadas, o limite de prévias por IP e as métricas da página.',

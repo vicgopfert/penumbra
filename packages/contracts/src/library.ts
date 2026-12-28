@@ -19,10 +19,11 @@ export const RatingSchema = z.object({ score: RatingScoreSchema, updatedAt: z.is
 
 export type Rating = z.infer<typeof RatingSchema>;
 
-export const LIST_TYPES = ['FAVORITE', 'COMPLETED', 'WANT_TO_PLAY'] as const;
+// DISMISSED é o "Não me interessa" (B-107): só tira o jogo das recomendações, sem peso no perfil.
+export const LIST_TYPES = ['FAVORITE', 'COMPLETED', 'WANT_TO_PLAY', 'DISMISSED'] as const;
 
 export const ListTypeSchema = z.enum(LIST_TYPES, {
-  error: 'Lista deve ser FAVORITE, COMPLETED ou WANT_TO_PLAY.',
+  error: 'Lista deve ser FAVORITE, COMPLETED, WANT_TO_PLAY ou DISMISSED.',
 });
 
 export type ListType = z.infer<typeof ListTypeSchema>;
@@ -32,11 +33,12 @@ export const LIST_PARAMS = {
   favorite: 'FAVORITE',
   completed: 'COMPLETED',
   'want-to-play': 'WANT_TO_PLAY',
+  dismissed: 'DISMISSED',
 } as const satisfies Record<string, ListType>;
 
 export const ListParamSchema = z
   .enum(Object.keys(LIST_PARAMS) as [keyof typeof LIST_PARAMS], {
-    error: 'Lista deve ser favorite, completed ou want-to-play.',
+    error: 'Lista deve ser favorite, completed, want-to-play ou dismissed.',
   })
   .transform((list) => LIST_PARAMS[list]);
 
@@ -60,6 +62,8 @@ export const LibrarySchema = z.object({
     FAVORITE: z.array(LibraryListEntrySchema),
     COMPLETED: z.array(LibraryListEntrySchema),
     WANT_TO_PLAY: z.array(LibraryListEntrySchema),
+    // Padrão vazio: a web é publicada antes da API.
+    DISMISSED: z.array(LibraryListEntrySchema).default([]),
   }),
 });
 

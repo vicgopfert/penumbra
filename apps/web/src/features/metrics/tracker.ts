@@ -1,4 +1,5 @@
 import {
+  consentCovers,
   type DiscoveryMode,
   PRODUCT_EVENTS_MAX,
   type ProductEvent,
@@ -15,13 +16,16 @@ const FLUSH_DELAY_MS = 1000;
 const QUEUE_MAX = 100;
 
 let gate: MetricsGate = 'pending';
+// A versão do texto aceito pela conta; null sem conta, quando os eventos são anônimos.
+let consentVersion: number | null = null;
 let queue: ProductEvent[] = [];
 let timer: ReturnType<typeof setTimeout> | undefined;
 let lastRecommendation:
   { game: string; list: RecommendationListKind; mode: DiscoveryMode | null } | undefined;
 
-export function setMetricsGate(next: MetricsGate) {
+export function setMetricsGate(next: MetricsGate, acceptedVersion: number | null = null) {
   gate = next;
+  consentVersion = acceptedVersion;
   if (gate === 'blocked') queue = [];
   if (gate === 'allowed') schedule();
 }
@@ -48,8 +52,12 @@ export function flush() {
   clearTimeout(timer);
   timer = undefined;
   if (gate !== 'allowed' || queue.length === 0) return;
-  const events = withVisitStart(queue);
+  const version = consentVersion;
+  const covered =
+    version === null ? queue : queue.filter(({ kind }) => consentCovers(kind, version));
   queue = [];
+  if (covered.length === 0) return;
+  const events = withVisitStart(covered);
   for (let start = 0; start < events.length; start += PRODUCT_EVENTS_MAX) {
     sendEvents(events.slice(start, start + PRODUCT_EVENTS_MAX));
   }
@@ -71,6 +79,7 @@ export function resetMetricsForTests() {
   clearTimeout(timer);
   timer = undefined;
   gate = 'pending';
+  consentVersion = null;
   queue = [];
   lastRecommendation = undefined;
 }

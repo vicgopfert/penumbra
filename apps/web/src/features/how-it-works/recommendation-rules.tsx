@@ -25,13 +25,19 @@ export function RecommendationSection({ numbers }: { numbers: RecommendationNumb
           é neutra. Estar em favoritos, concluídos ou &ldquo;quero jogar&rdquo; também soma. Os
           gostos que você escolhe no início entram no perfil do mesmo jeito.
         </p>
+        <p>
+          Nas recomendações, cada jogo tem três ações: &ldquo;Quero jogar&rdquo; o guarda nessa
+          lista; &ldquo;Já joguei&rdquo; pede uma nota de 1 a 5 e, se você quiser, o põe nos
+          concluídos; e &ldquo;Não me interessa&rdquo; só tira o jogo das recomendações, sem mudar o
+          seu perfil. Os jogos ocultados ficam no seu perfil, de onde voltam quando você quiser.
+        </p>
       </Subsection>
       <Subsection title="A afinidade">
         <p>
           A afinidade compara o seu perfil com cada jogo: mede o quanto os dois apontam para os
           mesmos atributos, de 0 a 1, sem depender de quantos atributos cada um tem (é o cosseno
-          entre os dois). Só entram os jogos que você ainda não avaliou nem guardou, e com pelo
-          menos um atributo a favor do seu gosto.
+          entre os dois). Só entram os jogos que você ainda não avaliou, guardou nem ocultou, e com
+          pelo menos um atributo a favor do seu gosto.
         </p>
       </Subsection>
       <Subsection title="Os três modos">

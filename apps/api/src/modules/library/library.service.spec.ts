@@ -90,6 +90,7 @@ class FakeLibrary implements Pick<
   }
 
   upsertRating(_userId: string, gameId: string, score: number) {
+    this.lists.delete(`${gameId}:DISMISSED`);
     this.ratings.set(gameId, score);
     return Promise.resolve({ score, updatedAt: new Date('2026-11-02T12:00:00Z') });
   }
@@ -99,8 +100,14 @@ class FakeLibrary implements Pick<
     return Promise.resolve();
   }
 
-  addToList(_userId: string, gameId: string, listType: ListType, exclusive: ListType[]) {
-    for (const other of exclusive) this.lists.delete(`${gameId}:${other}`);
+  addToList(
+    _userId: string,
+    gameId: string,
+    listType: ListType,
+    exclusive: { lists: ListType[]; rating: boolean },
+  ) {
+    if (exclusive.rating) this.ratings.delete(gameId);
+    for (const other of exclusive.lists) this.lists.delete(`${gameId}:${other}`);
     this.lists.add(`${gameId}:${listType}`);
     return Promise.resolve(
       [...this.lists]
@@ -255,6 +262,25 @@ describe('LibraryService', () => {
       expect(await service.addToList('u1', 'celeste', 'WANT_TO_PLAY')).toEqual({
         lists: ['FAVORITE', 'WANT_TO_PLAY'],
       });
+    });
+
+    it('ocultar tira qualquer outra marca, e qualquer marca nova tira de "ocultados" (B-107)', async () => {
+      await service.rate('u1', 'celeste', 4);
+      await service.addToList('u1', 'celeste', 'FAVORITE');
+      await service.addToList('u1', 'celeste', 'COMPLETED');
+
+      expect(await service.addToList('u1', 'celeste', 'DISMISSED')).toEqual({
+        lists: ['DISMISSED'],
+      });
+      expect(library.ratings.size).toBe(0);
+      for (const list of ['FAVORITE', 'COMPLETED', 'WANT_TO_PLAY'] as const) {
+        await service.addToList('u1', 'celeste', 'DISMISSED');
+        expect(await service.addToList('u1', 'celeste', list)).toEqual({ lists: [list] });
+        await service.removeFromList('u1', 'celeste', list);
+      }
+      await service.addToList('u1', 'celeste', 'DISMISSED');
+      await service.rate('u1', 'celeste', 2);
+      expect(await service.findGameState('u1', 'celeste')).toMatchObject({ lists: [] });
     });
 
     it('não põe em lista o jogo fora do catálogo, mas tira', async () => {

@@ -26,7 +26,13 @@ export class AuthService {
   // O e-mail chega normalizado pelo schema de entrada. O cadastro já abre a sessão, e a conta
   // funciona antes de o e-mail ser confirmado.
   async register(
-    { email, displayName, password, usageMetricsConsent }: RegisterInput,
+    {
+      email,
+      displayName,
+      password,
+      usageMetricsConsent,
+      usageMetricsConsentVersion,
+    }: RegisterInput,
     now = new Date(),
   ) {
     const user = await this.users.createIfEmailFree({
@@ -34,6 +40,8 @@ export class AuthService {
       displayName,
       passwordHash: await this.passwords.hash(password),
       usageMetricsConsentAt: usageMetricsConsent ? now : null,
+      usageMetricsConsentVersion: usageMetricsConsent ? (usageMetricsConsentVersion ?? 1) : null,
+      usageMetricsConsentVersionAt: usageMetricsConsent ? now : null,
     });
     if (!user) throw new ConflictException('E-mail já cadastrado');
     this.emailConfirmation.request(user, now);

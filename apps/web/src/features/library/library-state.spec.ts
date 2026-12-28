@@ -13,6 +13,7 @@ const library: Library = {
     FAVORITE: [{ game: celeste, addedAt: AT }],
     COMPLETED: [{ game: celeste, addedAt: AT }],
     WANT_TO_PLAY: [{ game: hades, addedAt: AT }],
+    DISMISSED: [],
   },
 };
 

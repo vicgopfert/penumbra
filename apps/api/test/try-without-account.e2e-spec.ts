@@ -144,6 +144,19 @@ describe('Experimentar sem conta (B-105)', () => {
     for (const { game } of overview.main.items) expect(previewSlugs).toContain(game.slug);
   });
 
+  it('salvar não tira um jogo de "ocultados" nem o põe nos favoritos ou em "quero jogar" (B-107)', async () => {
+    const cookie = await helpers.register('jogadora@example.com');
+    await helpers.as(cookie).put('/api/me/lists/dismissed/celeste');
+
+    const saved = await helpers.as(cookie).put('/api/me/onboarding/choices', CHOICES);
+
+    expect(saved.status).toBe(204);
+    const library = LibrarySchema.parse((await helpers.as(cookie).get('/api/me/library')).body);
+    expect(library.lists.DISMISSED.map(({ game }) => game.slug)).toEqual(['celeste']);
+    expect(library.lists.FAVORITE.map(({ game }) => game.slug)).toEqual(['inside']);
+    expect(library.lists.WANT_TO_PLAY).toEqual([]);
+  });
+
   it('com a partida a frio concluída, salvar responde 409 e não muda os gostos', async () => {
     const cookie = await helpers.register('jogadora@example.com');
     await helpers

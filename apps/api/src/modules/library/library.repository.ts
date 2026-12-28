@@ -32,11 +32,14 @@ export class LibraryRepository {
     gameId: string,
     score: number,
   ): Promise<{ score: number; updatedAt: Date }> {
-    return this.prisma.rating.upsert({
-      where: { userId_gameId: { userId, gameId } },
-      create: { userId, gameId, score },
-      update: { score },
-      select: { score: true, updatedAt: true },
+    return this.prisma.$transaction(async (tx) => {
+      await tx.listEntry.deleteMany({ where: { userId, gameId, listType: 'DISMISSED' } });
+      return tx.rating.upsert({
+        where: { userId_gameId: { userId, gameId } },
+        create: { userId, gameId, score },
+        update: { score },
+        select: { score: true, updatedAt: true },
+      });
     });
   }
 
@@ -44,15 +47,19 @@ export class LibraryRepository {
     await this.prisma.rating.deleteMany({ where: { userId, gameId } });
   }
 
-  // Entrar numa lista tira o jogo das listas exclusivas com ela na mesma transação.
+  // Entrar numa lista tira o jogo das listas exclusivas com ela, e a nota se for o caso, na mesma
+  // transação.
   async addToList(
     userId: string,
     gameId: string,
     listType: ListType,
-    exclusive: ListType[],
+    exclusive: { lists: ListType[]; rating: boolean },
   ): Promise<ListType[]> {
     await this.prisma.$transaction([
-      this.prisma.listEntry.deleteMany({ where: { userId, gameId, listType: { in: exclusive } } }),
+      ...(exclusive.rating ? [this.prisma.rating.deleteMany({ where: { userId, gameId } })] : []),
+      this.prisma.listEntry.deleteMany({
+        where: { userId, gameId, listType: { in: exclusive.lists } },
+      }),
       this.prisma.listEntry.createMany({
         data: { userId, gameId, listType },
         skipDuplicates: true,
@@ -138,6 +145,7 @@ export class LibraryRepository {
 
   // As escolhas do "experimentar": os gostos viram preferências e os jogos, favoritos, todos com a
   // mesma data, como na prévia. Só para quem não concluiu a partida a frio: false sem gravar nada.
+  // O jogo ocultado (B-107) fica onde está: não vira favorito nem sai de "ocultados".
   async saveTryChoices(
     userId: string,
     featureIds: readonly string[],
@@ -154,8 +162,15 @@ export class LibraryRepository {
       await tx.userPreference.createMany({
         data: featureIds.map((featureId) => ({ userId, featureId })),
       });
+      const dismissed = await tx.listEntry.findMany({
+        where: { userId, gameId: { in: [...gameIds] }, listType: 'DISMISSED' },
+        select: { gameId: true },
+      });
+      const hidden = new Set(dismissed.map(({ gameId }) => gameId));
       await tx.listEntry.createMany({
-        data: gameIds.map((gameId) => ({ userId, gameId, listType: 'FAVORITE', createdAt: now })),
+        data: gameIds
+          .filter((gameId) => !hidden.has(gameId))
+          .map((gameId) => ({ userId, gameId, listType: 'FAVORITE' as const, createdAt: now })),
         skipDuplicates: true,
       });
       return true;

@@ -1,10 +1,10 @@
-import type { Recommendation } from '@indie/contracts';
+import type { Recommendation, RecommendationListKind } from '@indie/contracts';
 import { ArrowRight, Sunrise } from 'lucide-react';
 import Link from 'next/link';
 import type { Ref } from 'react';
-import { GameTile } from '@/features/games/game-tile';
 import { GAME_SLUG_ATTRIBUTE } from '@/features/metrics/game-slug-attribute';
 import { cn } from '@/lib/utils';
+import { ActionableTile } from './actionable';
 import { coverReason } from './reason-text';
 
 // O título da lista com a parte que muda (o jogo ou o atributo) acesa; o texto do título é o mesmo.
@@ -54,15 +54,17 @@ const TRACK_GAP = 'gap-3 md:gap-4 xl:gap-5 min-[105rem]:gap-6';
 const CELL =
   'w-33 shrink-0 snap-start md:w-37.5 xl:w-[calc((min(100cqw,105rem)-6.25rem)/6)] min-[105rem]:w-[calc((min(100cqw,105rem)-7.5rem)/6)]';
 
-// Cada capa leva o motivo numa linha e os selos (B-106). anchors: false na prateleira "Porque você
-// gostou de <jogo>", em que a âncora repetiria o título.
+// Cada capa leva o motivo numa linha, os selos (B-106) e o menu de ações da lista (B-107).
+// anchors: false na prateleira "Porque você gostou de <jogo>", em que a âncora repetiria o título.
 export function ShelfRow({
   items,
+  list,
   more,
   anchors = true,
   trackRef,
 }: {
   items: readonly Recommendation[];
+  list: RecommendationListKind;
   more: { href: string; title: string } | null;
   anchors?: boolean;
   trackRef?: Ref<HTMLDivElement>;
@@ -70,9 +72,13 @@ export function ShelfRow({
   return (
     <div ref={trackRef} className={cn(TRACK, '-mx-gutter scroll-px-gutter px-gutter pt-1 pb-3')}>
       <ul className={cn('enter-stagger flex w-max', TRACK_GAP)}>
-        {items.map(({ game, reason, gem }) => (
-          <li key={game.slug} {...{ [GAME_SLUG_ATTRIBUTE]: game.slug }} className={CELL}>
-            <GameTile game={game} reason={coverReason(reason, { anchors })} gem={gem} />
+        {items.map((item) => (
+          <li key={item.game.slug} {...{ [GAME_SLUG_ATTRIBUTE]: item.game.slug }} className={CELL}>
+            <ActionableTile
+              item={item}
+              list={list}
+              reason={coverReason(item.reason, { anchors })}
+            />
           </li>
         ))}
         {more && (
@@ -125,7 +131,7 @@ const yearOf = ({ game }: Recommendation) => game.firstReleaseDate?.slice(0, 4) 
 // "Em breve no seu gosto": uma faixa âmbar com a linha do tempo. A lista já vem com os datados antes
 // dos sem data, em ordem (B-111), então cada ano aparece uma vez, aceso em cima do primeiro jogo
 // dele. Cada capa leva a data no lugar do ano e do gênero, o motivo e a pérola, sem o selo "Em breve"
-// (B-106). A linha rola com as capas, até a borda da faixa.
+// (B-106), e o menu de ações (B-107). A linha rola com as capas, até a borda da faixa.
 export function UpcomingTimeline({
   items,
   trackRef,
@@ -164,7 +170,12 @@ export function UpcomingTimeline({
                   {year}
                 </span>
               )}
-              <GameTile game={item.game} reason={coverReason(item.reason)} gem={item.gem} release />
+              <ActionableTile
+                item={item}
+                list="UPCOMING"
+                reason={coverReason(item.reason)}
+                release
+              />
             </li>
           );
         })}

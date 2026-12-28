@@ -17,6 +17,8 @@ export interface RecommendationInput {
   mode: DiscoveryMode;
   // Avaliações e listas, um item por jogo.
   interactions: readonly Interaction[];
+  // Os jogos ocultados (B-107): só saem dos candidatos, sem peso no perfil.
+  dismissedGameIds?: ReadonlySet<string>;
   // Posições, no índice, dos gêneros e temas escolhidos na partida a frio.
   preferencePositions: readonly number[];
   // Posições dos gêneros e temas escondidos dos filtros, que não viram interesse.
@@ -46,7 +48,10 @@ export function recommend(
   config: ScoringConfig,
 ): RecommendationLists {
   const { mode, interactions, preferencePositions } = input;
-  const excludedGameIds = new Set(interactions.map(({ gameId }) => gameId));
+  const excludedGameIds = new Set([
+    ...interactions.map(({ gameId }) => gameId),
+    ...(input.dismissedGameIds ?? []),
+  ]);
   const tieBreak = seededTieBreak(input.userId);
   const profile = buildProfile(interactions, preferencePositions, index.features.length, config);
 

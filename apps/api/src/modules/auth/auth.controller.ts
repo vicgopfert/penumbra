@@ -53,6 +53,7 @@ const PUBLIC_USER_EXAMPLE = {
   onboardingCompletedAt: null,
   emailConfirmedAt: null,
   usageMetricsConsentAt: null,
+  usageMetricsConsentVersion: null,
   createdAt: '2026-10-27T12:00:00.000Z',
 };
 
@@ -76,7 +77,8 @@ export class AuthController {
         email: 'jogadora@example.com',
         displayName: 'Jogadora',
         password: 'senha-forte',
-        usageMetricsConsent: false,
+        usageMetricsConsent: true,
+        usageMetricsConsentVersion: 2,
       },
     },
   })

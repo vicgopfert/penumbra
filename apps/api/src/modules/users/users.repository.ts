@@ -12,11 +12,14 @@ export interface NewUser {
   passwordHash: string;
   displayName: string;
   usageMetricsConsentAt: Date | null;
+  usageMetricsConsentVersion: number | null;
+  usageMetricsConsentVersionAt: Date | null;
 }
 
 export interface UserChanges {
   discoveryMode?: DiscoveryMode | undefined;
   usageMetricsConsent?: boolean | undefined;
+  usageMetricsConsentVersion?: number | undefined;
 }
 
 const UNIQUE_VIOLATION = 'P2002';
@@ -88,8 +91,13 @@ export class UsersRepository {
   }
 
   // Numa transação: o consentimento dado de novo mantém a data do primeiro, e o retirado apaga os
-  // eventos de uso ligados à conta (B-100).
-  update(id: string, { discoveryMode, usageMetricsConsent }: UserChanges, now: Date) {
+  // eventos de uso ligados à conta (B-100). A versão do texto só sobe, com a data em que o texto
+  // novo foi aceito; o mesmo texto aceito de novo mantém a data (B-107).
+  update(
+    id: string,
+    { discoveryMode, usageMetricsConsent, usageMetricsConsentVersion: version = 1 }: UserChanges,
+    now: Date,
+  ) {
     return this.prisma.$transaction(async (tx) => {
       if (usageMetricsConsent === false)
         await tx.productEvent.deleteMany({ where: { userId: id } });
@@ -98,12 +106,26 @@ export class UsersRepository {
           where: { id, usageMetricsConsentAt: null },
           data: { usageMetricsConsentAt: now },
         });
+        await tx.user.updateMany({
+          where: {
+            id,
+            OR: [
+              { usageMetricsConsentVersion: null },
+              { usageMetricsConsentVersion: { lt: version } },
+            ],
+          },
+          data: { usageMetricsConsentVersion: version, usageMetricsConsentVersionAt: now },
+        });
       }
       return tx.user.update({
         where: { id },
         data: {
           ...(discoveryMode && { discoveryMode }),
-          ...(usageMetricsConsent === false && { usageMetricsConsentAt: null }),
+          ...(usageMetricsConsent === false && {
+            usageMetricsConsentAt: null,
+            usageMetricsConsentVersion: null,
+            usageMetricsConsentVersionAt: null,
+          }),
         },
       });
     });

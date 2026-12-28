@@ -1,4 +1,4 @@
-import type { ProductEvent } from '@indie/contracts';
+import { consentCovers, type ProductEvent } from '@indie/contracts';
 import { Injectable } from '@nestjs/common';
 import { hashSecretToken } from '../auth/secret-token';
 import { SessionsRepository } from '../auth/sessions.repository';
@@ -22,17 +22,21 @@ export class ProductEventsService {
 
   // A conta vem da sessão, nunca do navegador. Sem sessão, o evento é anônimo; com sessão e sem
   // consentimento, nada é gravado, porque a lista mostrada a uma conta identifica o perfil dela.
-  // Um jogo que não existe mais tira o evento, ou só o jogo, na página vista e na exibição.
+  // Com consentimento, só os tipos que o texto aceito cita (B-107). Um jogo que não existe mais
+  // tira o evento, ou só o jogo, na página vista e na exibição.
   async record(events: readonly ProductEvent[], sessionToken: unknown, now = new Date()) {
     const user =
       typeof sessionToken === 'string'
         ? await this.sessions.findUserOfValidSession(hashSecretToken(sessionToken), now)
         : null;
     if (user && !user.usageMetricsConsentAt) return 0;
+    const version = user?.usageMetricsConsentVersion ?? 1;
+    const allowed = user ? events.filter((event) => consentCovers(event.kind, version)) : events;
+    if (allowed.length === 0) return 0;
 
-    const ids = await this.events.gameIdsBySlug(events.flatMap(slugsOf));
+    const ids = await this.events.gameIdsBySlug(allowed.flatMap(slugsOf));
     const base = { userId: user?.id ?? null, occurredAt: now };
-    const rows = events.flatMap((event): ProductEventRow[] => {
+    const rows = allowed.flatMap((event): ProductEventRow[] => {
       const row = toRow(event, (slug) => ids.get(slug));
       return row ? [{ ...base, ...row }] : [];
     });
@@ -97,6 +101,22 @@ function toRow(event: ProductEvent, idOf: (slug: string) => string | undefined):
       return { kind: event.kind, mode: event.mode, tryGames: event.games, tryTastes: event.tastes };
     case 'TRY_SAVE':
       return { kind: event.kind };
+    case 'NOT_INTERESTED':
+    case 'PLAYED':
+      return withGame(idOf(event.game), {
+        kind: event.kind,
+        list: event.list,
+        mode: event.mode,
+        page: event.page ?? null,
+      });
+    case 'ACTION_UNDONE':
+      return withGame(idOf(event.game), {
+        kind: event.kind,
+        undoneKind: event.action,
+        list: event.list,
+        mode: event.mode,
+        page: event.page ?? null,
+      });
   }
 }
 

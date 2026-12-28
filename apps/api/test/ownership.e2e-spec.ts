@@ -22,7 +22,7 @@ import { createApp, sessionHelpers } from './support/e2e-app';
 import { FakeMailer } from './support/fake-mailer';
 
 const GAMES = ['celeste', 'ori', 'hollow-knight', 'inside', 'baba-is-you', 'darkwood'];
-const LISTS = ['favorite', 'completed', 'want-to-play'];
+const LISTS = ['favorite', 'completed', 'want-to-play', 'dismissed'];
 const PREFERENCES = { genres: ['puzzle', 'platform'], themes: ['horror'] };
 const SESSION_REQUIRED = 'Sessão ausente ou expirada';
 
@@ -205,7 +205,7 @@ describe('Posse dos dados: uma pessoa não altera nem lê a biblioteca de outra 
     expect(view.me).toMatchObject({ id: jogadora.id, email: 'jogadora@example.com' });
     expect(view.library).toEqual({
       ratings: [],
-      lists: { FAVORITE: [], COMPLETED: [], WANT_TO_PLAY: [] },
+      lists: { FAVORITE: [], COMPLETED: [], WANT_TO_PLAY: [], DISMISSED: [] },
     });
     expect(view.games).toEqual(GAMES.map(() => ({ rating: null, lists: [] })));
     expect(view.preferences).toEqual({ genres: [], themes: [], tags: [] });

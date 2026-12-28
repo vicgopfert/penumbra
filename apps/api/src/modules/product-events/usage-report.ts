@@ -145,6 +145,42 @@ export async function usageReport(
   out(`"Quero jogar" sem recomendação antes, na mesma aba: ${unattributed}.`);
   out();
 
+  // As ações no card das recomendações (B-107). O "Quero jogar" do card é o WANT_TO_PLAY com a
+  // lista, já contado acima; aqui ficam as outras duas e as desfeitas, pela ação.
+  const cardRows = await prisma.$queryRaw<
+    {
+      list: string;
+      dismissed: bigint;
+      played: bigint;
+      undoneWant: bigint;
+      undoneDismissed: bigint;
+      undonePlayed: bigint;
+    }[]
+  >`
+    SELECT "list",
+      count(*) FILTER (WHERE "kind" = 'NOT_INTERESTED') AS dismissed,
+      count(*) FILTER (WHERE "kind" = 'PLAYED') AS played,
+      count(*) FILTER (WHERE "undoneKind" = 'WANT_TO_PLAY') AS "undoneWant",
+      count(*) FILTER (WHERE "undoneKind" = 'NOT_INTERESTED') AS "undoneDismissed",
+      count(*) FILTER (WHERE "undoneKind" = 'PLAYED') AS "undonePlayed"
+    FROM "ProductEvent"
+    WHERE "kind" IN ('NOT_INTERESTED', 'PLAYED', 'ACTION_UNDONE') AND ${inPeriod}
+    GROUP BY "list" ORDER BY "list"`;
+  out('## Ações no card das recomendações');
+  out();
+  out(
+    '| Lista | "Não me interessa" | "Já joguei" | "Quero jogar" desfeito | ' +
+      '"Não me interessa" desfeito | "Já joguei" desfeito |',
+  );
+  out('| --- | ---: | ---: | ---: | ---: | ---: |');
+  for (const row of cardRows) {
+    out(
+      `| ${row.list} | ${row.dismissed} | ${row.played} | ${row.undoneWant} | ` +
+        `${row.undoneDismissed} | ${row.undonePlayed} |`,
+    );
+  }
+  out();
+
   // A principal aparece na prévia da página inicial e na visão geral, com os mesmos primeiros jogos.
   const mainByPage = await prisma.$queryRaw<
     { page: string | null; shown: bigint | null; clicks: bigint }[]
@@ -243,6 +279,10 @@ export async function usageReport(
   const consenting = await count(Prisma.sql`
     SELECT count(*) AS count FROM "User" WHERE "usageMetricsConsentAt" IS NOT NULL`);
   const accounts = await count(Prisma.sql`SELECT count(*) AS count FROM "User"`);
+  const byVersion = await prisma.$queryRaw<{ version: number; count: bigint }[]>`
+    SELECT "usageMetricsConsentVersion" AS version, count(*) AS count FROM "User"
+    WHERE "usageMetricsConsentAt" IS NOT NULL
+    GROUP BY "usageMetricsConsentVersion" ORDER BY "usageMetricsConsentVersion"`;
   const [size] = await prisma.$queryRaw<{ size: string }[]>`
     SELECT pg_size_pretty(pg_total_relation_size('"ProductEvent"')) AS size`;
   out('## Volume');
@@ -254,6 +294,8 @@ export async function usageReport(
   out(`- Linhas na tabela: ${total}, das quais ${linked} ligadas a uma conta.`);
   out(`- Tamanho da tabela com os índices: ${size?.size ?? '—'}.`);
   out(`- Contas com consentimento: ${consenting} de ${accounts}.`);
+  const versions = byVersion.map(({ version, count }) => `texto ${version}: ${count}`);
+  out(`- Consentimentos por versão do texto: ${versions.join('; ') || '—'}.`);
 
   return lines.join('\n');
 }

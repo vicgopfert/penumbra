@@ -1,4 +1,5 @@
 import {
+  LibrarySchema,
   LIST_TYPES,
   ListParamSchema,
   ListTypeSchema,
@@ -37,7 +38,7 @@ describe('ListTypeSchema', () => {
 
   it('recusa uma lista desconhecida', () => {
     expect(ListTypeSchema.safeParse('WISHLIST').error?.issues[0]?.message).toBe(
-      'Lista deve ser FAVORITE, COMPLETED ou WANT_TO_PLAY.',
+      'Lista deve ser FAVORITE, COMPLETED, WANT_TO_PLAY ou DISMISSED.',
     );
   });
 });
@@ -52,7 +53,7 @@ describe('ListParamSchema', () => {
   it('recusa o valor do banco e listas desconhecidas na URL', () => {
     for (const list of ['FAVORITE', 'want_to_play', 'wishlist']) {
       expect(ListParamSchema.safeParse(list).error?.issues[0]?.message).toBe(
-        'Lista deve ser favorite, completed ou want-to-play.',
+        'Lista deve ser favorite, completed, want-to-play ou dismissed.',
       );
     }
   });
@@ -140,5 +141,16 @@ describe('escolhas do "experimentar" (B-105)', () => {
     expect(
       RecommendationPreviewInputSchema.safeParse({ ...choices(3, 0), mode: 'DISCOVERY' }).success,
     ).toBe(true);
+  });
+});
+
+describe('LibrarySchema', () => {
+  // A web é publicada antes da API (B-107).
+  it('aceita a biblioteca da API anterior, sem os ocultados', () => {
+    const library = LibrarySchema.parse({
+      ratings: [],
+      lists: { FAVORITE: [], COMPLETED: [], WANT_TO_PLAY: [] },
+    });
+    expect(library.lists.DISMISSED).toEqual([]);
   });
 });

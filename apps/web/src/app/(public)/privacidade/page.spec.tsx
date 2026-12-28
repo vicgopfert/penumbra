@@ -10,7 +10,7 @@ describe('PrivacyPage', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: 'Política de privacidade' }),
     ).toBeInTheDocument();
-    expect(screen.getByText('Em vigor desde 30 de novembro de 2026.')).toBeInTheDocument();
+    expect(screen.getByText('Em vigor desde 28 de dezembro de 2026.')).toBeInTheDocument();
   });
 
   it('diz que as imagens vêm da IGDB e que o YouTube só carrega no clique', () => {

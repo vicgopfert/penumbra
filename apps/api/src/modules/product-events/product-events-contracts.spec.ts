@@ -66,6 +66,22 @@ describe('contrato dos eventos de uso', () => {
     { kind: 'PAGE_VIEW', page: 'TRY', visitStart: false },
     { kind: 'TRY_PREVIEW', mode: 'BALANCED', games: 2, tastes: 3 },
     { kind: 'TRY_SAVE' },
+    { kind: 'NOT_INTERESTED', game: 'hades', list: 'INTEREST', mode: 'BALANCED' },
+    {
+      kind: 'PLAYED',
+      game: 'hades',
+      list: 'MAIN',
+      mode: 'DISCOVERY',
+      page: 'RECOMMENDATION_LIST',
+    },
+    {
+      kind: 'ACTION_UNDONE',
+      game: 'hades',
+      action: 'NOT_INTERESTED',
+      list: 'LIKED_GAME',
+      mode: 'POPULAR',
+      page: 'RECOMMENDATIONS',
+    },
   ])('aceita $kind', (event) => {
     expect(ProductEventSchema.parse(event)).toEqual(event);
   });
@@ -134,6 +150,18 @@ describe('contrato dos eventos de uso', () => {
       { ...preview, tastes: -1 },
       { ...preview, slugs: ['celeste'] },
       { kind: 'TRY_SAVE', games: 2 },
+    ]) {
+      expect(ProductEventSchema.safeParse(event).success).toBe(false);
+    }
+  });
+
+  it('nas ações do card, exige a lista, recusa a nota e ação desconhecida no desfazer (B-107)', () => {
+    const played = { kind: 'PLAYED', game: 'hades', list: 'MAIN', mode: 'BALANCED' };
+    for (const event of [
+      { kind: 'NOT_INTERESTED', game: 'hades', mode: 'BALANCED' },
+      { ...played, score: 4 },
+      { ...played, kind: 'ACTION_UNDONE', action: 'FAVORITE' },
+      { ...played, kind: 'ACTION_UNDONE' },
     ]) {
       expect(ProductEventSchema.safeParse(event).success).toBe(false);
     }

@@ -16,6 +16,9 @@ export const PRODUCT_EVENT_KINDS = [
   'HOME_CLICK',
   'TRY_PREVIEW',
   'TRY_SAVE',
+  'NOT_INTERESTED',
+  'PLAYED',
+  'ACTION_UNDONE',
 ] as const;
 
 export const PRODUCT_PAGES = [
@@ -69,6 +72,12 @@ export const HOME_TARGETS = [
 ] as const;
 
 export type HomeTarget = (typeof HOME_TARGETS)[number];
+
+// As ações no card das recomendações (B-107) que o "Desfazer" pode voltar. A nota do "Já joguei"
+// não vai no evento.
+export const CARD_ACTIONS = ['WANT_TO_PLAY', 'NOT_INTERESTED', 'PLAYED'] as const;
+
+export type CardAction = (typeof CARD_ACTIONS)[number];
 
 export const PRODUCT_EVENTS_MAX = 20;
 export const IMPRESSION_GAMES_MAX = 50;
@@ -138,11 +147,45 @@ export const ProductEventSchema = z.discriminatedUnion(
       tastes: TryCountSchema,
     }),
     z.strictObject({ kind: z.literal('TRY_SAVE') }),
+    // As ações no card das recomendações (B-107), com a lista e o modo em que o jogo estava.
+    z.strictObject({
+      kind: z.literal('NOT_INTERESTED'),
+      game: GameSlugSchema,
+      list: ListKindSchema,
+      mode: ModeSchema,
+      page: ListPageSchema,
+    }),
+    z.strictObject({
+      kind: z.literal('PLAYED'),
+      game: GameSlugSchema,
+      list: ListKindSchema,
+      mode: ModeSchema,
+      page: ListPageSchema,
+    }),
+    z.strictObject({
+      kind: z.literal('ACTION_UNDONE'),
+      game: GameSlugSchema,
+      action: z.enum(CARD_ACTIONS),
+      list: ListKindSchema,
+      mode: ModeSchema,
+      page: ListPageSchema,
+    }),
   ],
   { error: 'Tipo de evento desconhecido.' },
 );
 
 export type ProductEvent = z.infer<typeof ProductEventSchema>;
+
+// A versão do texto do consentimento que passou a citar cada tipo; os que faltam aqui estão no
+// texto 1. Com conta, um evento só sai do navegador e só é gravado se o texto aceito o cita (B-107).
+const CONSENT_VERSION_OF_KIND: Partial<Record<ProductEvent['kind'], number>> = {
+  NOT_INTERESTED: 2,
+  PLAYED: 2,
+  ACTION_UNDONE: 2,
+};
+
+export const consentCovers = (kind: ProductEvent['kind'], acceptedVersion: number) =>
+  acceptedVersion >= (CONSENT_VERSION_OF_KIND[kind] ?? 1);
 
 export const ProductEventBatchSchema = z.strictObject({
   events: z.array(ProductEventSchema).min(1).max(PRODUCT_EVENTS_MAX),

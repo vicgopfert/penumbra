@@ -19,6 +19,17 @@ export const NewPasswordSchema = z
     error: `A senha tem no máximo ${PASSWORD_MAX_LENGTH} caracteres.`,
   });
 
+// O texto do consentimento das métricas de uso tem versão (B-107): cada versão, com a data em que
+// passou a valer, está em docs/privacidade.md. Sem a versão, o pedido vem de uma página com o texto
+// 1, o único antes dela; uma versão que a API não conhece é recusada.
+export const USAGE_METRICS_CONSENT_VERSION = 2;
+
+const ConsentVersionSchema = z
+  .number({ error: 'Versão do texto do consentimento inválida.' })
+  .int({ error: 'Versão do texto do consentimento inválida.' })
+  .min(1, { error: 'Versão do texto do consentimento inválida.' })
+  .max(USAGE_METRICS_CONSENT_VERSION, { error: 'Versão do texto do consentimento inválida.' });
+
 export const RegisterSchema = z.object({
   email: EmailSchema,
   displayName: z
@@ -29,6 +40,7 @@ export const RegisterSchema = z.object({
   password: NewPasswordSchema,
   // Desmarcado por padrão: o consentimento das métricas de uso nunca é presumido (B-100).
   usageMetricsConsent: z.boolean().default(false),
+  usageMetricsConsentVersion: ConsentVersionSchema.optional(),
 });
 
 export type RegisterInput = z.infer<typeof RegisterSchema>;
@@ -44,6 +56,9 @@ export const UserSchema = z.object({
   onboardingCompletedAt: z.iso.datetime().nullable(),
   emailConfirmedAt: z.iso.datetime().nullable(),
   usageMetricsConsentAt: z.iso.datetime().nullable(),
+  // A versão do texto aceito; vazia sem o consentimento. Padrão vazio: a web é publicada antes da
+  // API, e a resposta da API anterior não traz o campo (vale como o texto 1).
+  usageMetricsConsentVersion: z.number().int().nullable().default(null),
   createdAt: z.iso.datetime(),
 });
 
@@ -56,10 +71,18 @@ export const UpdateMeSchema = z
       .optional(),
     // Desligar apaga os eventos já ligados à conta.
     usageMetricsConsent: z.boolean({ error: 'Informe true ou false.' }).optional(),
+    usageMetricsConsentVersion: ConsentVersionSchema.optional(),
   })
   .refine((input) => input.discoveryMode !== undefined || input.usageMetricsConsent !== undefined, {
     error: 'Informe o modo de descoberta ou o consentimento das métricas de uso.',
-  });
+  })
+  .refine(
+    (input) => input.usageMetricsConsentVersion === undefined || input.usageMetricsConsent === true,
+    {
+      error: 'A versão do texto vai só com o consentimento dado.',
+      path: ['usageMetricsConsentVersion'],
+    },
+  );
 
 export type UpdateMeInput = z.infer<typeof UpdateMeSchema>;
 

@@ -19,7 +19,7 @@ import { presentFeature, presentReason } from './present-attributes';
 import { MAIN_LIST_KEY, type RankedList } from './scoring/lists';
 import { listPage, overview, type ShownGame } from './scoring/overview';
 import { hasGemReviews } from './scoring/quality';
-import { type Interaction, interactionsOf } from './scoring/profile';
+import { dismissedGameIdsOf, type Interaction, interactionsOf } from './scoring/profile';
 import { recommend, type RecommendationLists } from './scoring/recommend';
 import type { ListsConfig, ScoringConfig } from './scoring/scoring-config';
 import { SimilarityCache } from './scoring/source-similarity';
@@ -173,9 +173,12 @@ export class GenerateRecommendationsUseCase {
     const state = await this.repository.findUserState(userId, (gameId) =>
       index.positionByGameId.has(gameId),
     );
+    // Os ocultados (B-107) não contam como biblioteca, nem com nota ou noutra lista.
+    const dismissedGameIds = dismissedGameIdsOf(state);
+    const kept = ({ gameId }: { gameId: string }) => !dismissedGameIds.has(gameId);
     if (
-      state.ratings.length === 0 &&
-      state.listEntries.length === 0 &&
+      !state.ratings.some(kept) &&
+      !state.listEntries.some(kept) &&
       state.preferenceFeatureIds.length === 0
     ) {
       return null;
@@ -187,6 +190,7 @@ export class GenerateRecommendationsUseCase {
       interactionsOf(index, state),
       state.preferenceFeatureIds,
       only,
+      dismissedGameIds,
     );
   }
 
@@ -204,6 +208,7 @@ export class GenerateRecommendationsUseCase {
     interactions: readonly Interaction[],
     preferenceFeatureIds: readonly string[],
     only?: string,
+    dismissedGameIds?: ReadonlySet<string>,
   ): RecommendationLists {
     return recommend(
       index,
@@ -211,6 +216,7 @@ export class GenerateRecommendationsUseCase {
         userId: seed,
         mode,
         interactions,
+        ...(dismissedGameIds !== undefined && { dismissedGameIds }),
         preferencePositions: preferenceFeatureIds.flatMap((id) => {
           const position = index.positionByFeatureId.get(id);
           return position === undefined ? [] : [position];
