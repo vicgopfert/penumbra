@@ -65,35 +65,50 @@ function ProfileContent({
   const saving = useIsMutating({ mutationKey: LIBRARY_QUERY_KEY }) > 0;
   const [status, setStatus] = useState('');
 
-  if (isEmpty(library, preferences)) {
-    return (
-      <p>
-        Seu perfil ainda está vazio. Conte do que você gosta para receber recomendações.{' '}
-        <Link href={onboardingHref(PROFILE_PATH)} className="underline">
-          Escolher meus gostos
-        </Link>
-      </p>
-    );
-  }
-
   // Até a biblioteca recarregar, os controles ficam desabilitados: o jogo removido ainda está na
   // tela, e a ação seguinte partiria de um estado antigo.
   const busy = saving || refreshing;
   const sectionProps = { library, busy, onDone: setStatus };
+  const liveStatus = (
+    <p aria-live="polite" className="text-sm text-muted-foreground">
+      {saving ? 'Salvando…' : status}
+    </p>
+  );
+
+  // Os ocultados (B-107) não contam para o perfil vazio, mas continuam à mão para voltar.
+  if (isEmpty(library, preferences)) {
+    return (
+      <div className="space-y-10">
+        <p>
+          Seu perfil ainda está vazio. Conte do que você gosta para receber recomendações.{' '}
+          <Link href={onboardingHref(PROFILE_PATH)} className="underline">
+            Escolher meus gostos
+          </Link>
+        </p>
+        {library.lists.DISMISSED.length > 0 && (
+          <>
+            {liveStatus}
+            <ListSection list="DISMISSED" {...sectionProps} />
+          </>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-10">
-      <p aria-live="polite" className="text-sm text-muted-foreground">
-        {saving ? 'Salvando…' : status}
-      </p>
+      {liveStatus}
       <TastesSection preferences={preferences} />
       <RatingsSection {...sectionProps} />
       <ListSection list="FAVORITE" {...sectionProps} />
       <ListSection list="COMPLETED" {...sectionProps} />
       <ListSection list="WANT_TO_PLAY" {...sectionProps} />
+      <ListSection list="DISMISSED" {...sectionProps} />
     </div>
   );
 }
 
+// Os ocultados ficam de fora: não são gosto nenhum.
 function isEmpty({ ratings, lists }: Library, { genres, themes, tags }: Preferences) {
   return [ratings, lists.FAVORITE, lists.COMPLETED, lists.WANT_TO_PLAY, genres, themes, tags].every(
     (items) => items.length === 0,

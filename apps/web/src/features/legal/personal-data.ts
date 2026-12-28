@@ -34,7 +34,8 @@ export const PERSONAL_DATA: PersonalDataGroup[] = [
     title: 'Sua biblioteca e seus gostos',
     data:
       'As notas de 1 a 5 que você dá aos jogos, os jogos nas listas Favorito, Concluído e Quero ' +
-      'jogar, os gêneros, temas e etiquetas escolhidos como gostos, e a data de cada um.',
+      'jogar, os jogos que você ocultou das recomendações com "Não me interessa", os gêneros, ' +
+      'temas e etiquetas escolhidos como gostos, e a data de cada um.',
     purpose:
       'Mostrar a sua biblioteca no seu perfil e calcular as suas recomendações. O cálculo usa só os ' +
       'seus dados e as características dos jogos. O seu perfil, com a biblioteca e os gostos, só ' +
@@ -108,14 +109,16 @@ export const PERSONAL_DATA: PersonalDataGroup[] = [
       'a página em que a lista apareceu; os cliques nas chamadas e nas prévias da página inicial, só ' +
       'com o destino do clique, como o catálogo ou uma coleção; as vistas da página de ' +
       'experimentar, cada prévia mostrada com o modo e só a quantidade de jogos e de gostos ' +
-      'escolhidos, sem quais, e o clique em salvar; o "Quero jogar"; e os cliques nos ' +
+      'escolhidos, sem quais, e o clique em salvar; o "Quero jogar"; nos cards das ' +
+      'recomendações, o "Já joguei", sem a nota, o "Não me interessa" e o "Desfazer" de cada ação, ' +
+      'com o tipo da lista e o modo; e os cliques nos ' +
       'links para lojas e sites oficiais; tudo com a data e a ' +
       'hora. Nenhum desses registros leva IP, e-mail, navegador ou identificador de visita. Sem ' +
       'conta, eles não identificam ninguém. Com a conta aberta e a sua permissão, levam também o ' +
       'identificador da sua conta. Sem a permissão, nada é registrado enquanto você estiver na conta.',
     purpose:
-      'Medir se as recomendações ajudam (quantos dos jogos mostrados recebem clique ou "Quero ' +
-      'jogar"), por onde as pessoas chegam e, com a permissão, se voltam ao site, para melhorar a ' +
+      'Medir se as recomendações ajudam (quantos dos jogos mostrados recebem clique, "Quero ' +
+      'jogar" ou "Não me interessa"), por onde as pessoas chegam e, com a permissão, se voltam ao site, para melhorar a ' +
       `${siteConfig.name} e para o trabalho de conclusão de curso, sempre em números agregados.`,
     legalBasis:
       'Os registros sem conta são anônimos (LGPD, art. 12). Os ligados à conta dependem do seu ' +

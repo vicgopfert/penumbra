@@ -57,13 +57,14 @@ function stubProfile({
     }
     if (rating && method === 'PUT') return Response.json({ score: 2, updatedAt: AT });
 
-    const list = /^\/api\/me\/lists\/favorite\/(.+)$/.exec(path);
+    const list = /^\/api\/me\/lists\/(favorite|dismissed)\/(.+)$/.exec(path);
     if (list && method === 'DELETE') {
+      const type = list[1] === 'favorite' ? 'FAVORITE' : 'DISMISSED';
       current = {
         ...current,
         lists: {
           ...current.lists,
-          FAVORITE: current.lists.FAVORITE.filter(({ game }) => game.slug !== list[1]),
+          [type]: current.lists[type].filter(({ game }) => game.slug !== list[2]),
         },
       };
       return new Response(null, { status: 204 });
@@ -126,6 +127,45 @@ describe('ProfileView', () => {
     expect(within(await section(/Favoritos \(1\)/)).getByText('Celeste')).toBeInTheDocument();
     expect(within(await section(/Quero jogar \(1\)/)).getByText('Hades')).toBeInTheDocument();
     expect(await section(/Concluídos \(0\)/)).toHaveTextContent('Nenhum jogo concluído ainda.');
+  });
+
+  it('os ocultados vêm depois de "Quero jogar", e "Mostrar nas recomendações" tira o jogo deles (B-107)', async () => {
+    const fetchMock = stubProfile({
+      library: {
+        ...emptyLibrary(),
+        lists: { ...emptyLibrary().lists, FAVORITE: [entry(celeste)], DISMISSED: [entry(hades)] },
+      },
+    });
+    renderWithQuery(<ProfileView />);
+
+    const hidden = await section(/Ocultados \(1\)/);
+    const headings = screen
+      .getAllByRole('heading', { level: 2 })
+      .map(({ textContent }) => textContent);
+    expect(headings.indexOf('Ocultados (1)')).toBe(headings.indexOf('Quero jogar (0)') + 1);
+    await userEvent.click(
+      within(hidden).getByRole('button', { name: 'Mostrar nas recomendações' }),
+    );
+
+    expect(await section(/Ocultados \(0\)/)).toHaveTextContent('Nenhum jogo oculto.');
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/me/lists/dismissed/hades',
+      expect.objectContaining({ method: 'DELETE' }),
+    );
+    expect(screen.getByText('Hades volta às recomendações na próxima carga.')).toBeInTheDocument();
+  });
+
+  it('só com ocultados, o perfil continua vazio, e os ocultados ficam à mão (B-107)', async () => {
+    stubProfile({
+      preferences: noPreferences,
+      library: { ...emptyLibrary(), lists: { ...emptyLibrary().lists, DISMISSED: [entry(hades)] } },
+    });
+    renderWithQuery(<ProfileView />);
+
+    expect(await screen.findByText(/Seu perfil ainda está vazio/)).toBeInTheDocument();
+    const hidden = await section(/Ocultados \(1\)/);
+    expect(within(hidden).getByText('Hades')).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: /Avaliações/ })).not.toBeInTheDocument();
   });
 
   it('com tudo vazio, orienta a escolher os gostos', async () => {
