@@ -14,6 +14,8 @@ const INVENTORY: Record<string, string> = {
   'User.onboardingCompletedAt': 'conta',
   'User.emailConfirmedAt': 'conta',
   'User.usageMetricsConsentAt': 'conta',
+  'User.usageMetricsConsentVersion': 'conta',
+  'User.usageMetricsConsentVersionAt': 'conta',
   'User.createdAt': 'conta',
   'Session.id': 'sessao',
   'Session.userId': 'sessao',

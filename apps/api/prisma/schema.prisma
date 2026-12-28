@@ -167,23 +167,27 @@ enum ListType {
 
 // E-mail guardado já normalizado (minúsculas, sem espaços): o índice único garante a unicidade.
 model User {
-  id                    String           @id @default(uuid()) @db.Uuid
-  email                 String           @unique
-  passwordHash          String
-  displayName           String
-  role                  UserRole         @default(USER)
-  discoveryMode         DiscoveryMode    @default(BALANCED)
-  onboardingCompletedAt DateTime?
-  emailConfirmedAt      DateTime?
+  id                           String           @id @default(uuid()) @db.Uuid
+  email                        String           @unique
+  passwordHash                 String
+  displayName                  String
+  role                         UserRole         @default(USER)
+  discoveryMode                DiscoveryMode    @default(BALANCED)
+  onboardingCompletedAt        DateTime?
+  emailConfirmedAt             DateTime?
   // Só com ela os eventos de uso levam a conta (B-100); retirá-la apaga os que levaram.
-  usageMetricsConsentAt DateTime?
-  createdAt             DateTime         @default(now())
-  sessions              Session[]
-  accountTokens         AccountToken[]
-  ratings               Rating[]
-  listEntries           ListEntry[]
-  preferences           UserPreference[]
-  productEvents         ProductEvent[]
+  usageMetricsConsentAt        DateTime?
+  // A versão do texto do consentimento aceito e quando ela foi aceita (B-107), para provar a qual
+  // texto o consentimento corresponde; os eventos que o texto aceito não cita não são gravados.
+  usageMetricsConsentVersion   Int?             @db.SmallInt
+  usageMetricsConsentVersionAt DateTime?
+  createdAt                    DateTime         @default(now())
+  sessions                     Session[]
+  accountTokens                AccountToken[]
+  ratings                      Rating[]
+  listEntries                  ListEntry[]
+  preferences                  UserPreference[]
+  productEvents                ProductEvent[]
 }
 
 // Guarda só o hash SHA-256 do token; o token em si existe apenas no cookie do navegador.

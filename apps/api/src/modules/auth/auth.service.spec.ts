@@ -118,6 +118,28 @@ describe('AuthService', () => {
       expect(users.saved.map((u) => u.usageMetricsConsentAt)).toEqual([null, NOW]);
     });
 
+    it('grava a versão do texto aceito; sem a versão, é o texto 1 (B-107)', async () => {
+      await auth.register(input, NOW);
+      await auth.register({ ...input, email: 'b@example.com', usageMetricsConsent: true }, NOW);
+      await auth.register(
+        {
+          ...input,
+          email: 'c@example.com',
+          usageMetricsConsent: true,
+          usageMetricsConsentVersion: 2,
+        },
+        NOW,
+      );
+
+      expect(
+        users.saved.map((u) => [u.usageMetricsConsentVersion, u.usageMetricsConsentVersionAt]),
+      ).toEqual([
+        [null, null],
+        [1, NOW],
+        [2, NOW],
+      ]);
+    });
+
     it('devolve o usuário sem o hash da senha e já abre a sessão', async () => {
       const { user, token } = await auth.register(input, NOW);
 
@@ -130,6 +152,7 @@ describe('AuthService', () => {
         onboardingCompletedAt: null,
         emailConfirmedAt: null,
         usageMetricsConsentAt: null,
+        usageMetricsConsentVersion: null,
         createdAt: '2026-10-27T12:00:00.000Z',
       });
       expect(JSON.stringify(user)).not.toContain('senha-forte');

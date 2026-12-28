@@ -11,8 +11,12 @@ const GAMES = new Map([
   ['hades', 'id-hades'],
 ]);
 
-const account = (usageMetricsConsentAt: Date | null) =>
-  ({ id: 'conta-1', usageMetricsConsentAt }) as User;
+const account = (usageMetricsConsentAt: Date | null, usageMetricsConsentVersion = 1) =>
+  ({
+    id: 'conta-1',
+    usageMetricsConsentAt,
+    usageMetricsConsentVersion: usageMetricsConsentAt ? usageMetricsConsentVersion : null,
+  }) as User;
 
 class FakeEvents implements Pick<ProductEventsRepository, 'gameIdsBySlug' | 'createMany'> {
   readonly rows: ProductEventRow[] = [];
@@ -75,6 +79,55 @@ describe('ProductEventsService', () => {
 
     expect(await service().record([pageView], 'token-valido', NOW)).toBe(0);
     expect(events.rows).toEqual([]);
+  });
+
+  describe('com o consentimento a um texto que não cita as ações no card (B-107)', () => {
+    const cardEvents: ProductEvent[] = [
+      { kind: 'NOT_INTERESTED', game: 'hades', list: 'INTEREST', mode: 'BALANCED' },
+      { kind: 'PLAYED', game: 'celeste', list: 'MAIN', mode: 'DISCOVERY' },
+      {
+        kind: 'ACTION_UNDONE',
+        game: 'hades',
+        action: 'WANT_TO_PLAY',
+        list: 'INTEREST',
+        mode: 'BALANCED',
+      },
+    ];
+    const wantToPlay: ProductEvent = {
+      kind: 'WANT_TO_PLAY',
+      game: 'hades',
+      list: 'INTEREST',
+      mode: 'BALANCED',
+    };
+
+    it('no texto 1, grava só os tipos que ele cita', async () => {
+      sessionUser = account(new Date('2026-11-20T00:00:00Z'), 1);
+
+      expect(
+        await service().record([pageView, ...cardEvents, wantToPlay], 'token-valido', NOW),
+      ).toBe(2);
+      expect(events.rows.map((row) => row.kind)).toEqual(['PAGE_VIEW', 'WANT_TO_PLAY']);
+    });
+
+    it('no texto 1, um lote só com as ações novas não grava nada', async () => {
+      sessionUser = account(new Date('2026-11-20T00:00:00Z'), 1);
+
+      expect(await service().record(cardEvents, 'token-valido', NOW)).toBe(0);
+      expect(events.rows).toEqual([]);
+    });
+
+    it('no texto 2, grava todos, ligados à conta', async () => {
+      sessionUser = account(new Date('2026-11-20T00:00:00Z'), 2);
+
+      await service().record([pageView, ...cardEvents], 'token-valido', NOW);
+
+      expect(events.rows.map((row) => [row.kind, row.userId])).toEqual([
+        ['PAGE_VIEW', 'conta-1'],
+        ['NOT_INTERESTED', 'conta-1'],
+        ['PLAYED', 'conta-1'],
+        ['ACTION_UNDONE', 'conta-1'],
+      ]);
+    });
   });
 
   it('com sessão inválida, grava como visitante', async () => {

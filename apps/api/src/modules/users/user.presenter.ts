@@ -12,6 +12,7 @@ export function toPublicUser(user: User): PublicUser {
     onboardingCompletedAt: user.onboardingCompletedAt?.toISOString() ?? null,
     emailConfirmedAt: user.emailConfirmedAt?.toISOString() ?? null,
     usageMetricsConsentAt: user.usageMetricsConsentAt?.toISOString() ?? null,
+    usageMetricsConsentVersion: user.usageMetricsConsentVersion,
     createdAt: user.createdAt.toISOString(),
   };
 }

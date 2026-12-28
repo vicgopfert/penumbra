@@ -176,6 +176,17 @@ export const ProductEventSchema = z.discriminatedUnion(
 
 export type ProductEvent = z.infer<typeof ProductEventSchema>;
 
+// A versão do texto do consentimento que passou a citar cada tipo; os que faltam aqui estão no
+// texto 1. Com conta, um evento só sai do navegador e só é gravado se o texto aceito o cita (B-107).
+const CONSENT_VERSION_OF_KIND: Partial<Record<ProductEvent['kind'], number>> = {
+  NOT_INTERESTED: 2,
+  PLAYED: 2,
+  ACTION_UNDONE: 2,
+};
+
+export const consentCovers = (kind: ProductEvent['kind'], acceptedVersion: number) =>
+  acceptedVersion >= (CONSENT_VERSION_OF_KIND[kind] ?? 1);
+
 export const ProductEventBatchSchema = z.strictObject({
   events: z.array(ProductEventSchema).min(1).max(PRODUCT_EVENTS_MAX),
 });

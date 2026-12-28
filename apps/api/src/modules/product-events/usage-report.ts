@@ -279,6 +279,10 @@ export async function usageReport(
   const consenting = await count(Prisma.sql`
     SELECT count(*) AS count FROM "User" WHERE "usageMetricsConsentAt" IS NOT NULL`);
   const accounts = await count(Prisma.sql`SELECT count(*) AS count FROM "User"`);
+  const byVersion = await prisma.$queryRaw<{ version: number; count: bigint }[]>`
+    SELECT "usageMetricsConsentVersion" AS version, count(*) AS count FROM "User"
+    WHERE "usageMetricsConsentAt" IS NOT NULL
+    GROUP BY "usageMetricsConsentVersion" ORDER BY "usageMetricsConsentVersion"`;
   const [size] = await prisma.$queryRaw<{ size: string }[]>`
     SELECT pg_size_pretty(pg_total_relation_size('"ProductEvent"')) AS size`;
   out('## Volume');
@@ -290,6 +294,8 @@ export async function usageReport(
   out(`- Linhas na tabela: ${total}, das quais ${linked} ligadas a uma conta.`);
   out(`- Tamanho da tabela com os índices: ${size?.size ?? '—'}.`);
   out(`- Contas com consentimento: ${consenting} de ${accounts}.`);
+  const versions = byVersion.map(({ version, count }) => `texto ${version}: ${count}`);
+  out(`- Consentimentos por versão do texto: ${versions.join('; ') || '—'}.`);
 
   return lines.join('\n');
 }

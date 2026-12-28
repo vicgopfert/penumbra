@@ -48,12 +48,18 @@ describe('Eventos de uso (POST /api/events)', () => {
   const rows = () => prisma.productEvent.findMany({ orderBy: { id: 'asc' } });
   const gameId = async (slug: string) =>
     (await prisma.game.findUniqueOrThrow({ where: { slug } })).id;
-  const registerWithConsent = async (email: string) => {
+  const registerWithConsent = async (email: string, usageMetricsConsentVersion?: number) => {
     const response = await helpers
       .server()
       .post('/api/auth/register')
       .set('Origin', origin())
-      .send({ email, displayName: 'Jogadora', password: 'senha-forte', usageMetricsConsent: true });
+      .send({
+        email,
+        displayName: 'Jogadora',
+        password: 'senha-forte',
+        usageMetricsConsent: true,
+        usageMetricsConsentVersion,
+      });
     await app.get(BackgroundTasks).drain();
     return String(response.headers['set-cookie']).split(';')[0]!;
   };
@@ -197,6 +203,129 @@ describe('Eventos de uso (POST /api/events)', () => {
     expect(UserSchema.parse(repeated.body).usageMetricsConsentAt).toBe(again);
   });
 
+  describe('a versão do texto do consentimento (B-107)', () => {
+    const cardEvents: ProductEvent[] = [
+      { kind: 'NOT_INTERESTED', game: 'hades', list: 'INTEREST', mode: 'BALANCED' },
+      { kind: 'PLAYED', game: 'celeste', list: 'MAIN', mode: 'DISCOVERY' },
+      {
+        kind: 'ACTION_UNDONE',
+        game: 'hades',
+        action: 'NOT_INTERESTED',
+        list: 'INTEREST',
+        mode: 'BALANCED',
+      },
+    ];
+    const wantToPlay: ProductEvent = {
+      kind: 'WANT_TO_PLAY',
+      game: 'hades',
+      list: 'INTEREST',
+      mode: 'BALANCED',
+    };
+    const consent = (email: string) =>
+      prisma.user.findUniqueOrThrow({
+        where: { email },
+        select: {
+          usageMetricsConsentAt: true,
+          usageMetricsConsentVersion: true,
+          usageMetricsConsentVersionAt: true,
+        },
+      });
+
+    it('no texto 1, grava os eventos que ele cita e não as ações novas no card', async () => {
+      const cookie = await registerWithConsent('jogadora@example.com');
+
+      expect((await me(cookie)).usageMetricsConsentVersion).toBe(1);
+      expect((await send([pageView, ...cardEvents, wantToPlay], cookie)).status).toBe(204);
+      expect((await rows()).map((row) => row.kind)).toEqual(['PAGE_VIEW', 'WANT_TO_PLAY']);
+    });
+
+    it('no texto 2, grava também as ações novas no card', async () => {
+      const cookie = await registerWithConsent('jogadora@example.com', 2);
+
+      await send([pageView, ...cardEvents], cookie);
+
+      expect((await me(cookie)).usageMetricsConsentVersion).toBe(2);
+      expect((await rows()).map((row) => row.kind)).toEqual([
+        'PAGE_VIEW',
+        'NOT_INTERESTED',
+        'PLAYED',
+        'ACTION_UNDONE',
+      ]);
+    });
+
+    it('aceitar o texto 2 sobe a versão com a data dela, sem mudar a do primeiro consentimento', async () => {
+      const cookie = await registerWithConsent('jogadora@example.com');
+      const before = await consent('jogadora@example.com');
+
+      const accepted = await helpers
+        .as(cookie)
+        .patch('/api/me', { usageMetricsConsent: true, usageMetricsConsentVersion: 2 });
+      const after = await consent('jogadora@example.com');
+
+      expect(accepted.status).toBe(200);
+      expect(UserSchema.parse(accepted.body).usageMetricsConsentVersion).toBe(2);
+      expect(after.usageMetricsConsentAt).toEqual(before.usageMetricsConsentAt);
+      expect(after.usageMetricsConsentVersionAt!.getTime()).toBeGreaterThan(
+        before.usageMetricsConsentVersionAt!.getTime(),
+      );
+
+      await send(cardEvents, cookie);
+      expect(await prisma.productEvent.count()).toBe(3);
+    });
+
+    it('o mesmo texto aceito de novo, ou uma página antiga sem a versão, não muda nada', async () => {
+      const cookie = await registerWithConsent('jogadora@example.com', 2);
+      const before = await consent('jogadora@example.com');
+
+      await helpers
+        .as(cookie)
+        .patch('/api/me', { usageMetricsConsent: true, usageMetricsConsentVersion: 2 });
+      await helpers.as(cookie).patch('/api/me', { usageMetricsConsent: true });
+
+      expect(await consent('jogadora@example.com')).toEqual(before);
+    });
+
+    it('desligar apaga a versão junto com o consentimento e os eventos', async () => {
+      const cookie = await registerWithConsent('jogadora@example.com');
+      await send([pageView], cookie);
+
+      await helpers.as(cookie).patch('/api/me', { usageMetricsConsent: false });
+
+      expect(await consent('jogadora@example.com')).toEqual({
+        usageMetricsConsentAt: null,
+        usageMetricsConsentVersion: null,
+        usageMetricsConsentVersionAt: null,
+      });
+      expect(await prisma.productEvent.count()).toBe(0);
+    });
+
+    it('recusa versão desconhecida no cadastro e no perfil, sem mudar nada', async () => {
+      const register = await helpers
+        .server()
+        .post('/api/auth/register')
+        .set('Origin', origin())
+        .send({
+          email: 'nova@example.com',
+          displayName: 'Jogadora',
+          password: 'senha-forte',
+          usageMetricsConsent: true,
+          usageMetricsConsentVersion: 3,
+        });
+      const cookie = await registerWithConsent('jogadora@example.com');
+      const patched = await helpers
+        .as(cookie)
+        .patch('/api/me', { usageMetricsConsent: true, usageMetricsConsentVersion: 3 });
+
+      expect(register.status).toBe(400);
+      expect(await prisma.user.count({ where: { email: 'nova@example.com' } })).toBe(0);
+      expect(patched.status).toBe(400);
+      expect(ApiErrorSchema.parse(patched.body).message).toEqual([
+        'usageMetricsConsentVersion: Versão do texto do consentimento inválida.',
+      ]);
+      expect((await consent('jogadora@example.com')).usageMetricsConsentVersion).toBe(1);
+    });
+  });
+
   it('a exclusão da conta apaga os eventos dela', async () => {
     const cookie = await registerWithConsent('jogadora@example.com');
     await send([pageView], cookie);
@@ -262,6 +391,7 @@ describe('Eventos de uso (POST /api/events)', () => {
           displayName: 'Jogadora',
           createdAt: at(createdAt),
           usageMetricsConsentAt: consent ? at(createdAt) : null,
+          usageMetricsConsentVersion: consent ? 1 : null,
           onboardingCompletedAt: onboarded ? at(createdAt) : null,
         },
       });
@@ -391,6 +521,7 @@ describe('Eventos de uso (POST /api/events)', () => {
     expect(report).toContain('| MAIN | 1 a 5 | 1 |');
     expect(report).toContain('| INTEREST | 21 a 50 | 1 |');
     expect(report).toContain('Contas com consentimento: 2 de 3.');
+    expect(report).toContain('Consentimentos por versão do texto: texto 1: 2.');
     expect(report).toContain('Contas excluídas no período: 1.');
   });
 });
