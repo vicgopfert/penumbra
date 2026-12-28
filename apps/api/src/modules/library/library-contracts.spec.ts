@@ -1,4 +1,5 @@
 import {
+  LibrarySchema,
   LIST_TYPES,
   ListParamSchema,
   ListTypeSchema,
@@ -140,5 +141,16 @@ describe('escolhas do "experimentar" (B-105)', () => {
     expect(
       RecommendationPreviewInputSchema.safeParse({ ...choices(3, 0), mode: 'DISCOVERY' }).success,
     ).toBe(true);
+  });
+});
+
+describe('LibrarySchema', () => {
+  // A web é publicada antes da API (B-107).
+  it('aceita a biblioteca da API anterior, sem os ocultados', () => {
+    const library = LibrarySchema.parse({
+      ratings: [],
+      lists: { FAVORITE: [], COMPLETED: [], WANT_TO_PLAY: [] },
+    });
+    expect(library.lists.DISMISSED).toEqual([]);
   });
 });

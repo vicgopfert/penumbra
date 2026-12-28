@@ -56,8 +56,9 @@ export const UserSchema = z.object({
   onboardingCompletedAt: z.iso.datetime().nullable(),
   emailConfirmedAt: z.iso.datetime().nullable(),
   usageMetricsConsentAt: z.iso.datetime().nullable(),
-  // A versão do texto aceito; vazia sem o consentimento.
-  usageMetricsConsentVersion: z.number().int().nullable(),
+  // A versão do texto aceito; vazia sem o consentimento. Padrão vazio: a web é publicada antes da
+  // API, e a resposta da API anterior não traz o campo (vale como o texto 1).
+  usageMetricsConsentVersion: z.number().int().nullable().default(null),
   createdAt: z.iso.datetime(),
 });
 
