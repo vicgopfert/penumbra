@@ -48,12 +48,13 @@ Todo campo do `User` e dos modelos ligados a ele no `schema.prisma`, com a seç�
 | `User.onboardingCompletedAt` | Sua conta | Saber se as boas-vindas terminaram | Contrato | Até a exclusão da conta |
 | `User.emailConfirmedAt` | Sua conta | Só mandar o link de redefinição a endereço confirmado | Contrato | Até a exclusão da conta |
 | `User.usageMetricsConsentAt` | Sua conta | Saber se os eventos de uso podem levar a conta e registrar quando o consentimento foi dado (B-100) | Contrato | Até a exclusão da conta; volta a vazio quando o consentimento é retirado |
+| `User.usageMetricsConsentVersion`, `User.usageMetricsConsentVersionAt` | Sua conta | Provar a qual texto das métricas de uso cada consentimento corresponde, e quando esse texto foi aceito (B-107) | Contrato | Até a exclusão da conta; voltam a vazio quando o consentimento é retirado |
 | `Session` (id, userId, tokenHash, expiresAt, createdAt) | Sessão (`#sessao`) | Manter a pessoa na conta; só o SHA-256 do token | Contrato | 7 dias ou até sair; a vencida sai na limpeza que roda com a ingestão |
 | `AccountToken` (id, userId, purpose, tokenHash, expiresAt, createdAt) | Links enviados por e-mail (`#links-por-email`) | Conferir os links de confirmação e de redefinição; só o SHA-256 | Contrato | 60 minutos (redefinição) ou 7 dias (confirmação); apagado ao ser usado; o vencido sai na limpeza |
 | `Rating` (userId, gameId, score, updatedAt) | Sua biblioteca e seus gostos (`#biblioteca`) | Biblioteca e recomendações | Contrato | Até a exclusão da conta ou do item |
-| `ListEntry` (userId, gameId, listType, createdAt) | Sua biblioteca e seus gostos | Biblioteca e recomendações | Contrato | Até a exclusão da conta ou do item |
+| `ListEntry` (userId, gameId, listType, createdAt) | Sua biblioteca e seus gostos | Biblioteca e recomendações; com `DISMISSED`, os jogos ocultados com "Não me interessa", que só saem das recomendações (B-107) | Contrato | Até a exclusão da conta ou do item |
 | `UserPreference` (userId, featureId, createdAt) | Sua biblioteca e seus gostos | Recomendações | Contrato | Até a exclusão da conta ou da escolha |
-| `ProductEvent` (id, kind, occurredAt, userId, page, visitStart, origin, gameId, gameIds, list, mode, position, listPage, exit, store, homeTarget, tryGames, tryTastes) | Métricas de uso (`#metricas-de-uso`) | Medir o uso do site e das recomendações (B-100, `docs/metricas-de-uso.md`) | Sem conta: anônimos (art. 12). Com conta: consentimento (art. 7º, I) | 12 meses, pela limpeza diária; os ligados à conta saem na hora quando o consentimento é retirado e com a exclusão da conta |
+| `ProductEvent` (id, kind, occurredAt, userId, page, visitStart, origin, gameId, gameIds, list, mode, position, listPage, exit, store, homeTarget, tryGames, tryTastes, undoneKind) | Métricas de uso (`#metricas-de-uso`) | Medir o uso do site e das recomendações (B-100, `docs/metricas-de-uso.md`) | Sem conta: anônimos (art. 12). Com conta: consentimento (art. 7º, I) | 12 meses, pela limpeza diária; os ligados à conta saem na hora quando o consentimento é retirado e com a exclusão da conta |
 
 **Conferido no B-113 (28/11/2026):** a seção "Sua conta" passou a citar os modos de `User.discoveryMode` com os nomes novos ("Mais conhecidos", "Só pelo seu gosto" e "Fora do óbvio"). O dado guardado e o uso dele não mudam, então não há linha nova no histórico nem nova data de vigência (decisão do autor).
 
@@ -79,7 +80,7 @@ O log de pedidos da própria API registra método, caminho, status, duração, `
 - **Execução de contrato (art. 7º, V):** conta, biblioteca, gostos, recomendações, sessão, links por e-mail, e-mails da conta e limites de tentativas. O cadastro é procedimento preliminar ao contrato, a pedido do titular.
 - **Legítimo interesse (art. 7º, IX):** os registros técnicos dos provedores, o limite de envio das métricas de uso (B-100), o limite de prévias do "experimentar" (B-105) e os números agregados e anônimos do TCC. O teste de balanceamento está abaixo.
 - **Obrigação legal (art. 7º, II):** responder aos pedidos feitos ao e-mail de contato.
-- **Consentimento (art. 7º, I):** as métricas de uso ligadas à conta (B-100), pedidas por uma caixa desmarcada no cadastro e pela seção "Métricas de uso" do perfil, com a transferência aos EUA destacada no texto (art. 33, VIII). O Radar por e-mail (B-123) vai pedir o seu quando existir.
+- **Consentimento (art. 7º, I):** as métricas de uso ligadas à conta (B-100), pedidas por uma caixa desmarcada no cadastro e pela seção "Métricas de uso" do perfil, com a transferência aos EUA destacada no texto (art. 33, VIII). O consentimento vale para a versão do texto que a pessoa aceitou (B-107, seção "Consentimento por versão do texto"). O Radar por e-mail (B-123) vai pedir o seu quando existir.
 - **Anônimos (art. 12):** os eventos de uso de quem está sem conta. Eles não levam IP, e-mail, navegador nem identificador de visita, e não há meio razoável de ligá-los a uma pessoa.
 
 ## Teste de balanceamento do legítimo interesse
@@ -183,6 +184,106 @@ As métricas de uso ganharam dois dados, sem dado pessoal novo: o tipo `HOME_CLI
 
 As escolhas da prévia (jogos e gostos) não são gravadas no banco: passam pela memória da API, que guarda a lista montada para cada combinação de escolhas e modo, sem IP, conta nem identificador de visita, e o log da API grava só o caminho do pedido, sem o corpo. No navegador, ficam no `sessionStorage` da aba, para não se perderem no cadastro, até salvar ou fechar a aba; a seção de cookies da política diz isso. Ao salvar, viram as preferências e os favoritos da conta nova, como na biblioteca. As métricas ganharam a página `TRY`, o `TRY_PREVIEW` (o modo e só as quantidades de jogos e de gostos, colunas `tryGames` e `tryTastes`) e o `TRY_SAVE`. A rota da prévia tem limite de 20 por minuto por IP, só na memória, por legítimo interesse, com a mesma base do limite dos eventos (decisão do autor), e entra no R-26. A política ganhou o grupo "Escolhas do experimentar, sem conta" e uma nova data de vigência.
 
+## Ações nos cards e consentimento por versão do texto (B-107)
+
+**Biblioteca.** "Não me interessa" grava o jogo em `ListEntry`, com o tipo `DISMISSED`. Não há
+campo novo: é outro valor da coluna `listType`, que já existia. O jogo só sai das recomendações, e
+a pessoa o vê e o devolve na seção "Ocultados" do perfil. A exclusão da conta apaga os ocultados
+pela mesma cascata das outras listas. A seção "Sua biblioteca e seus gostos" da política passou a
+citá-los.
+
+**Métricas de uso.** São três tipos novos, todos com o jogo, o tipo da lista, o modo e a página do
+site:
+- `NOT_INTERESTED`, para o "Não me interessa";
+- `PLAYED`, para o "Já joguei", sem a nota;
+- `ACTION_UNDONE`, para o "Desfazer", com a ação desfeita na coluna nova `undoneKind`.
+
+O "Quero jogar" do card usa o `WANT_TO_PLAY`, que já existia. As definições estão em
+[`metricas-de-uso.md`](./metricas-de-uso.md).
+
+### Consentimento por versão do texto
+
+**Decisão do autor (28/12/2026).** O texto que a pessoa aceita no cadastro e no perfil citava só as
+páginas vistas, as recomendações na tela, os cliques nelas, o "Quero jogar" e os links de saída. Os
+três eventos novos mudam a forma do tratamento. Pela LGPD, art. 8º, § 6º, essa mudança exige
+informar o titular com destaque, e ele pode revogar o consentimento se discordar. Registrar a
+mudança só no histórico da política não basta. Por isso, o consentimento passou a valer para a
+versão do texto aceita, e a pergunta volta para quem aceitou a anterior.
+
+**Texto 1** (de 25/11/2026, B-100, a 28/12/2026):
+
+> Com a permissão, a Penumbra liga à sua conta as páginas que você vê, os jogos das recomendações
+> que aparecem na sua tela e os seus cliques neles, no "Quero jogar" e nos links para lojas e sites
+> oficiais. Serve para medir, no trabalho de conclusão de curso, se as recomendações ajudam e se as
+> pessoas voltam ao site.
+>
+> **Esses registros ficam em servidores nos Estados Unidos, como o resto da conta, por até 12
+> meses.**
+>
+> Sem a permissão, nada disso é registrado enquanto você estiver na conta. Você pode desligar no
+> seu perfil quando quiser, e desligar apaga o que já foi registrado. Mais detalhes na Política de
+> privacidade.
+
+**Texto 2** (desde 28/12/2026, B-107):
+
+> Com a permissão, a Penumbra liga à sua conta as páginas que você vê, os jogos das recomendações
+> que aparecem na sua tela e o que você faz com eles: os cliques, o "Quero jogar", o "Já joguei"
+> (sem a nota), o "Não me interessa" e o "Desfazer", e os cliques nos links para lojas e sites
+> oficiais. Serve para medir, no trabalho de conclusão de curso, se as recomendações ajudam e se as
+> pessoas voltam ao site.
+>
+> **Esses registros ficam em servidores nos Estados Unidos, como o resto da conta, por até 12
+> meses.**
+>
+> Sem a permissão, nada disso é registrado enquanto você estiver na conta. Você pode desligar no
+> seu perfil quando quiser, e desligar apaga o que já foi registrado. Mais detalhes na Política de
+> privacidade.
+
+**Como fica guardado:**
+- O `User` ganhou `usageMetricsConsentVersion`, com a versão aceita, e
+  `usageMetricsConsentVersionAt`, com a data em que ela foi aceita.
+- O `usageMetricsConsentAt` continua com a data do primeiro consentimento.
+- A migration pôs os consentimentos que já existiam no texto 1, com a data deles.
+- O cadastro com a caixa marcada grava o texto 2. Um pedido sem a versão vale como texto 1.
+- A versão só sobe: aceitar o texto 2 não volta ao 1.
+
+**O que cada versão cobre:**
+- O contrato diz em que versão cada tipo de evento entrou (`consentCovers` em
+  `packages/contracts/src/events.ts`). `NOT_INTERESTED`, `PLAYED` e `ACTION_UNDONE` entraram no
+  texto 2, e os outros já estavam no 1.
+- Com conta, o navegador só envia, e a API só grava, os tipos que o texto aceito cita.
+- Quem está no texto 1 continua com o escopo antigo: as páginas vistas, as exibições, os cliques,
+  o "Quero jogar" e os cliques de saída continuam sendo gravados, e as três ações novas não são.
+
+**O aviso:**
+- Quem aceitou o texto 1 vê, em qualquer página, logo abaixo do cabeçalho, uma faixa em destaque
+  (região "Mudança nas métricas de uso"):
+
+  > **O texto das métricas de uso mudou:** agora cita também as ações nos cards das recomendações.
+  > Até você responder, vale o texto que você aceitou.
+
+- O botão "Ver o que mudou" leva à pergunta no perfil (`/perfil#metricas-de-uso`), no mesmo lugar
+  em que ela já aparecia, com o texto 2 e a frase em destaque:
+
+  > O texto das métricas de uso mudou desde que você deu a permissão.
+  >
+  > Agora o texto cita também as ações nos cards das recomendações: o "Já joguei" (sem a nota), o
+  > "Não me interessa" e o "Desfazer". Até você responder, vale o texto que você aceitou, sem essas
+  > ações.
+
+- A pergunta tem duas respostas, "Aceitar o texto novo" e "Desligar as métricas". Até a resposta,
+  a linha de estado diz "Permissão ligada em" a data, "para o texto anterior".
+
+**Ao responder:**
+- Aceitar grava o texto 2 e a data, e as três ações passam a ser gravadas.
+- Recusar desliga todas as métricas, inclusive o escopo antigo, porque a pergunta é uma só. O
+  consentimento, a versão e a data voltam a vazio, e os eventos da conta são apagados na mesma
+  transação, como em qualquer retirada do consentimento.
+- Nos dois casos, a faixa some de todas as páginas.
+
+A página `/privacidade` ganhou a vigência de 28/12/2026 e a linha nova no histórico de `legal.ts`.
+A seção "Sua conta" cita a versão do texto aceita e a data.
+
 ## Regra de revisão
 
 Todo item que gravar dado pessoal novo, ou usar um dado de outro jeito, atualiza no mesmo PR:
@@ -198,6 +299,7 @@ O teste falha sozinho quando um campo novo aparece no schema. Um dado fora do ba
 
 | Data | Mudança |
 | --- | --- |
+| 28/12/2026 | Ações nos cards das recomendações (B-107): os jogos ocultados com "Não me interessa" na biblioteca; nas métricas de uso, o "Já joguei" (sem a nota), o "Não me interessa" e o "Desfazer"; e o consentimento das métricas por versão do texto, com a pergunta de novo para quem aceitou o texto anterior |
 | 30/11/2026 | Experimentar sem conta (B-105): as escolhas, que não são gravadas, guardadas na aba até o cadastro; o limite de prévias por IP, por legítimo interesse; e as métricas da página |
 | 30/11/2026 | Página inicial (B-104): o clique nas chamadas e nas prévias da página inicial, só com o destino, e a página em que cada lista de recomendações apareceu, nas métricas de uso |
 | 30/11/2026 | Mídia na ficha (B-134): capturas e artes de `images.igdb.com` e o player do YouTube, que só carrega no clique; seções de terceiros e de cookies atualizadas |

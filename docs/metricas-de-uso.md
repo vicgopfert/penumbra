@@ -11,11 +11,16 @@ Tudo fica na tabela `ProductEvent`. Os tipos vêm de uma lista fechada no contra
 | `PAGE_VIEW` | Cada página, inclusive nas navegações dentro do site | Tipo da página (`page`); na ficha, o jogo; `visitStart` na primeira página da aba; nela, a origem (`origin`) |
 | `LIST_IMPRESSION` | Jogos de uma lista de recomendações, ou dos semelhantes da ficha, que aparecem na tela | Tipo da lista (`list`), modo (`mode`, vazio nos semelhantes), ids dos jogos (`gameIds`), numa linha só; a página do site em que a lista apareceu (`page`, desde o B-104) |
 | `RECOMMENDATION_CLICK` | Clique num jogo dessas listas | Jogo, tipo da lista, modo, posição na lista mostrada e, no "ver mais", a página (`listPage`); a página do site (`page`, desde o B-104) |
-| `WANT_TO_PLAY` | "Quero jogar" marcado na ficha | Jogo; tipo da lista e modo, quando a pessoa abriu o jogo por uma recomendação na mesma aba, sem recarregar a página |
+| `WANT_TO_PLAY` | "Quero jogar" marcado na ficha ou, desde o B-107, num card das recomendações | Jogo; tipo da lista e modo, quando a pessoa abriu o jogo por uma recomendação na mesma aba, sem recarregar a página, ou marcou no card |
 | `EXIT_CLICK` | Botão de loja em "Onde jogar" ou "Página oficial" | Jogo, `STORE` com a loja ou `OFFICIAL_SITE` |
 | `HOME_CLICK` | Clique nas chamadas e nas prévias da página inicial (B-104) | Só o destino (`homeTarget`): `TRY` (desde o B-105), `SIGN_UP` (até o B-105), `RECOMMENDATIONS`, `ONBOARDING`, `CATALOG`, `EXAMPLE_GAME`, `EXAMPLE_SOURCE`, `COLLECTION` ou `COLLECTIONS`, sem o jogo nem a coleção |
 | `TRY_PREVIEW` | Cada prévia mostrada na página de experimentar (B-105) | O modo e só quantos jogos (`tryGames`) e quantos gostos (`tryTastes`) foram escolhidos, sem quais |
 | `TRY_SAVE` | Clique em "Salvar e ver tudo" na página de experimentar (B-105) | Nenhum. Sem conta, sai na hora: o cadastro sem a permissão das métricas descartaria a fila |
+| `NOT_INTERESTED` | "Não me interessa" num card das recomendações (B-107) | Jogo, tipo da lista, modo e página do site |
+| `PLAYED` | "Já joguei" salvo num card das recomendações (B-107) | Jogo, tipo da lista, modo e página do site, sem a nota e sem o "Terminei" |
+| `ACTION_UNDONE` | "Desfazer" no painel que fica no lugar do card (B-107) | Jogo, a ação desfeita (`undoneKind`: `WANT_TO_PLAY`, `NOT_INTERESTED` ou `PLAYED`), tipo da lista, modo e página do site |
+
+**As ações no card (B-107)** só existem com conta, porque as recomendações exigem conta. O "Quero jogar" do card é o `WANT_TO_PLAY` com a lista e o modo, como o da ficha aberta por uma recomendação. Os três tipos novos só são gravados para quem aceitou o texto 2 do consentimento (seção seguinte).
 
 Todo evento leva a hora do servidor (`occurredAt`), nunca a do navegador.
 
@@ -45,6 +50,12 @@ Mesmo sem o id da conta, os eventos de quem está nela poderiam ser ligados ao p
 - Ligar de novo mantém a data, se já estava ligado. Desligar apaga, na mesma transação, os eventos ligados à conta.
 - A exclusão da conta (B-52) apaga os eventos dela pela cascata da chave estrangeira.
 - As contas que existiam antes deste item ficam sem consentimento.
+
+**Versão do texto (B-107):**
+- O consentimento vale para a versão do texto aceita, em `User.usageMetricsConsentVersion`, com a data do aceite em `usageMetricsConsentVersionAt`. O texto 1 é o do B-100; o texto 2 cita também o "Já joguei" (sem a nota), o "Não me interessa" e o "Desfazer".
+- `NOT_INTERESTED`, `PLAYED` e `ACTION_UNDONE` entraram no texto 2 (`consentCovers` no contrato). Para quem está no texto 1, o navegador não os envia, e a API os descarta e responde 204, como os outros eventos sem consentimento. Os tipos do texto 1 continuam sendo gravados.
+- Quem está no texto 1 vê um aviso em todas as páginas e a pergunta de novo no perfil. Aceitar grava o texto 2; recusar desliga todas as métricas e apaga os eventos da conta.
+- O motivo (LGPD, art. 8º, § 6º), os dois textos inteiros e o aviso estão em [`privacidade.md`](./privacidade.md), seção "Consentimento por versão do texto".
 
 ## Visita sem identificador
 
@@ -94,15 +105,17 @@ O script só lê o banco. As datas seguem o horário de Brasília, e o fim do pe
 | Funil | Visitas → vistas de `/experimentar` (`PAGE_VIEW` com `TRY`) → prévias mostradas (`TRY_PREVIEW`) → cliques em "Salvar e ver tudo" (`TRY_SAVE`) → cadastros (`User.createdAt` no período) → partida a frio concluída (`onboardingCompletedAt` dessas contas) → volta em 7 dias. Cada etapa traz também a proporção sobre a anterior, salvo os cadastros, contados sobre as visitas, porque o cadastro também começa fora do "experimentar" |
 | Volta em 7 dias | Entre as contas criadas no período com consentimento desde o cadastro e com os 7 dias já passados: as que têm algum evento num dia seguinte ao do cadastro, até 7 dias depois dele |
 | Recomendações por lista e modo | Jogos exibidos (soma dos jogos de cada `LIST_IMPRESSION`), cliques e "quero jogar" com a lista de origem, os dois por mil jogos exibidos; à parte, o "quero jogar" sem recomendação antes |
+| Ações no card das recomendações | Por tipo de lista: "Não me interessa" (`NOT_INTERESTED`), "Já joguei" (`PLAYED`) e cada ação desfeita (`ACTION_UNDONE` pela `undoneKind`). O "Quero jogar" do card já entra no "quero jogar" com a lista de origem, em "Recomendações por lista e modo" (B-107) |
 | Cliques por posição na lista | Cliques em recomendação por tipo de lista e por faixa da posição na lista inteira (1 a 5, 6 a 10, 11 a 20, 21 a 50, 51 ou mais) |
 | Lista principal por página | Jogos exibidos, cliques e a taxa por mil da lista principal, separados pela página do site: a prévia da página inicial e a visão geral mostram os mesmos primeiros jogos. Os eventos de antes do B-104 aparecem sem página |
 | Cliques na página inicial | `HOME_CLICK` por destino, por mil vistas da página inicial |
 | Prévias do "experimentar" | `TRY_PREVIEW` por modo, com a média de jogos e de gostos escolhidos |
 | Cliques de saída | Por tipo e por loja |
-| Volume | Linhas por dia, total, quantas ligadas a uma conta, tamanho da tabela com os índices e contas com consentimento |
+| Volume | Linhas por dia, total, quantas ligadas a uma conta, tamanho da tabela com os índices, contas com consentimento e quantos consentimentos há em cada versão do texto ("Consentimentos por versão do texto: texto 1: N; texto 2: N", desde o B-107) |
 
 **Leitura dos números:**
 - Os números de recomendação vêm só de quem consentiu, porque as recomendações exigem conta: é uma amostra que se escolhe sozinha.
+- As ações no card contam só quem está no texto 2. Até as contas do texto 1 responderem, elas fazem as ações sem que nada seja gravado, e a contagem por versão mostra quantas ainda estão nele.
 - As contagens de cadastro e de partida a frio vêm das datas que o serviço já guarda, em números agregados. Esse uso já estava previsto no teste de balanceamento do B-101.
 
 ## Decisões do autor (25/11/2026)
@@ -113,7 +126,7 @@ O script só lê o banco. As datas seguem o horário de Brasília, e o fim do pe
    - O consentimento vale também para a transferência aos EUA (art. 33, VIII).
    - O backlog previa o id da conta por legítimo interesse. A troca segue a decisão 5 do B-101: o legítimo interesse não tem mecanismo claro de transferência, e aqui havia como evitar a lacuna.
 2. **Visitante sem identificador.** A visita é a primeira página da aba, e o funil sai em razões agregadas. O backlog previa um hash com sal diário, que exigiria processar IP e navegador na API, e o relatório agregado não precisa dele.
-3. **Só os tipos que a interface já tem.** O B-105 (experimentar), o B-107 (não me interessa), o B-89 (lista de desejos) e o B-90 (demo) acrescentam os seus no próprio PR, com migration e atualização da política.
+3. **Só os tipos que a interface já tem.** O B-105 (experimentar), o B-107 (não me interessa), o B-89 (lista de desejos) e o B-90 (demo) acrescentam os seus no próprio PR, com migration e atualização da política. **Cumprido pelo B-107 em 28/12/2026**, com o `NOT_INTERESTED`, o `PLAYED` e o `ACTION_UNDONE`; como o texto do consentimento mudou, o B-107 passou a pedir a permissão de novo (`privacidade.md`).
 4. **Cadastro e primeira recomendação** vêm de `User.createdAt` e `onboardingCompletedAt`, e não de eventos. Um evento de cadastro seria ligado ao `User` pela hora, sem acrescentar nada.
 5. **Exibição contada quando o jogo entra na tela.** O plano dizia "metade da fileira". Na implementação, a conta é feita jogo a jogo, com metade da capa ou do cartão visível. No celular, as fileiras rolam na horizontal e mostram 3 ou 4 dos 20 jogos, e uma grade do "ver mais" mais alta que a tela nunca teria metade visível. **Desvio do plano, aprovado pelo autor em 25/11/2026**, junto com duas escolhas menores: o jogo que não existe mais tira o evento, e não responde 400, para um jogo que saiu do catálogo não derrubar o lote inteiro; e a posição no "ver mais" conta dentro da página (completada pelo ajuste da decisão 6).
 6. **A lista guardada só pelo tipo,** com a posição. **Ajuste do autor na aprovação dos textos (25/11/2026):** no "ver mais", o clique leva também o número da página, e o relatório calcula a posição na lista inteira com o tamanho da página da configuração da API. A política não muda, porque "posição" já cobre isso. O "quero jogar" com lista de origem não leva posição e continua igual.
